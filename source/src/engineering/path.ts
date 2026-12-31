@@ -175,22 +175,14 @@ function fmt(n: number, digits = 3): string {
 }
 
 function dmgShort(d: Damage, lang: SectionLang): string {
-  if (lang === 'ru') {
-    if (d === 'intact') return 'Ц';
-    if (d === 'repairable') return 'Р';
-    return 'У';
-  }
+
   if (d === 'intact') return 'I';
   if (d === 'repairable') return 'R';
   return 'L';
 }
 
 function dmgWord(d: Damage, lang: SectionLang): string {
-  if (lang === 'ru') {
-    if (d === 'intact') return 'цело';
-    if (d === 'repairable') return 'ремонт';
-    return 'утрачено';
-  }
+
   return d === 'repairable' ? 'repair' : d;
 }
 
@@ -738,7 +730,7 @@ function drawObserverReticle(
   ctx.font = `700 ${compact ? 8 : 9.5}px ${FONT_STACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText(lang === 'ru' ? 'ЛОЖА · ЗАП.' : 'BOX · DELAY', cx, cy - r - 4);
+  ctx.fillText('BOX · DELAY', cx, cy - r - 4);
 
   // Threshold caption below reticle
   ctx.fillStyle = detected ? SECTION_PALETTE.oxblood : SECTION_PALETTE.inkSoft;
@@ -747,10 +739,8 @@ function drawObserverReticle(
   ctx.textBaseline = 'top';
   ctx.fillText(
     detected
-      ? lang === 'ru'
-        ? `≥${threshold.toFixed(2)} ОБН.`
-        : `≥${threshold.toFixed(2)} DET.`
-      : `${lang === 'ru' ? 'порог' : 'thr'} ${threshold.toFixed(2)}`,
+      ? `≥${threshold.toFixed(2)} DET.`
+      : `${'thr'} ${threshold.toFixed(2)}`,
     cx,
     cy + r + 3,
   );
@@ -789,13 +779,9 @@ export function drawPath(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(
-    lang === 'ru'
-      ? compact
-        ? 'ПУТЬ ТРАССЕРА'
-        : 'ПУТЬ МЕЧЕНОГО ВОЗДУХА · ТРАССЕР'
-      : compact
+    (compact
         ? 'TRACER PATH'
-        : 'MARKED AIR PATH · TRACER',
+        : 'MARKED AIR PATH · TRACER'),
     compact ? 8 : 14,
     L.headerH * 0.5,
   );
@@ -805,7 +791,7 @@ export function drawPath(
   ctx.textAlign = 'right';
   const hdrRight = compact
     ? `t=${sample.timeSec.toFixed(1)}s · ≤${fmt(maxF, 2)} u/s`
-    : `t=${sample.timeSec.toFixed(1)} s · ${lang === 'ru' ? 'шкала' : 'scale'} ${fmt(maxF, 2)} u/s`;
+    : `t=${sample.timeSec.toFixed(1)} s · ${'scale'} ${fmt(maxF, 2)} u/s`;
   ctx.fillText(hdrRight, L.width - (compact ? 8 : 14), L.headerH * 0.5);
 
   // Header separator rule
@@ -820,7 +806,7 @@ export function drawPath(
   drawCompartmentBox(
     ctx,
     L.stage,
-    lang === 'ru' ? 'СЦЕНА' : 'STAGE',
+    'STAGE',
     sample.stored.stage,
     sample.scale.massMax,
     compact,
@@ -830,7 +816,7 @@ export function drawPath(
   drawCompartmentBox(
     ctx,
     L.roof,
-    lang === 'ru' ? 'КРОВЛЯ' : 'ROOF',
+    'ROOF',
     sample.stored.roof,
     sample.scale.massMax,
     compact,
@@ -840,7 +826,7 @@ export function drawPath(
   drawCompartmentBox(
     ctx,
     L.hall,
-    lang === 'ru' ? 'ЗАЛ' : 'HALL',
+    'HALL',
     sample.stored.hall,
     sample.scale.massMax,
     compact,
@@ -898,7 +884,7 @@ export function drawPath(
   ctx.fillText(
     compact
       ? `${sample.barrier.gapM.toFixed(1)}m`
-      : `${sample.barrier.jammed ? (lang === 'ru' ? 'КЛИН ' : 'JAM ') : ''}${sample.barrier.gapM.toFixed(1)} ${lang === 'ru' ? 'м' : 'm'}`,
+      : `${sample.barrier.jammed ? ('JAM ') : ''}${sample.barrier.gapM.toFixed(1)} ${'m'}`,
     (L.conduitX0 + L.conduitX1) * 0.5,
     L.stage.y - 3,
   );
@@ -910,7 +896,7 @@ export function drawPath(
   ctx.font = `700 ${compact ? 7.5 : 8.5}px ${MONO_STACK}`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
-  ctx.fillText(lang === 'ru' ? 'ОЧАГ' : 'EMIT', L.stage.x - 4, emitY - 6);
+  ctx.fillText('EMIT', L.stage.x - 4, emitY - 6);
   ctx.textBaseline = 'top';
   ctx.fillStyle = r.emit > ZERO_EPS ? SECTION_PALETTE.ink : SECTION_PALETTE.inkSoft;
   ctx.fillText(fmt(r.emit, compact ? 2 : 3), L.stage.x - 4, emitY + 6);
@@ -935,7 +921,7 @@ export function drawPath(
   ctx.font = `600 ${compact ? 6.8 : 7.8}px ${FONT_STACK}`;
   ctx.textBaseline = 'top';
   ctx.fillText(
-    lang === 'ru' ? '→ ЗАЛ' : '→ HALL',
+    '→ HALL',
     (L.conduitX0 + L.conduitX1) * 0.5,
     L.conduitY + 9,
   );
@@ -957,7 +943,7 @@ export function drawPath(
   ctx.textAlign = 'left';
   ctx.fillStyle = r.roofToHall > ZERO_EPS ? PATH_AMBER : SECTION_PALETTE.inkSoft;
   if (r.roofToHall > ZERO_EPS) {
-    const back = lang === 'ru' ? 'обр.' : 'mix';
+    const back = 'mix';
     ctx.fillText(`↓${back} ${fmt(r.roofToHall, compact ? 2 : 3)}`, dnX + 5, midY);
   }
 
@@ -973,12 +959,8 @@ export function drawPath(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const exLabel = compact
-    ? lang === 'ru'
-      ? 'в.'
-      : 'v.'
-    : lang === 'ru'
-      ? 'выход'
-      : 'out';
+    ? 'v.'
+    : 'out';
   ctx.fillText(
     `${exLabel} ${fmt(r.exhaustStage, compact ? 2 : 3)}`,
     exStageX + (compact ? 4 : 6),
@@ -1001,7 +983,7 @@ export function drawPath(
   ctx.font = `600 ${compact ? 7 : 8}px ${MONO_STACK}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const depLabel = lang === 'ru' ? 'осел.' : 'dep.';
+  const depLabel = 'dep.';
   ctx.fillText(
     `${depLabel} ${fmt(r.depositStage, compact ? 2 : 3)}`,
     depStageX + 6,
@@ -1035,11 +1017,7 @@ export function drawPath(
   ctx.textBaseline = 'middle';
   ctx.fillStyle = SECTION_PALETTE.ink;
   const balText =
-    lang === 'ru'
-      ? compact
-        ? `∑ ${fmt(c.emitted, 2)} = ${fmt(c.inside, 2)} + ${fmt(c.exhausted, 2)}в + ${fmt(c.deposited, 2)}о`
-        : `Выброс ${fmt(c.emitted, 3)} = Внутри ${fmt(c.inside, 3)} + Вент. ${fmt(c.exhausted, 3)} + Осело ${fmt(c.deposited, 3)}`
-      : compact
+    compact
         ? `∑ ${fmt(c.emitted, 2)} = ${fmt(c.inside, 2)} + ${fmt(c.exhausted, 2)}v + ${fmt(c.deposited, 2)}d`
         : `Emit ${fmt(c.emitted, 3)} = Inside ${fmt(c.inside, 3)} + Vent ${fmt(c.exhausted, 3)} + Dep. ${fmt(c.deposited, 3)}`;
   ctx.fillText(balText, compact ? 8 : 14, row1Y);
@@ -1047,9 +1025,7 @@ export function drawPath(
   // Separate Thermal/Damage badge on right side of footer row 1
   const d = sample.thermalSeparate.damage;
   const dmgText =
-    lang === 'ru'
-      ? `Ущерб: С·${dmgShort(d.stage, lang)} З·${dmgShort(d.hall, lang)} К·${dmgShort(d.roof, lang)}`
-      : `Dmg: S·${dmgShort(d.stage, lang)} H·${dmgShort(d.hall, lang)} R·${dmgShort(d.roof, lang)}`;
+    `Dmg: S·${dmgShort(d.stage, lang)} H·${dmgShort(d.hall, lang)} R·${dmgShort(d.roof, lang)}`;
   ctx.textAlign = 'right';
   ctx.fillStyle =
     d.stage === 'lost' || d.hall === 'lost' || d.roof === 'lost'
@@ -1062,13 +1038,9 @@ export function drawPath(
   ctx.fillStyle = SECTION_PALETTE.inkSoft;
   ctx.font = `italic ${compact ? 7 : 8.5}px ${FONT_STACK}`;
   ctx.fillText(
-    lang === 'ru'
-      ? compact
-        ? 'Норм. ед. трассера · ложа ≠ баланс · тепло отдельно'
-        : 'Нормализованные единицы трассера · наблюдатель ложи не входит в баланс · тепло и ущерб — отдельная модель'
-      : compact
+    (compact
         ? 'Norm. tracer units · box ≠ balance · heat separate'
-        : 'Normalized tracer units · delayed box observer outside balance · heat & damage modeled separately',
+        : 'Normalized tracer units · delayed box observer outside balance · heat & damage modeled separately'),
     compact ? 8 : 14,
     row2Y,
   );
@@ -1077,7 +1049,7 @@ export function drawPath(
 }
 
 /**
- * Short accessible bilingual readout for screen readers and UI captions at `tick`.
+ * Short accessible readout for screen readers and UI captions at `tick`.
  */
 export function pathReadout(run: Run, tick: number, lang: SectionLang): string {
   const s = pathSample(run, tick);
@@ -1086,19 +1058,6 @@ export function pathReadout(run: Run, tick: number, lang: SectionLang): string {
   const c = s.cumulative;
   const d = s.thermalSeparate.damage;
   const obs = s.observer;
-
-  if (lang === 'ru') {
-    const det = obs.detected ? 'порог достигнут' : 'ниже порога';
-    return (
-      `Путь трассера на t=${s.timeSec.toFixed(1)} с (нормализованные единицы трассера, не прогноз безопасности). ` +
-      `Потоки за с: очаг ${fmt(r.emit)}, сцена→зал ${fmt(r.stageToHall)}, зал→кровля ${fmt(r.hallToRoof)}, ` +
-      `кровля→зал ${fmt(r.roofToHall)}, вентиляция ${fmt(r.exhaustTotal)}, оседание ${fmt(r.depositTotal)}. ` +
-      `Запас: сцена ${fmt(st.stage)}, зал ${fmt(st.hall)}, кровля ${fmt(st.roof)}. ` +
-      `Баланс: выброс ${fmt(c.emitted)} = внутри ${fmt(c.inside)} + вент. ${fmt(c.exhausted)} + осело ${fmt(c.deposited)}. ` +
-      `Отдельный отложенный сигнал в ложе: ${fmt(obs.boxConc)} (порог ${obs.threshold.toFixed(2)}, ${det}, вне баланса). ` +
-      `Отдельная модель тепла и ущерба: сцена ${dmgWord(d.stage, 'ru')}, зал ${dmgWord(d.hall, 'ru')}, кровля ${dmgWord(d.roof, 'ru')}.`
-    );
-  }
 
   const det = obs.detected ? 'threshold reached' : 'below threshold';
   return (

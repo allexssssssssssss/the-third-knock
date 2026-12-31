@@ -1,18 +1,18 @@
 import type {Game} from '../app/session';
 import {knockTimes} from '../app/encore';
-import {btn,icon,mini,l} from './print';
+import {btn,icon,mini} from './print';
 
 export function encorePage(){
- const headline=l('Один из возможных вечеров','One possible evening');
+ const headline='One possible evening';
  return '<section class="encore" aria-label="'+headline+'">'+
-  '<div class="encore-caption"><span>'+l('Париж','Paris')+' · 2026</span><strong>'+headline+'</strong></div>'+
-  '<div class="encore-tools">'+mini('pauseVisit','pause',l('Пауза','Pause'))+
-  btn('close',icon('back')+l('К результатам','Back to results'),'tool','aria-keyshortcuts="Escape"')+
-  btn('repeatVisit',icon('replay')+l('Ещё раз','Replay'),'encore-alt','hidden aria-label="'+l('Ещё раз посмотреть вечер 2026 года','Replay the evening of 2026')+'"')+'</div>'+
+  '<div class="encore-caption"><span>'+'Paris'+' · 2026</span><strong>'+headline+'</strong></div>'+
+  '<div class="encore-tools">'+mini('pauseVisit','pause','Pause')+
+  btn('close',icon('back')+'Back to results','tool','aria-keyshortcuts="Escape"')+
+  btn('repeatVisit',icon('replay')+'Replay','encore-alt','hidden aria-label="'+'Replay the evening of 2026'+'"')+'</div>'+
   '<div class="encore-invite">'+
-  btn('makeRoom',l('Подвинуть руку','Move your hand')+icon('arr'),'encore-move',
-   'hidden aria-keyshortcuts="ArrowRight" title="'+l('Сдвиньте руку вправо или нажмите стрелку вправо','Drag the hand to the right or press Right Arrow')+'"')+
-  btn('skipGesture',l('Пропустить жест','Skip gesture'),'encore-alt','hidden')+'</div>'+
+  btn('makeRoom','Move your hand'+icon('arr'),'encore-move',
+   'hidden aria-keyshortcuts="ArrowRight" title="'+'Drag the hand to the right or press Right Arrow'+'"')+
+  btn('skipGesture','Skip gesture','encore-alt','hidden')+'</div>'+
   '<div class="encore-knocks" role="status" aria-live="polite" aria-atomic="true"><i></i><i></i><i></i></div></section>'
 }
 /** Slide the near hand right to free the worn part of the rail and
@@ -66,7 +66,7 @@ export function updateEncore(dialog:HTMLElement,g:Game){
  }
  if(hold.dataset.paused!==String(e.paused)){
   hold.dataset.paused=String(e.paused);hold.innerHTML=icon(e.paused?'play':'pause');
-  hold.title=e.paused?l('Продолжить','Resume'):l('Пауза','Pause');
+  hold.title=e.paused?'Resume':'Pause';
   hold.setAttribute('aria-label',hold.title)
  }
  const silent=g.prefs.stable;
@@ -76,7 +76,7 @@ export function updateEncore(dialog:HTMLElement,g:Game){
  const n=knockTimes.filter(t=>e.time>=t).length;
  if(meter.dataset.value!==String(n)){
   meter.dataset.value=String(n);
-  meter.setAttribute('aria-label',l('Ударов ','Knocks ')+n+l(' из 3',' of 3'));
+  meter.setAttribute('aria-label','Knocks '+n+' of 3');
   Array.from(meter.children).forEach((el,i)=>el.classList.toggle('said',i<n))
  }
  const age=n?e.time-knockTimes[n-1]:Infinity;

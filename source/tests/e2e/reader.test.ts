@@ -7,7 +7,7 @@ import {applyDecision} from '../../src/app/studio';
 import {ledger,loftNote} from '../../src/ui/studio';
 import {setLang,type Lang} from '../../src/ui/print';
 
-function theatre(lang:Lang='ru'){
+function theatre(lang:Lang='en'){
  return new Game({quick:false,replay:false,cinema:true},{lang,quality:'high',stable:true,audio:false},()=>{})
 }
 test('Cinematic scrub never stops at an invisible manual gesture and respects the last decision',()=>{
@@ -56,7 +56,8 @@ test('Fire, choice, timed return, overlay, editing and the drawing cannot share 
  g.start(true);assert.equal(r.point(g),null)
 });
 
-for(const lang of ['ru','en'] as const){
+{
+ const lang='en' as const;
  test(lang+' / the loft uses only the witnessed gap for this job, including a closed curtain',()=>{
   const prev=Object.getOwnPropertyDescriptor(globalThis,'document');
   Object.defineProperty(globalThis,'document',{configurable:true,value:{documentElement:{}}});
@@ -70,19 +71,19 @@ for(const lang of ['ru','en'] as const){
    const change=(key:string,value:string)=>{
     assert.ok(applyDecision(g,key,value));g.test.configure(g.pair.input)
    };
-   const fresh=()=>assert.match(loftNote(g),lang==='ru'?/Проверьте его отдельно/:/Test the curtain separately/);
+   const fresh=()=>assert.match(loftNote(g),/Test the curtain separately/);
    change('attic','partition');g.station='attic';
    fresh();g.test.pull(1);assert.match(loftNote(g),/5[.,]57/);
    change('work','hire');fresh();g.test.pull(1);assert.match(loftNote(g),/1[.,]52/);
    change('work','delay');change('care','repair');fresh();g.test.pull(1);
    assert.equal(g.test.value.gapM,0);
-   assert.match(loftNote(g),lang==='ru'?/закрыл щель/:/closed the gap/);
-   assert.doesNotMatch(ledger(g),/дым всё ещё|Smoke can still pass|1[.,]52|5[.,]57/i);
+   assert.match(loftNote(g),/closed the gap/);
+   assert.doesNotMatch(ledger(g),/Smoke can still pass|1[.,]52|5[.,]57/i);
    change('care','neglect');fresh();
    change('care','repair');g.test.pull(1);
-   change('attic','keep');assert.doesNotMatch(ledger(g),/закрыл щель|closed the gap/)
+   change('attic','keep');assert.doesNotMatch(ledger(g),/closed the gap/)
   }finally{
-   setLang('ru');
+   setLang('en');
    if(prev)Object.defineProperty(globalThis,'document',prev);
    else Reflect.deleteProperty(globalThis,'document')
   }

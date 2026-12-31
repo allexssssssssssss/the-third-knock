@@ -1,5 +1,5 @@
 import type {Company} from '../app/company';
-import {contest,icon,l,setLang} from '../ui/print';
+import {icon} from '../ui/print';
 import {clamp} from '../director/math';
 import {END_VISION,THRESHOLD,visitPose} from './path';
 import {Glance,knob,pull} from './gesture';
@@ -25,7 +25,7 @@ export function approach(c:Company,capture:boolean){
   const b=document.createElement('button');b.className=style;b.dataset.vision=name;b.type='button';parent.append(b);return b
  };
  meta.append(inner,actions);
- const lang=contest?null:button('lang',actions,'mini'),sound=button('sound',actions,'mini');
+ const sound=button('sound',actions,'mini');
  const pause=button('pause',actions,'mini'),skip=button('skip',actions,'tool');
  const go=button('go',prompt,'action'),door=button('door',pane,'vision-lock');
  const other=document.createElement('div');other.className='vision-other';prompt.append(other);
@@ -43,7 +43,7 @@ export function approach(c:Company,capture:boolean){
  function soundIcon(){
   sound.innerHTML=icon(g.prefs.audio?'sound':'mute');
   sound.setAttribute('aria-pressed',String(g.prefs.audio));
-  sound.setAttribute('aria-label',l('Звук','Sound'))
+  sound.setAttribute('aria-label','Sound')
  }
  // The first words belong on the ticket. Let decoding finish before the
  // first step. Walking manually or leaving the passage cancels this wait.
@@ -81,36 +81,32 @@ export function approach(c:Company,capture:boolean){
   if(label!==state){
    label=state;
    pane.dataset.moment=p.moment;pane.classList.toggle('waiting',first||at);
-   when.textContent=glimpse?l('Предчувствие  ·  1873','A glimpse of 1873'):p.moment==='alarm'?
-    l('Париж  ·  Ночь пожара  ·  1873','Paris  ·  The night of the fire  ·  1873'):
-    l('Париж  ·  Премьера  ·  1821','Paris  ·  Opening night  ·  1821');
-   where.textContent=first?l('Представьте, вы владелец театра. Первый билет вы оставили себе.','Imagine you own this theatre. You kept the first ticket.'):
-    glimpse?l('Тот же коридор через 52 года.','The same corridor, 52 years later.'):
-    at?l('Ложа владельца','The owner’s box'):'';
-   const resume=l('Продолжить','Resume');
-   if(lang){
-    lang.textContent=g.prefs.lang==='ru'?'EN':'RU';
-    lang.setAttribute('aria-label',l('English','Русский'))
-   }
+   when.textContent=glimpse?'A glimpse of 1873':p.moment==='alarm'?
+    'Paris  ·  The night of the fire  ·  1873':
+    'Paris  ·  Opening night  ·  1821';
+   where.textContent=first?'Imagine you own this theatre. You kept the first ticket.':
+    glimpse?'The same corridor, 52 years later.':
+    at?'The owner’s box':'';
+   const resume='Resume';
    soundIcon();
    pause.hidden=first||at||pulling;
    pause.innerHTML=icon(playing?'pause':'play');
-   pause.setAttribute('aria-label',playing?l('Пауза','Pause'):resume);
-   skip.textContent=l('Пропустить проход','Skip walk');
+   pause.setAttribute('aria-label',playing?'Pause':resume);
+   skip.textContent='Skip walk';
    prompt.hidden=playing||at||pulling;
    hint.hidden=other.hidden=!first;
-   tour.innerHTML=icon('compass')+l('Осмотреть театр','Explore the theatre');
-   tour.title=l('Свободная прогулка до и после пожара','Walk freely before and after the fire');
+   tour.innerHTML=icon('compass')+'Explore the theatre';
+   tour.title='Walk freely before and after the fire';
    const narrate=first&&c.reader?.lang===g.prefs.lang;
    hint.textContent=matchMedia('(pointer: coarse)').matches?
-    l('Ведите пальцем, чтобы осмотреться','Drag to look around'):
-    narrate&&firstChoice!==false?l('W · с голосом   S · назад   Мышь · осмотр','W · narrated walk   S · back   Drag · look'):
-    l('W / S · шаги   ·   Мышь · осмотр','W / S to walk   ·   Drag to look around');
-   if(!opening)go.innerHTML=narrate?icon('sound')+l('К ложе с рассказчиком','Walk to my box · Narrated'):first?icon('step')+l('Пройти к своей ложе','Walk to my box'):icon('play')+resume;
-   if(quiet){quiet.hidden=!narrate;quiet.textContent=l('Пройти без звука','Walk in silence')}
+    'Drag to look around':
+    narrate&&firstChoice!==false?'W · narrated walk   S · back   Drag · look':
+    'W / S to walk   ·   Drag to look around';
+   if(!opening)go.innerHTML=narrate?icon('sound')+'Walk to my box · Narrated':first?icon('step')+'Walk to my box':icon('play')+resume;
+   if(quiet){quiet.hidden=!narrate;quiet.textContent='Walk in silence'}
    door.hidden=!at&&!pulling;
    door.classList.toggle('pulling',pulling);
-   door.innerHTML='<i></i><span>'+l('Открыть дверь','Open the door')+'</span>';
+   door.innerHTML='<i></i><span>'+'Open the door'+'</span>';
   }
   c.reader?.walk(g,t,playing&&intent>=0&&!pulling);
   if(at||pulling){
@@ -170,12 +166,12 @@ export function approach(c:Company,capture:boolean){
   pendingKey=manual;
   const n=opening=++take;
   go.disabled=true;go.setAttribute('aria-busy','true');
-  go.textContent=l('Готовим рассказ…','Loading narration…');
+  go.textContent='Loading narration…';
   // An unavailable decoder or a slow transfer never traps the visitor.
   const begin=()=>{
    if(ended||opening!==n)return;
    releaseStart();
-   if(!reader.ready)c.flash(l('Рассказ доступен в титрах','Follow the story in the captions'));
+   if(!reader.ready)c.flash('Follow the story in the captions');
    move()
   };
   const timer=window.setTimeout(begin,5500);
@@ -187,7 +183,6 @@ export function approach(c:Company,capture:boolean){
  tour.onclick=()=>{if(ended||t!==0)return;finish();c.explore('before')};
  door.onclick=e=>{if(!e.detail||!eatClick)run();eatClick=false};
  skip.onclick=finish;pause.onclick=toggle;
- if(lang)lang.onclick=()=>{releaseStart();setLang(g.prefs.lang=g.prefs.lang==='en'?'ru':'en');dirty=true;paint()};
  sound.onclick=()=>{
   releaseStart();
   const enabled=!g.prefs.audio;

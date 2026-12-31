@@ -1,10 +1,10 @@
 import {Vector3,type Camera} from 'three';
 import {plumbToe,type Plumb} from '../app/plumb';
 import type {Walk} from '../app/walk';
-import {l,btn} from './print';
+import {btn} from './print';
 
 export function plumbPage(){
- const alt=l('Опустить отвес от бруса до пола','Lower the plumb bob from the beam to the floor');
+ const alt='Lower the plumb bob from the beam to the floor';
  return '<div class="plumb" hidden>'+
   '<div class="drop-path" aria-hidden="true"><i class="drop-line"></i><i class="drop-cord"></i><b class="drop-zero"></b><i class="drop-other"></i><i class="drop-incisions"></i></div>'+
   '<button type="button" class="brass-bob" aria-label="'+alt+'" title="'+alt+'">'+
@@ -50,12 +50,12 @@ export function drawPlumb(page:HTMLElement,w:Walk,camera?:Camera){
   if(e.cancelable&&stems.get(bob)?.plumb.held)e.preventDefault()
  },{passive:false});
  stems.set(bob,{head:top,floor,upperDepth:dist(p.height),lowerDepth:dist(0),plumb:p,side:p.stamp,w:innerWidth,h:innerHeight});
- const n=(v:number)=>v.toFixed(2).replace('.',l(',','.'))+l(' м',' m');
+ const n=(v:number)=>v.toFixed(2)+' m';
  const alternate=p.heights[p.other];
  other.hidden=!p.otherDone||Math.abs(alternate-p.height)<.005;
  if(!other.hidden){
   other.style.top=px(down(alternate)-top);
-  put(other,(p.stamp==='base'?l('У вас','Yours'):l('База','Base'))+' '+n(alternate))
+  put(other,(p.stamp==='base'?'Yours':'Base')+' '+n(alternate))
  }
  const cuts=q('.drop-incisions');
  const key=[top,floor,p.height,innerHeight].join('/');
@@ -70,24 +70,24 @@ export function drawPlumb(page:HTMLElement,w:Walk,camera?:Camera){
  const tilt=p.done&&!p.held&&Math.abs(p.height-p.minimum)>=.005;
  const foot=q('.drop-val small');
  foot.hidden=!tilt;val.classList.toggle('inclined',tilt);
- put(q('.drop-val span'),(tilt?l('Здесь ','Here '):'')+n(p.length));
- if(tilt)put(foot,l('Брус перекошен\nМин. ','Tilted beam\nMin. ')+n(p.minimum));
+ put(q('.drop-val span'),(tilt?'Here ':'')+n(p.length));
+ if(tilt)put(foot,'Tilted beam\nMin. '+n(p.minimum));
  holder.dataset.landed=String(p.done&&!p.held);
  const compare=p.comparison&&p.done&&!p.otherDone;
  const difference=p.heights.base-p.heights.after;
- const verdict=Math.abs(difference)<.005?l('Здесь зазор одинаков','Same gap here'):difference>0?
-  l('У вас зазор меньше на '+n(difference),'Your gap is '+n(difference)+' smaller here'):
-  l('У вас зазор больше на '+n(-difference),'Your gap is '+n(-difference)+' larger here');
- const hint=p.moving?l('Нить разматывается','Cord unwinding'):p.held?l('Отпустите груз','Release the weight'):
-  !p.done?l('Тяните груз к полу','Drag the weight to the floor'):
+ const verdict=Math.abs(difference)<.005?'Same gap here':difference>0?
+  ('Your gap is '+n(difference)+' smaller here'):
+  ('Your gap is '+n(-difference)+' larger here');
+ const hint=p.moving?'Cord unwinding':p.held?'Release the weight':
+  !p.done?'Drag the weight to the floor':
   p.done&&p.otherDone?verdict:
-  p.height===0?l('Брус на полу','The beam rests on the floor'):
-  l('От бруса до настила ','Beam to floor here ')+n(p.height);
+  p.height===0?'The beam rests on the floor':
+  'Beam to floor here '+n(p.height);
  put(q('.drop-footer span'),hint);
  const primary=q('.drop-switch');
  primary.setAttribute('aria-disabled',String(p.moving||p.held));
- put(primary,compare?(p.stamp==='base'?l('Замерить свой','Measure yours'):l('Замерить базу','Measure base')):
-  p.done?l('Убрать отвес','Put away'):l('Отпустить груз','Drop weight'))
+ put(primary,compare?(p.stamp==='base'?'Measure yours':'Measure base'):
+  p.done?'Put away':'Drop weight')
 }
 
 export function bindPlumb(root:HTMLElement,current:()=>Walk|null,draw:()=>void,steady:()=>boolean){

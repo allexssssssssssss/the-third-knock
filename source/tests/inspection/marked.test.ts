@@ -7,7 +7,7 @@ import {Inspection,availableInspection,finds,readFind} from '../../src/app/inspe
 import {markTrace,questionFor,revisitTrace} from '../../src/app/markedTrace';
 import {bookmark,replayBookmark} from '../../src/app/revisit';
 
-const game=()=>new Game({premiere:true,quick:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+const game=()=>new Game({premiere:true,quick:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
 const enter=(g:Game)=>{
  const o=availableInspection(g);assert.ok(o);
  const t=new Inspection(g,o),w=new Walk('house',false,0,t);
@@ -69,8 +69,8 @@ test('Twenty-four marked views survive in both directions. The plan selects a pl
   const {w,t}=finish(g,prior);
   const old=path.map(([k,id])=>{
    inspect(w,k,id);const mark=markTrace(g);assert.ok(mark,id);
-   assert.equal(mark.cost,prior);assert.equal(mark.ru,readFind(t.reading!,t.run,'ru'));
-   assert.ok(mark.link.ru.endsWith('?')&&mark.link.en.endsWith('?'));return mark
+   assert.equal(mark.cost,prior);assert.equal(mark.en,readFind(t.reading!,t.run,'en'));
+   assert.ok(mark.link.en.endsWith('?'));return mark
   });
   const next=finish(g,72-prior);
   for(const mark of old){
@@ -102,7 +102,7 @@ test('Optical inspection is reversible and does not move the observer or the rep
  inspect(w,'box/threshold','notch');const s=w.shot;
  t.toggleDetail(w,false);w.advance(.42);assert.equal(t.focus,.5);w.advance(.6);assert.equal(t.focus,1);
  t.switch(w,'before',true);assert.equal(t.focus,1);t.switch(w,'after',true);assert.equal(t.focus,1);
- t.rewind(w,'ru');w.advance(.6);t.returnToTrace();assert.equal(t.focus,1);assert.deepEqual(w.shot,s);
+ t.rewind(w,'en');w.advance(.6);t.returnToTrace();assert.equal(t.focus,1);assert.deepEqual(w.shot,s);
  t.toggleDetail(w,false);w.advance(.6);assert.equal(t.focus,0);
  t.toggleDetail(w,true);assert.equal(t.focus,1);w.look(.01,0);assert.equal(t.focus,0);
  t.toggleDetail(w,true);w.home();assert.equal(t.focus,0);assert.equal(t.magnified,false)

@@ -33,7 +33,7 @@ const server=createServer((req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const local='http://127.0.0.1:'+server.address().port;
 const home=local+prefix;
-const h=await harness({out:output,width:1280,height:720,built:true}),{page}=h;
+const h=await harness({out:output,width:1280,height:720,built:root}),{page}=h;
 audit.errors=h.errors;
 page.setDefaultTimeout(65000);
 await page.route(/^https?:/,r=>{
@@ -50,7 +50,7 @@ const snap=async label=>{
   assert.equal(x.lang,'en');
   assert.equal(await page.title(),'The Third Knock');
   assert.equal(await page.locator('[data-vision=lang],[data-act^="language:"]').count(),0);
-  assert.equal(await page.evaluate(()=>/[А-Яа-яЁё]/.test(document.body.innerText)),false,label)
+  assert.equal(await page.evaluate(()=>/[\u0400-\u052f]/.test(document.body.innerText)),false,label)
  }
  audit.screens.push({label,...x});
  await page.screenshot({path:resolve(output,label+'.jpg'),quality:94,animations:'disabled'})
@@ -65,7 +65,7 @@ const enter=async key=>{
 const vis=k=>page.locator('[data-vision="'+k+'"]');
 const mark=()=>writeFile(resolve(output,'check.json'),JSON.stringify(audit,null,1)+'\n');
 try{
- // First-time visitor. Keep the browser default locale Russian.
+ // First-time visitor. Keep the browser locale set to French to check the English default.
  await page.goto(home,{timeout:65000});
  if(contest){
   await vis('go').waitFor({state:'visible'});
@@ -102,10 +102,10 @@ try{
  await button('encore').waitFor({state:'visible'});
  audit.counts=await page.evaluate(()=>({saved:localStorage.length,bytes:JSON.stringify(localStorage).length}));
  assert.ok(audit.counts.saved>0);
- await page.goto(home+'?premiere=0&vision=1&lang=ru&q=low');
+ await page.goto(home+'?premiere=0&vision=1&lang=fr&q=low');
  await vis('go').waitFor();
  await snap('10-opening');
- assert.equal(await page.locator('html').getAttribute('lang'),contest?'en':'ru');
+ assert.equal(await page.locator('html').getAttribute('lang'),'en');
  await vis('go').click();
  await vis('door').waitFor({state:'visible',timeout:100000});
  await snap('11-door');await vis('door').click();

@@ -13,7 +13,6 @@
 #opening-plate p{font:700 clamp(9px,1.34vmin,15px) var(--sans);text-transform:uppercase;letter-spacing:.31em;margin:3.6vmin 0 1.7vmin;text-align:center}
 #opening-plate h1{font:500 clamp(36px,min(11.4vw,10.2vh),119px)/1.1 var(--serif);letter-spacing:-.042em;margin:0;color:#ffebcb}
 #opening-plate noscript{max-width:82vw;margin-top:4vmin;color:var(--ivory);font:500 clamp(12px,2vmin,18px)/1.45 var(--sans);text-align:center}
-html:lang(ru) #opening-plate [lang=en],html:lang(en) #opening-plate [lang=ru]{display:none}
 .lamp-print{width:min(78vw,51vh,620px);position:relative}
 .lamp-print svg{width:100%;height:auto;display:block;overflow:visible}
 .lamp-gold{position:absolute;inset:6% -3% 2%;border-radius:50%;mix-blend-mode:screen;opacity:.72;

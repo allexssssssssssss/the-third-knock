@@ -15,7 +15,7 @@ import {transfer,comparison} from '../../src/inquiry/sheet';
 const win={work:'delay',care:'repair',fabric:'treated'} as const;
 const keys=['work','care','fabric'] as const;
 function create(input:Partial<Inputs>){
-  const g=new Game({quick:true,replay:false},{lang:'ru',quality:'high',stable:true,audio:false},()=>{},undefined,true);
+  const g=new Game({quick:true,replay:false},{lang:'en',quality:'high',stable:true,audio:false},()=>{},undefined,true);
   g.pair.input={...BASELINE,...input};
   g.pair.guess='mark-first';
   assert.ok(g.run());
@@ -57,7 +57,7 @@ for(const [name,input,cost,days,mark,smoke,damage,first] of cases){
     assert.deepEqual(ZONES.map(z=>s.zones[z].damage),damage);
     assert.deepEqual(file.checks.map(x=>x.change.firstTick),first);
     assert.equal(s.since,name==='saved'?838:null);
-    assert.equal(html.includes('Достаточно в этом опыте'),s.saved);
+    assert.equal(html.includes('Sufficient in this trial'),s.saved);
     assert.equal(html.match(/data-act="reconsider:/g)?.length??0,first.length?1:0);
     assert.deepEqual(file.checks.map(x=>x.change.key),keys.filter(k=>run.input[k]!==BASELINE[k]));
     for(const {change:d,control:v} of file.checks){
@@ -76,8 +76,8 @@ for(const [name,input,cost,days,mark,smoke,damage,first] of cases){
       assert.ok(content.includes('reconsider:'+d.key));
       assert.equal(content.includes('No physical change'),d.physicallyNull);
     }
-    if(name==='extra')assert.match(html,/Доплата 18 мон/);
-    if(name==='smoulder')assert.match(html,/ещё тлеет/);
+    if(name==='extra')assert.match(html,/Extra cost 18 coins/);
+    if(name==='smoulder')assert.match(html,/The fire still smoulders/);
     if(name==='saved')assert.equal(file.wins,6);
     assert.equal(snapshot(),before);
   });
@@ -107,7 +107,8 @@ test('zero, missing and simultaneous events',()=>{
     const s=summarize({...r,markTick,smokeTick});
     assert.deepEqual([s.mark,s.smoke,s.first],[markTick,smokeTick,order]);
   }
-  for(const lang of ['ru','en'] as const){
+  {
+   const lang='en' as const;
     const c=language(lang);
     assert.notEqual(c.tick(0),c.tick(null));
     assert.notEqual(c.order('tie'),c.order('neither'));
@@ -127,7 +128,7 @@ test('budget boundary removes command even in markup',()=>{
   assert.equal(peak,62);
   for(const key of keys){
     assert.match(transfer(key,COINS,language('en')),new RegExp('data-act="reconsider:'+key+'"'));
-    const over=transfer(key,COINS+1,language('ru'));
+    const over=transfer(key,COINS+1,language('en'));
     assert.match(over,/disabled/);assert.doesNotMatch(over,/data-act/);
   }
   const r=simulate({...BASELINE,initialFit:1,work:'delay'});

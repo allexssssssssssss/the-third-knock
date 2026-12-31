@@ -16,22 +16,22 @@ test('a worn joint can catch even when the new one would reach the floor',()=>{
  const result=d.comparison!;
  assert.equal(result.opening.gapM.toFixed(2),'4.60');
  assert.equal(result.afterService.gapM,d.value.gapM);
- assert.match(dropLead(d),/4,60 м.*52.*0,97 м/);
+ assert.match(dropLead(d),/4\.60 m.*0\.97.*52/);
  d.go();assert.equal(d.comparison,undefined);
  d.configure({...plan,work:'hire'});d.pull(1);
  assert.equal(d.comparison!.opening.gapM,0);
  assert.equal(d.comparison!.afterService.gapM.toFixed(2),'1.52');
- assert.match(dropLead(d),/до пола.*износ/);
+ assert.match(dropLead(d),/reach the floor.*wear/);
  const earlier=dropLead(d);
  d.configure({...plan,work:'hire',fabric:'treated'});
  assert.equal(dropLead(d),earlier);
  d.configure({...plan,work:'hire',care:'repair'});
  assert.equal(d.comparison,undefined);
  d.pull(1);assert.equal(d.comparison!.afterService.gapM,0);
- assert.match(dropLead(d),/через 52 года край доходит до пола/);
+ assert.match(dropLead(d),/reaches the floor.*52 years/);
  d.configure({...plan,care:'repair'});d.pull(1);
  assert.equal(d.comparison!.opening.gapM,d.value.gapM);
- assert.match(dropLead(d),/на новом стыке/);
+ assert.match(dropLead(d),/new track/);
 });
 
 test('same worn fit from a different new track must not retain an earlier origin',()=>{

@@ -1,12 +1,8 @@
 import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cormorant-garamond/latin-ext-600.css';
-import '@fontsource/cormorant-garamond/cyrillic-600.css';
 import '@fontsource/cormorant-garamond/latin-500-italic.css';
-import '@fontsource/cormorant-garamond/cyrillic-500-italic.css';
 import '@fontsource/manrope/latin-500.css';
-import '@fontsource/manrope/cyrillic-500.css';
 import '@fontsource/manrope/latin-700.css';
-import '@fontsource/manrope/cyrillic-700.css';
 import '../ui/style.css';
 import '../ui/studio.css';
 import '../ui/drop.css';
@@ -40,7 +36,6 @@ import LibraryWorker from '../libraryroom/worker.ts?worker&inline';
 import StrikeWorker from '../director/strike.worker.ts?worker&inline';
 import {startPainting} from '../finish/paintBatch';
 import {Company,openingSettings} from './company';
-import {contest} from '../ui/print';
 
 // Let the printed playbill reach the screen before building geometry.
 // Background tabs may suppress frame callbacks entirely.
@@ -64,11 +59,7 @@ async function start(){
   const preview=document.querySelector('meta[name="ttk-vision"][content="1"]');
   const dedicated=['demo','judge','hands','premiere'].some(key=>params.get(key)==='1');
   const vision=!location.hash&&!dedicated&&(params.has('vision')?params.get('vision')==='1':!!preview);
-  if(contest)params.set('lang','en');
-  else if(!params.has('lang')){
-   if(document.querySelector('meta[name="ttk-ru"][content="1"]'))params.set('lang','ru');
-   else if(document.querySelector('meta[name="ttk-en"][content="1"]'))params.set('lang','en')
-  }
+  params.set('lang','en');
   const tour=!location.hash&&!dedicated&&(params.get('explore')??document.querySelector('meta[name="ttk-explore"]')?.getAttribute('content'));
   const visit=tour==='before'||tour==='after';
   if((visit||vision)&&!params.has('fresh'))params.set('fresh','1');
@@ -91,12 +82,12 @@ async function start(){
   company.start();
   performance.mark('ttk-frame');
   for(const font of ['600 22px "Cormorant Garamond"','700 13px Manrope','500 15px Manrope']){
-   void document.fonts.load(font,!contest&&document.documentElement.lang==='ru'?'Третий удар · 1873':'The third knock · 1873').catch(()=>{})
+   void document.fonts.load(font,'The third knock · 1873').catch(()=>{})
   }
  }catch(e){
   console.error(e);
-  const detail=contest?'WebGL 2 is required to enter the theatre.':'WebGL 2 required. · Для этой сцены нужен WebGL 2.';
-  const retry=contest?'Reload':'Reload · Обновить';
+  const detail='WebGL 2 is required to enter the theatre.';
+  const retry='Reload';
   const ui=document.getElementById('ui')!;
   ui.innerHTML='<div class="failure" role="alert"><h1>The Third Knock</h1><p>'+detail+'</p><button class="action" onclick="location.reload()">'+retry+'</button></div>';
   const print=document.querySelector('#opening-plate .lamp-print');

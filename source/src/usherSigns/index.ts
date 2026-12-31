@@ -1,12 +1,12 @@
 /**
- * P39 · Старинные указатели зрительского пути (src/usherSigns/index.ts).
+ * P39 · Audience wayfinding signs (src/usherSigns/index.ts).
  *
- * Оригинальная художественная гипотеза XIX века:
- *   - Максимум 2 draw call на активную комнату (usher_boards + usher_brass).
- *   - High <= 8 000 треугольников, Low <= 4 000 треугольников.
- *   - Без файловых текстур, без DOM/браузера при импорте, без внешних зависимостей.
- *   - root в локальных координатах комнаты с единичной матрицей.
- *   - Детерминированное apply(day, soot), безопасный повторный dispose().
+ * An imagined nineteenth-century design.
+ *   - At most two draw calls per active room (usher_boards and usher_brass).
+ *   - At most 8,000 triangles at high detail and 4,000 at low detail.
+ *   - No texture files, external dependencies or browser access on import.
+ *   - The root uses local room coordinates and an identity matrix.
+ *   - apply(day, soot) is deterministic. Calling dispose() again is safe.
  */
 import * as T from 'three';
 import type { Quality } from '../contracts';

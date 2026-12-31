@@ -36,7 +36,7 @@ test('Following water keeps the tick, side, playback mode and selected lens inde
   assert.ok(clip.alongLine);clip.turnToLine();assert.deepEqual(clip.shot(rest),initial);
  }
  for(const [id,r] of [['post',base],['beam',own]] as const){
-  const clip=new TraceReplay(id,r,base,false,'ru',false,traceMoment(id,r,'ru')!);
+  const clip=new TraceReplay(id,r,base,false,'en',false,traceMoment(id,r,'en')!);
   const key=clip.id;clip.turnToLine();assert.equal(clip.id,key);assert.equal(clip.canFollow,false)
  }
 });

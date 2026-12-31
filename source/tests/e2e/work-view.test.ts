@@ -58,13 +58,13 @@ test('the caption reads what has happened at this tick and goes back with the cl
  assert.match(store(600),/65%.*24%/);
  assert.match(store(905),/100%.*&lt;50%/);
  assert.match(store(1100),/100%.*4%/);
- assert.doesNotMatch(store(1481),/утрачен/);assert.match(store(1482),/утрачен/);
+ assert.doesNotMatch(store(1481),/lost/);assert.match(store(1482),/lost/);
  assert.match(store(1100),/100%.*4%/);
  assert.match(water(600),/99%.*59%/);
- assert.match(water(1450),/Бак пуст.*49%.*78%/);
- assert.match(loft(851),/58%.*49%/);assert.match(loft(1561),/Опора крыши/);
- assert.doesNotMatch(loft(1560),/Опора крыши/);
- assert.match(loft(1700),/держит/)
+ assert.match(water(1450),/Tank empty.*49%.*78%/);
+ assert.match(loft(851),/58%.*49%/);assert.match(loft(1561),/Roof support/);
+ assert.doesNotMatch(loft(1560),/Roof support/);
+ assert.match(loft(1700),/Yours holds/)
 });
 
 test('two works and an unchanged receipt never attribute the result to one purchase',()=>{

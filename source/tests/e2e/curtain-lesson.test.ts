@@ -7,7 +7,7 @@ import {controls,dropLead,paintDrop,stopReport,testPin} from '../../src/ui/drop'
 import {ledger} from '../../src/ui/studio';
 import {setLang,type Lang} from '../../src/ui/print';
 
-function workshop(lang:Lang='ru'){
+function workshop(lang:Lang='en'){
  const g=new Game({quick:true,premiere:true,replay:false},{lang,quality:'low',audio:false,stable:true},()=>{},undefined,true);
  g.begin();g.station='joint';
  function choose(field:string,value:string){
@@ -20,14 +20,15 @@ function localized(lang:Lang,run:()=>void){
  const before=Object.getOwnPropertyDescriptor(globalThis,'document');
  Object.defineProperty(globalThis,'document',{configurable:true,value:{documentElement:{}}});
  try{setLang(lang);run()}finally{
-  setLang('ru');
+  setLang('en');
   if(before)Object.defineProperty(globalThis,'document',before);
   else Reflect.deleteProperty(globalThis,'document')
  }
 }
 
-for(const lang of ['ru','en'] as const){
- const ru=lang==='ru';
+{
+ const lang='en' as const;
+
  test(lang+' · the ring, action, manual pause and test read the same position',()=>localized(lang,()=>{
   const {g,d,report}=workshop(lang);
   const paper=ledger(g);
@@ -35,49 +36,49 @@ for(const lang of ['ru','en'] as const){
   assert.match(paper,/id="dropGrip" aria-label="[^"]+"/);
   assert.match(paper,/id="test-time"[^>]*aria-label="[^"]+"/);
   assert.match(paper,/id="lower" aria-describedby="openingSize test-caption"/);
-  assert.match(paper,ru?/Дождитесь остановки/:/Wait for the curtain to stop/);
+  assert.match(paper,/Wait for the curtain to stop/);
   assert.match(paper,/id="test-caption" aria-live="polite"/);
-  assert.match(paper,ru?/кольцо вниз.*«Опустить»/:/ring down.*“Lower”/);
-  assert.match(report(),ru?/До пола 13,80 м/:/floor 13\.80 m/);
-  assert.match(report(),ru?/щель.*дым/:/gap.*smoke/i);
+  assert.match(paper,/ring down.*“Lower”/);
+  assert.match(report(),/floor 13\.80 m/);
+  assert.match(report(),/gap.*smoke/i);
   d.go();d.advance(.45);
-  assert.match(controls(g),ru?/>Стоп</:/>Stop</);
-  assert.match(report(),ru?/0,55 м/:/0\.55 m/);
+  assert.match(controls(g),/>Stop</);
+  assert.match(report(),/0\.55 m/);
   assert.equal(testPin(g),'');
-  d.go();assert.match(dropLead(d),ru?/Продолжить/:/Continue/);
+  d.go();assert.match(dropLead(d),/Continue/);
   d.go();d.advance(8);
-  assert.match(controls(g),ru?/>Поднять</:/>Raise</);
-  assert.match(report(),ru?/Щель у пола · 5,57 м/:/Floor gap · 5\.57 m/);
-  assert.doesNotMatch(report(),/Базовый|Base|→/);
+  assert.match(controls(g),/>Raise</);
+  assert.match(report(),/Floor gap · 5\.57 m/);
+  assert.doesNotMatch(report(),/Base|→/);
   d.go();assert.equal(d.value.gapM,SITE.portalHeight);
-  assert.match(controls(g),ru?/>Опустить</:/>Lower</)
+  assert.match(controls(g),/>Lower</)
  }));
  test(lang+' · early edit shows the left-hand calculation only after a real stop',()=>localized(lang,()=>{
   const {g,d,choose,report}=workshop(lang);
   d.go();d.advance(.7);choose('work','hire');
   assert.equal(g.pair.estimate.cost,40);
   d.seek(d.last-1);
-  assert.doesNotMatch(report(),/Базовый|Base|→/);
+  assert.doesNotMatch(report(),/Base|→/);
   assert.equal(d.reading.previous,null);
   d.pull(1);
   const proof=report();
-  assert.match(proof,ru?/Базовый расчёт 5,57 м → ваша проба 1,52 м/:/Base estimate 5\.57 m → your test 1\.52 m/);
-  assert.match(proof,ru?/может пройти дым/:/Smoke could/);
-  assert.match(controls(g),ru?/«Поднять».*«Опустить»/:/“Raise”.*“Lower”/);
-  assert.doesNotMatch(proof,/30|Было|Was /);
+  assert.match(proof,/Base estimate 5\.57 m → your test 1\.52 m/);
+  assert.match(proof,/Smoke could/);
+  assert.match(controls(g),/“Raise”.*“Lower”/);
+  assert.doesNotMatch(proof,/30|Was /);
   assert.equal(d.reading.previous,null);
   assert.equal(d.reading.deltaM,null);
   assert.equal(d.carpenterCost,null);
-  assert.match(testPin(g),ru?/1,52/:/1\.52/);
+  assert.match(testPin(g),/1\.52/);
   assert.equal(report(),proof)
  }));
  test(lang+' · two real marks override the reference, including reverse and closure',()=>localized(lang,()=>{
   const {g,d,choose,report}=workshop(lang);
   d.pull(1);choose('work','hire');
-  assert.match(report(),ru?/5,57/:/5\.57/);
+  assert.match(report(),/5\.57/);
   d.pull(1);
-  assert.match(report(),ru?/4,05 м.*\n.*30.*Было 5,57 м, стало 1,52 м/:/4\.05 m.*\n.*30.*Was 5\.57 m, now 1\.52 m/);
-  assert.doesNotMatch(report(),/Базовый|Base/);
+  assert.match(report(),/4\.05 m.*\n.*30.*Was 5\.57 m, now 1\.52 m/);
+  assert.doesNotMatch(report(),/Base/);
   const mark=d.reading.current;
   choose('fabric','treated');
   assert.equal(g.pair.estimate.cost,62);
@@ -87,13 +88,13 @@ for(const lang of ['ru','en'] as const){
   assert.equal(d.reading.current,mark);
   assert.equal(g.pair.estimate.delayDays,21);
   choose('care','repair');d.seek(d.last);
-  assert.match(report(),ru?/Было 1,52 м, стало 0,00 м\n.*прогореть/:/Was 1\.52 m, now 0\.00 m\n.*burn through/);
+  assert.match(report(),/Was 1\.52 m, now 0\.00 m\n.*burn through/);
   choose('work','accept');d.pull(1);
-  assert.match(report(),ru?/больше.*\nБыло 0,00 м, стало 4,60 м/:/widened.*\nWas 0\.00 m, now 4\.60 m/);
-  assert.doesNotMatch(report(),/Базовый|Base|5[,.]57/);
+  assert.match(report(),/widened.*\nWas 0\.00 m, now 4\.60 m/);
+  assert.doesNotMatch(report(),/Base|5[,.]57/);
   g.station='service';
   const page=ledger(g);
-  assert.match(page,ru?/износ.*прогар.*щель/:/wear on the rails.*burn-through.*gap/);
+  assert.match(page,/wear on the rails.*burn-through.*gap/);
   for(const key of ['care:neglect','care:inspect','care:repair','fabric:ordinary','fabric:treated','station:joint']){
    assert.ok(page.includes('data-act="'+key+'"'))
   }
@@ -108,14 +109,14 @@ test('restarting with new drawings and seeds cannot reuse a prior control',()=>{
   assert.equal(g.pair.run('mark-first'),true);
   const expected=g.pair.base.at(LAST_TICK).gapM;
   assert.equal(d.value.gapM,g.pair.choice.at(LAST_TICK).gapM);
-  const show=(x:number)=>x.toFixed(2).replace('.',',')+' м';
+  const show=(x:number)=>x.toFixed(2)+' m';
   const text=report();
   assert.ok(text.includes(show(d.value.gapM)));
   if(Math.abs(expected-d.value.gapM)>=.005){
-   assert.ok(text.includes('Базовый расчёт '+show(expected)+' → ваша проба '+show(d.value.gapM)))
+   assert.ok(text.includes('Base estimate '+show(expected)+' → your test '+show(d.value.gapM)))
   }else{
-   assert.doesNotMatch(text,/Базовый|меньше|больше/);
-   assert.match(ledger(g),/Стык уже подогнан/)
+   assert.doesNotMatch(text,/Base|reduced|widened/);
+   assert.match(ledger(g),/The joint already fits/)
   }
   assert.equal(d.previous,null)
  }

@@ -19,7 +19,7 @@ type Stroke = { color: string; path: Point[]; dash: number[] };
 
 /** Record only actual drawn geometry. Colour alone would also count damage
  * symbols, the jam wedge or the legend as active transfer arrows. */
-function sample(run: Run, tick: number, lang: 'ru' | 'en' = 'ru', w = 620, h = 300) {
+function sample(run: Run, tick: number, lang: 'en' = 'en', w = 620, h = 300) {
   const L = computeSectionLayout(w, h);
   const fills: Stroke[] = [], strokes: Stroke[] = [], labels: string[] = [];
   let path: Point[] = [], dash: number[] = [];
@@ -62,7 +62,7 @@ test('section follows the positive hall heating term and tracer ledger, includin
   assert.ok(at(1800).stage.smoke > 0 && at(1800).stage.heat > 0);
   for (const [w,h] of [[310,175],[620,300],[820,443]] as const) {
     for (const [t,s,hCount] of expected) {
-      const graph = sample(modern,t,'ru',w,h);
+      const graph = sample(modern,t,'en',w,h);
       assert.equal(graph.smoke.length, s, 'smoke at '+t);
       assert.equal(graph.heat.length, hCount, 'heat at '+t);
       assert.equal(graph.flame, q.fire[t]! > 0.012);
@@ -78,7 +78,7 @@ test('section follows the positive hall heating term and tracer ledger, includin
     }
   }
   assert.match(sectionReadout(modern,1504,'en'),/receives smoke and heat/);
-  assert.match(sectionReadout(modern,1505,'ru'),/поступает дым\./);
+  assert.match(sectionReadout(modern,1505,'en'),/receives smoke from the stage\./);
   assert.match(sectionReadout(modern,1536,'en'),/No stage-to-hall transfer/);
 });
 
@@ -97,7 +97,7 @@ test('the first new breach carries tracer now and can supply heat only on the fo
   const damaged = simulate({...NIGHT,work:'hire',care:'repair',fabric:'ordinary'});
   assert.equal(damaged.at(1200).gapM,0);
   assert.ok(getRunTelemetry(damaged)!.breach[1200]! > 0.001);
-  assert.ok(sample(damaged,1200).labels.includes('ПРОГАР'));
+  assert.ok(sample(damaged,1200).labels.includes('BREACH'));
   assert.ok(sample(damaged,1200,'en').labels.includes('BREACH'));
 });
 
@@ -113,7 +113,7 @@ test('extra exhaust points straight up across the active roof and is absent for 
         assert.equal(graph.labels.includes('outflow'), active);
         assert.equal(graph.labels.includes('smoke') && graph.labels.includes('heat'),true);
         assert.equal(sectionReadout(r,t,'en').includes('vents up'), active);
-        assert.equal(sectionReadout(r,t,'ru').includes('дым уходит вверх'), active);
+        assert.equal(sectionReadout(r,t,'en').includes('Smoke vents up'), active);
         if (!active) continue;
         const [[x,y],l,rt] = graph.up[0]!.path as [Point,Point,Point];
         assert.equal(l[0] + rt[0], x * 2);
@@ -133,7 +133,7 @@ test('an open roof without an extra transfer cannot borrow the ordinary vent arr
   const exchange = roofExchange(empty, LAST_TICK);
   assert.ok(exchange.opening === 1 && exchange.exhaustPerSec > 0 && exchange.extraPerSec === 0);
   assert.equal(sample(empty, LAST_TICK).up.length, 0);
-  assert.ok(!sample(empty, LAST_TICK).labels.includes('отвод'));
+  assert.ok(!sample(empty, LAST_TICK).labels.includes('vent'));
   assert.doesNotMatch(sectionReadout(empty, LAST_TICK, 'en'), /vents up/);
 });
 
@@ -141,7 +141,7 @@ test('readout keeps the first observation while the reticle follows the current 
   const r=simulate({...NIGHT,portalWidth:13.2,work:'delay',care:'repair',fabric:'treated'});
   assert.equal(r.smokeTick,696);
   assert.ok(extractSectionMetrics(r,1800).boxDetectedNow);
-  assert.match(sectionReadout(r,1800,'ru'),/тике 696 .*сейчас ниже порога/);
+  assert.match(sectionReadout(r,1800,'en'),/tick 696 .*now below/);
   assert.match(sectionReadout(r,1800,'en'),/tick 696 .*now below threshold/);
   const reticle = (t:number) => sample(r,t).strokes.some(s => s.color === ink.oxblood && s.path.length===8);
   assert.equal(reticle(695), false);
@@ -174,8 +174,8 @@ test('receipt version and current tick alone select the extra outlet, including 
       const end=sample(run,1800);
       assert.equal(end.up.length,Number(version==='ttk4'));
       assert.equal(sample(run,0).up.length,0);
-      assert.equal(sample(run,1800,'ru',0,0).labels.length,0);
-      assert.equal(sample(run,1800,'ru',620,0).labels.length,0);
+      assert.equal(sample(run,1800,'en',0,0).labels.length,0);
+      assert.equal(sample(run,1800,'en',620,0).labels.length,0);
       assert.deepEqual(sample(run,1800).labels,end.labels);
     }
   }

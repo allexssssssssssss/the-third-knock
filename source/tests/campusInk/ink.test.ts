@@ -18,7 +18,8 @@ function min(from:WalkRoom,to:WalkRoom){
  }
 }
 test('Detached floor plans. Current and destination use different hatches even in monochrome',()=>{
- for(const lang of ['ru','en'] as const)for(const room of rooms){
+ const lang='en' as const;
+ for(const room of rooms){
   const svg=campusInk(room,null,lang);
   assert.equal(campusInk(room,room,lang),svg);
   assert(!hops(svg));
@@ -29,8 +30,8 @@ test('Detached floor plans. Current and destination use different hatches even i
    assert.equal(paint(levels[0],k),k!=='foyer'&&k!=='box');
    assert.equal(paint(levels[1],k),k==='foyer'||k==='box'||k==='staircase')
   }
-  assert.match(svg,lang==='en'?/Foyer above the lobby/:/Фойе над вестибюлем/);
-  assert.match(svg,lang==='en'?/Library floor unknown/:/Этаж библиотеки неизвестен/);
+  assert.match(svg,/Foyer above the lobby/);
+  assert.match(svg,/Library floor unknown/);
   assert.match(svg,/rue Le Peletier/);assert.match(svg,/rue Drouot/);
   assert.equal(new Set([...svg.matchAll(/<pattern id="([^"]+)"/g)].map(m=>m[1])).size,2);
   assert.equal(svg.match(/fill="url\(#[^)]+t\)"/g),null)
@@ -38,7 +39,7 @@ test('Detached floor plans. Current and destination use different hatches even i
 });
 test('The drawn route uses real directed exits and only one public / backstage connection',()=>{
  for(const room of rooms)for(const to of rooms)if(room!==to){
-  const path=hops(campusInk(room,to,'ru'))!;
+  const path=hops(campusInk(room,to,'en'))!;
   assert.deepEqual(hops(campusInk(room,to,'en')),path);
   assert.equal(path[0],room);assert.equal(path.at(-1),to);
   assert.equal(path.length,min(room,to)!+1);
@@ -50,13 +51,14 @@ test('The drawn route uses real directed exits and only one public / backstage c
   }
  }
 });
-test('Standalone SVG contains only local resources, finite coordinates and bilingual strings',()=>{
- for(const lang of ['ru','en'] as const)for(const room of rooms)for(const to of [...rooms,null]){
+test('Standalone SVG contains only local resources, finite coordinates and strings',()=>{
+ const lang='en' as const;
+ for(const room of rooms)for(const to of [...rooms,null]){
   const svg=campusInk(room,to,lang);
   assert(svg.startsWith('<svg '));assert(svg.endsWith('</svg>'));
   assert.match(svg,/viewBox="0 0 530 334"/);assert.match(svg,/role="img" aria-label="[^"]+"/);
   assert.doesNotMatch(svg,/(?:NaN|Infinity|undefined|<image|<script|<use|<foreignObject|href=|\son\w+=)/i);
-  if(lang==='en')assert.doesNotMatch(svg,/[а-яё]/i);
+  assert.doesNotMatch(svg,/[\u0400-\u052f]/i);
   const ids=[...svg.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
   for(const m of svg.matchAll(/url\(([^)]+)\)/g))assert(ids.includes(m[1].slice(1))&&m[1][0]==='#');
@@ -79,15 +81,15 @@ test('All doors, including the two orchestra wings, follow audience left and rig
   const results=new Set<string>();
   const branches=routes[r];
   for(const gate of branches){
-   const to=destination(gate),ru=campusInk(r,to,'ru',gate),en=campusInk(r,to,'en',{...gate});
-   const path=drawn(ru),ys=path.map(p=>p[1]);
+   const to=destination(gate),map=campusInk(r,to,'en',gate),en=campusInk(r,to,'en',{...gate});
+   const path=drawn(map),ys=path.map(p=>p[1]);
    assert.deepEqual(path,drawn(en));
    results.add(JSON.stringify(path));
    if((r==='house'||r==='vestibule'&&to==='staircase')&&gate.x<0||gate.to.includes('west-')){
     assert(Math.max(...ys)<108);assert.match(en,/Left as you face the stage/)
    }
    if((r==='house'||r==='vestibule'&&to==='staircase')&&gate.x>0||gate.to.includes('east-')){
-    assert(Math.min(...ys)>108);assert.match(ru,/Справа, если смотреть на сцену/)
+    assert(Math.min(...ys)>108);assert.match(map,/Right as you face the stage/)
    }
    if(gate.to==='house/vestibule'||r==='house'&&to==='vestibule'&&!gate.x){
     assert(ys.every(y=>y===108));assert.match(en,/Behind the last row/)
@@ -110,13 +112,13 @@ function polyline(svg:string){
 function checkTrip(room:WalkRoom,steps:readonly Link[]){
  const expected=[room,...steps.map(destination)],to=expected[expected.length-1];
  const frozen=Object.freeze(steps.map(g=>Object.freeze({...g})));
- const svg=campusInk(room,to,'ru',undefined,frozen);
+ const svg=campusInk(room,to,'en',undefined,frozen);
  assert.deepEqual(hops(svg),expected);
  assert.deepEqual(polyline(svg),polyline(campusInk(room,to,'en',steps[0],steps)));
  const path=polyline(svg)!;
  let cursor=0;
  for(const [i,gate] of steps.entries()){
-  const leg=polyline(campusInk(expected[i],expected[i+1],'ru',gate))!;
+  const leg=polyline(campusInk(expected[i],expected[i+1],'en',gate))!;
   const j=path.indexOf(leg,cursor);
   assert(j>=cursor,'missing ordered gate '+expected[i]+' -> '+gate.to);
   cursor=j+leg.length
@@ -130,11 +132,11 @@ test('Multi-step selection honours every handed-off door, including repeated roo
  const left=routes.house.find(g=>g.x<0&&g.to==='backstage/curtain')!;
  const steps=[west,east,right];
  const svg=checkTrip('house',steps);
- assert.match(checkTrip('house',[west,east]),/Назад/);
+ assert.match(checkTrip('house',[west,east]),/Back/);
  // In this pocket the only usable exit heads to the lobby. The direct
  // choice on the left would point into the fallen roof.
- assert.equal(svg,campusInk('house','backstage','ru',left,steps));
- assert(!polyline(svg)!.includes(polyline(campusInk('house','backstage','ru',left))!));
+ assert.equal(svg,campusInk('house','backstage','en',left,steps));
+ assert(!polyline(svg)!.includes(polyline(campusInk('house','backstage','en',left))!));
  const reverse=routes.vestibule.find(g=>g.to==='house/vestibule')!;
  const rear=routes.house.find(g=>g.x===0&&g.to==='vestibule/vestibule')!;
  checkTrip('house',[rear,east,right]);
@@ -156,21 +158,21 @@ test('Stale, interrupted and empty explicit paths cannot silently become a direc
  }
  assert(hops(campusInk('house','backstage','en',service)))
 });
-test('Independent room buttons are disjoint, labelled, inside the plate and stable in either locale',()=>{
+test('Independent room buttons are disjoint, labelled, inside the plate and stable on redraw',()=>{
  type Box={room:string;x:number;y:number;w:number;h:number};
- const read=(lang:'en'|'ru')=>{
+ const read=(lang:'en')=>{
   const html=campusTargets(lang);
   assert.doesNotMatch(html,/color|background|onclick|url\(|<svg|class=/i);
   const all=[...html.matchAll(/<button type="button" data-room="(\w+)" aria-label="([^"]+)" title="\2" style="position:absolute;left:([\d.]+)%;top:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%"><\/button>/g)];
   assert.equal(html,all.map(a=>a[0]).join(''));
   assert.equal(all.length,10);
   return all.map(([,room,label,x,y,w,h])=>{
-   assert.equal(/[а-яё]/i.test(label),lang==='ru');
+   assert.doesNotMatch(label,/[\u0400-\u052f]/);
    return {room,x:+x*5.3,y:+y*3.34,w:+w*5.3,h:+h*3.34}
   })
  };
  const areas:Box[]=read('en');
- assert.deepEqual(areas,read('ru'));
+ assert.deepEqual(areas,read('en'));
  assert.deepEqual(new Set(areas.map(b=>b.room)),new Set(rooms));
  assert.equal(areas.filter(b=>b.room==='staircase').length,2);
  for(const [i,a] of areas.entries()){
@@ -185,8 +187,9 @@ test('Independent room buttons are disjoint, labelled, inside the plate and stab
   [116,228,'staircase'],[116,304,'staircase'],[80,266,'foyer'],[162,266,'box'],[179,296,'box']] as const)assert.equal(at(x,y),room)
 });
 
-test('Street sits outside the ground-floor portico and retains a dedicated target in either language',()=>{
- for(const [lang,label] of [['ru','Улица'],['en','Street']] as const){
+test('Street sits outside the ground-floor portico and retains a dedicated target',()=>{
+ {
+  const lang='en' as const, label='Street';
   const ink=campusInk('forecourt',null,lang),buttons=campusTargets(lang);
   const [ground,upper]=ink.split('data-campus-level="upper"');
   assert.equal(ink.split('data-campus-room="forecourt"').length,2);
@@ -211,7 +214,7 @@ test('Street uses the central lobby door in both directions, including deliberat
  assert.deepEqual(polyline(checkTrip('vestibule',[outside]))!.split('L'),door.reverse());
  for(const start of ['forecourt','vestibule'] as const){
   const order=start==='forecourt'?[inside,outside]:[outside,inside];
-  assert.match(checkTrip(start,order),/Назад/);
+  assert.match(checkTrip(start,order),/Back/);
   assert.match(campusInk(start,start,'en',undefined,order),/>Back<\/text>/)
  }
  const west=routes.house.find(g=>g.x<0&&destination(g)==='vestibule')!;
@@ -219,7 +222,7 @@ test('Street uses the central lobby door in both directions, including deliberat
  const stage=routes.house.find(g=>g.x>0&&destination(g)==='backstage')!;
  checkTrip('house',[west,outside,inside,east,stage]);
  for(const room of rooms)if(room!=='forecourt'){
-  const arrival=hops(campusInk(room,'forecourt','ru'))!;
+  const arrival=hops(campusInk(room,'forecourt','en'))!;
   const departure=hops(campusInk('forecourt',room,'en'))!;
   assert.equal(arrival.at(-2),'vestibule');
   assert.equal(departure[1],'vestibule')

@@ -1,37 +1,37 @@
 import {walkRooms,walkBounds,type Walk,type WalkRoom} from '../app/walk';
 import {roomStops,previewRoute,followPlan,type Aim,type Stop,type Projection,type Spot,type Preview} from '../app/floorSheet';
 import {focusPlate,ground,markings,clearPlate,locateMark} from './floorDrawing';
-import {l,icon} from './print';
+import {icon} from './print';
 
 type Names={room:(k:WalkRoom)=>string;places:Record<string,string>};
-const stopName=(s:Stop,n:Names)=>s.type==='trace'?l(s.find.ru,s.find.en):n.places[s.to];
-const metres=(n:number)=>n.toFixed(1).replace('.',l(',','.'))+l('\u00a0м','\u00a0m');
+const stopName=(s:Stop,n:Names)=>s.type==='trace'?s.find.en:n.places[s.to];
+const metres=(n:number)=>n.toFixed(1)+'\u00a0m';
 const tap=(id:string,title:string,body:string)=>'<button data-plate="'+id+'" aria-label="'+title+'" title="'+title+'">'+body+'</button>';
 
-const stopMenu=(w:Walk)=>w.tour?l('Следы и переходы','Traces and passages'):l('Предметы и виды','Objects and views');
+const stopMenu=(w:Walk)=>w.tour?'Traces and passages':'Objects and views';
 function controls(w:Walk,n:Names){
  const library=w.room==='library',t=w.tour;
  const phase=(key:string,name:string)=>'<button data-phase="'+key+'" aria-pressed="false">'+name+'</button>';
  return '<div class="plate-paper">'+
-  '<div class="plate-mast"><div><small>'+l('План обхода','Floor plan')+'  ·  '+('0'+(walkRooms.indexOf(w.room)+1)).slice(-2)+' / '+String(walkRooms.length).padStart(2,'0')+'</small><h2 id="plate-title">'+n.room(w.room)+'</h2></div>'+
-  (t?'<div class="plate-layers" role="group" aria-label="'+l('Сравнить','Compare')+'">'+
-  phase('before',library?l('Ночь','Night'):l('До пожара','Before'))+
-  phase('after',library?l('Утро','Morning'):t.comparison?l('Ваш итог','Your result'):l('После','After'))+
-  (t.comparison&&!library?phase('base',l('База','Base result')):'')+'</div>':
-  '<div class="plate-date">'+(library?w.libraryMorning?l('Утро','Morning'):l('Ночь','Night'):w.openingYear?'1821':l('До пожара','Before the fire'))+'</div>')+
-  tap('close',l('Свернуть план','Fold the plan'),icon('close'))+'</div>'+
+  '<div class="plate-mast"><div><small>'+'Floor plan'+'  ·  '+('0'+(walkRooms.indexOf(w.room)+1)).slice(-2)+' / '+String(walkRooms.length).padStart(2,'0')+'</small><h2 id="plate-title">'+n.room(w.room)+'</h2></div>'+
+  (t?'<div class="plate-layers" role="group" aria-label="'+'Compare'+'">'+
+  phase('before',library?'Night':'Before')+
+  phase('after',library?'Morning':t.comparison?'Your result':'After')+
+  (t.comparison&&!library?phase('base','Base result'):'')+'</div>':
+  '<div class="plate-date">'+(library?w.libraryMorning?'Morning':'Night':w.openingYear?'1821':'Before the fire')+'</div>')+
+  tap('close','Fold the plan',icon('close'))+'</div>'+
   '<div class="plate-board"><div class="plate-window"><canvas aria-hidden="true"></canvas>'+
-  '<canvas tabindex="0" role="application" aria-label="'+l('Место на плане. Стрелки перемещают отметку, Enter подтверждает.','Map position. Move the marker with arrows and press Enter to confirm.')+'" aria-describedby="plate-info"></canvas></div>'+
+  '<canvas tabindex="0" role="application" aria-label="'+'Map position. Move the marker with arrows and press Enter to confirm.'+'" aria-describedby="plate-info"></canvas></div>'+
   '<div class="plate-rule"><span class="plate-ruler"></span>'+
-  '<div class="plate-key"><i></i>'+l('Вы','You')+'<i></i>'+(t?l('След','Trace'):l('Предмет','Object'))+'<i></i>'+(t?l('Переход','Passage'):l('Вид','View'))+'<span><i></i>'+l('Завал','Debris')+'</span></div>'+
-  '<div class="plate-zoom">'+tap('out',l('Уменьшить','Zoom out'),'−')+tap('in',l('Увеличить','Zoom in'),'+')+'</div></div></div>'+
-  '<div class="plate-notes"><div class="plate-brief"><h3>'+l('Куда пойдём?','Where to?')+'</h3>'+
-  '<p>'+l('Укажите место на светлом полу или выберите метку.','Pick a spot on the light floor or choose a mark.')+'</p></div>'+
+  '<div class="plate-key"><i></i>'+'You'+'<i></i>'+(t?'Trace':'Object')+'<i></i>'+(t?'Passage':'View')+'<span><i></i>'+'Debris'+'</span></div>'+
+  '<div class="plate-zoom">'+tap('out','Zoom out','−')+tap('in','Zoom in','+')+'</div></div></div>'+
+  '<div class="plate-notes"><div class="plate-brief"><h3>'+'Where to?'+'</h3>'+
+  '<p>'+'Pick a spot on the light floor or choose a mark.'+'</p></div>'+
   '<div class="plate-marks"></div>'+
   '<select aria-label="'+stopMenu(w)+'"></select>'+
   '<div class="plate-answer"><p role="status" id="plate-info"></p>'+
   '<button data-plate="go" disabled></button></div>'+
-  '<div class="plate-fine">'+l('Стрелки для выбора · Enter для подтверждения · M свернуть','Arrows to choose · Enter to confirm · M to fold')+'</div></div>'+
+  '<div class="plate-fine">'+'Arrows to choose · Enter to confirm · M to fold'+'</div></div>'+
   '</div>'
 }
 
@@ -59,8 +59,8 @@ function unfold(page:HTMLElement,w:Walk,n:Names,draw:()=>void,steady:()=>boolean
   marks.replaceChildren();
   for(const kind of ['trace','gate']){
    const group=document.createElement('optgroup');
-   group.label=t?(kind==='trace'?l('Следы','Traces'):l('Переходы','Passages')):
-    kind==='trace'?l('Предметы','Objects'):l('Виды','Views');
+   group.label=t?(kind==='trace'?'Traces':'Passages'):
+    kind==='trace'?'Objects':'Views';
    for(const s of aims){
     if(s.type!==kind)continue;
     const prefix=s.type==='trace'&&t?.found.has(s.find.id)?'✓ ':s.type==='gate'?(s.index+1)+'. ':'';
@@ -83,7 +83,7 @@ function unfold(page:HTMLElement,w:Walk,n:Names,draw:()=>void,steady:()=>boolean
   const step=[.25,.5,1,2,5,10].filter(x=>x*plate.unit<Math.min(96,width*.25)).pop()??.25;
   const scale=q('.plate-ruler');
   scale.style.setProperty('--extent',step*plate.unit+'px');
-  scale.textContent=String(step).replace('.',l(',','.'))+l('\u00a0м','\u00a0m');
+  scale.textContent=String(step)+'\u00a0m';
   q('.plate-key span').hidden=!showDebris;
   q<HTMLButtonElement>('[data-plate="out"]').disabled=level===0;
   q<HTMLButtonElement>('[data-plate="in"]').disabled=level===scales.length-1;
@@ -97,33 +97,33 @@ function unfold(page:HTMLElement,w:Walk,n:Names,draw:()=>void,steady:()=>boolean
   const value=aim&&aim.type!=='floor'?key(aim):'';
   if(list.value!==value)list.value=value;
   for(const b of marks.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.pick===value));
-  let action=l('Идти сюда','Walk here'),note='';
+  let action='Walk here',note='';
   go.disabled=true;
   const gate=aim?.type==='gate'&&!!t,trace=aim?.type==='trace';
   if(r?.kind==='clear'){
    go.disabled=false;
-   action=(gate?l('К переходу','Walk to passage'):trace?l('Подойти','Walk over'):action)+' · '+metres(r.length);
-   note=gate?l('У перехода нажмите F или его название.','At the passage, press F or tap its name.'):
-    trace&&t?l('Вблизи нажмите «Изучить».','Choose Inspect when you get close.'):
-    !t&&trace?l('В конце пути вы повернётесь к предмету.','You will turn to face the object when you arrive.'):
-    !t&&aim?.type==='gate'?l('Отсюда откроется выбранный вид.','You will turn to the selected view on arrival.'):
-    l('Поворот или шаг остановит движение.','Turn or take a step to stop.')
+   action=(gate?'Walk to passage':trace?'Walk over':action)+' · '+metres(r.length);
+   note=gate?'At the passage, press F or tap its name.':
+    trace&&t?'Choose Inspect when you get close.':
+    !t&&trace?'You will turn to face the object when you arrive.':
+    !t&&aim?.type==='gate'?'You will turn to the selected view on arrival.':
+    'Turn or take a step to stop.'
   }else if(r?.kind==='disconnected'){
-   note=r.other?l('Отсюда не пройти. Начните с другой точки.','No route from here. Try a different start.'):
-    l('С этой стороны прохода нет. Выберите другое место.','No path through here. Pick another spot.');
-   if(r.other){go.disabled=false;action=l('Начать · ','New start · ')+n.places[r.other]}
+   note=r.other?'No route from here. Try a different start.':
+    'No path through here. Pick another spot.';
+   if(r.other){go.disabled=false;action='New start · '+n.places[r.other]}
   }else if(r?.kind==='here'){
    go.disabled=false;
-   action=trace||!t&&aim?.type==='gate'?l('Взглянуть','Take a look'):l('Свернуть план','Fold the plan');
-   note=gate?l('Вы у перехода. На месте нажмите F или его название.','Already here. Press F or tap the passage name in the room.'):l('Вы уже рядом.','You are already here.')
-  }else if(r?.kind==='fixture')note=l('Здесь не встать. Выберите светлый участок.','No footing here. Choose a light patch.');
-  else if(r?.kind==='outside')note=l('За пределами плана. Нажмите на светлый пол.','Outside the room. Pick a spot on the light floor.');
-  else if(r?.kind==='debris')note=l('Проход завален. Сравните с планом до пожара.','Blocked by debris. Compare with the plan before the fire.');
-  else if(t?.shifted)note=l('Под ногами завал. Вы у ближайшего свободного места.','Debris underfoot. You are on the nearest clear patch.');
-  else if(q('.plate-brief').offsetHeight===0)note=l('Нажмите на светлый пол или выберите метку.','Tap the light floor or choose a mark.');
-  else if(showDebris)note=l('Штриховка показывает, какие проходы перекрыты обломками.','Hatching shows where debris blocks the way.');
-  else if(w.room==='library')note=l('Реконструкция библиотеки. Здесь пожар не моделируется.','The library is a reconstruction outside the fire model.');
-  else note=l('Увеличьте план, чтобы выбрать точку в узком проходе.','Zoom in to choose a spot in a narrow aisle.');
+   action=trace||!t&&aim?.type==='gate'?'Take a look':'Fold the plan';
+   note=gate?'Already here. Press F or tap the passage name in the room.':'You are already here.'
+  }else if(r?.kind==='fixture')note='No footing here. Choose a light patch.';
+  else if(r?.kind==='outside')note='Outside the room. Pick a spot on the light floor.';
+  else if(r?.kind==='debris')note='Blocked by debris. Compare with the plan before the fire.';
+  else if(t?.shifted)note='Debris underfoot. You are on the nearest clear patch.';
+  else if(q('.plate-brief').offsetHeight===0)note='Tap the light floor or choose a mark.';
+  else if(showDebris)note='Hatching shows where debris blocks the way.';
+  else if(w.room==='library')note='The library is a reconstruction outside the fire model.';
+  else note='Zoom in to choose a spot in a narrow aisle.';
   const state=r?.kind??'empty';
   if(info.textContent!==note)info.textContent=note;
   if(go.textContent!==action)go.textContent=action;

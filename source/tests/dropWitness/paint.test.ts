@@ -17,7 +17,7 @@ function fake(){
     }};
   return ctx as unknown as CanvasRenderingContext2D;
 }
-function make(device:number[],lang:'ru'|'en',reading:DropReading){
+function make(device:number[],lang:'en',reading:DropReading){
   const [width,height,w,h]=device;
   const left=21,right=left+w,top=69,bottom=top+h;
   // Deliberately nonlinear. Interpolating between the two known y values
@@ -26,7 +26,7 @@ function make(device:number[],lang:'ru'|'en',reading:DropReading){
   const args:WitnessPaint={width,height,left,right,top,bottom,lang,reading,yAt};
   const diameter=height<=575?37:width<690?40:56;
   const grip={x:left+w/2-diameter/2,y:yAt(reading.current!.gapM)-diameter-9,w:diameter,h:diameter};
-  const chalk={x:left,y:yAt(SITE.chalk[1])-18,w:lang==='ru'?27:36,h:17};
+  const chalk={x:left,y:yAt(SITE.chalk[1])-18,w:36,h:17};
   return {args,grip,chalk};
 }
 const plans=classes();
@@ -35,7 +35,8 @@ function read(a:Inputs,b?:Inputs){
   for(const i of b?[a,b]:[a]){w.select(i);assert(w.record(i,dryRun(i).at(-1)!))}
   return w.read(b??a);
 }
-for(const lang of ['ru','en'] as const){
+{
+ const lang='en' as const;
   test(lang+' | every first stop and ordered pair stays clear of the ring, the chalk and both labels',()=>{
     for(const device of devices)for(const {input:a} of plans)for(const b of plans){
       const r=read(a,b.input);
@@ -45,7 +46,7 @@ for(const lang of ['ru','en'] as const){
       assert.deepEqual(inspect(ops,args,grip,chalk),[],hint);
       const labels=ops.labels.map(v=>v.text).join(' ');
       for(const mark of [r.current,r.previous])if(mark){
-        const number=mark.gapM.toFixed(2).replace('.',lang==='ru'?',':'.');
+        const number=mark.gapM.toFixed(2);
         assert(labels.includes(number),hint+' '+number+' '+labels);
       }
       if(r.previous){

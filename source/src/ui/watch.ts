@@ -1,7 +1,6 @@
-import {l,btn} from './print';
+import {btn} from './print';
 import {nightReading,atStreetPump} from '../director/nightClock';
 import {eventName,stamp} from './hours';
-
 
 const face=()=>{
  const hours=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
@@ -36,22 +35,22 @@ export function showTimepiece(t:number,study:boolean|'city'|'remnant'|'library'=
  if(!hand)return;
  const watch=hand.closest<HTMLButtonElement>('.watch')!,q=nightReading(t);
  const pump=city||untimed&&atStreetPump(t);
- const key=(library?'library':remnant?'remnant':city?'model-pump':pump?'pump-study':untimed?'roof-study':q.event)+l('ru','en');
+ const key=(library?'library':remnant?'remnant':city?'model-pump':pump?'pump-study':untimed?'roof-study':q.event)+'en';
  const mode=trial&&!untimed?'trial':'record';
  if(watch.dataset.cue===key&&watch.dataset.track===mode)return;
  watch.dataset.cue=key;watch.dataset.track=mode;
  const angle=(e:Element,n:number)=>e.setAttribute('transform','rotate('+n.toFixed(3)+')');
  angle(hand,q.minute);angle(document.getElementById('short-hand')!,q.hour);
  watch.classList.toggle('untimed-watch',untimed);
- const title=library?l('Утро','Morning'):remnant?l('Сцена','Stage'):city?l('Пожарные','Fire crew'):pump?l('Помпа','Street pump'):untimed?l('Крыша зала','Hall roof'):stamp(q.hhmm),detail=(remnant||library?29:untimed?'28–29':q.day)+l(' окт. 1873',' Oct 1873');
- const name=library?l('Библиотека','Library'):city?l('Час подачи неизвестен','Time of first jet unknown'):untimed?l('Время неизвестно','Time unknown'):eventName(q.event);
+ const title=library?'Morning':remnant?'Stage':city?'Fire crew':pump?'Street pump':untimed?'Hall roof':stamp(q.hhmm),detail=(remnant||library?29:untimed?'28–29':q.day)+' Oct 1873';
+ const name=library?'Library':city?'Time of first jet unknown':untimed?'Time unknown':eventName(q.event);
  // A contemporary report is never a verdict on either simulated project.
  // Keep the witness's hands and date. Its event is one press away.
- const source=untimed?l('Реконструкция','Reconstruction'):mode==='trial'?l('Париж · из хроники','Paris · historical time'):l('Париж · хроника','Paris · chronicle');
- const caption=mode==='trial'?l('Что было в это время?','What happened then?'):name;
+ const source=untimed?'Reconstruction':mode==='trial'?'Paris · historical time':'Paris · chronicle';
+ const caption=mode==='trial'?'What happened then?':name;
  document.getElementById('watch-time')!.textContent=title;
  document.getElementById('watch-note')!.textContent=detail;
  document.getElementById('watch-event')!.innerHTML='<b>'+source+' ▾</b><span>'+caption+'</span>';
- watch.setAttribute('aria-label',l('Открыть хронику Парижа','Open Paris chronicle')+' · '+detail+' · '+title+' · '+caption);
+ watch.setAttribute('aria-label','Open Paris chronicle'+' · '+detail+' · '+title+' · '+caption);
  watch.classList.toggle('dawn-watch',library||(!untimed&&q.hhmm===null))
 }

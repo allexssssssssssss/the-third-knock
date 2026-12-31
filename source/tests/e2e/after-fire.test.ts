@@ -21,7 +21,7 @@ const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,`${a} ≈ ${b}`);
 const full={quick:false,replay:false,cinema:true};
 const premiere={quick:true,replay:false,cinema:true,premiere:true};
 const fixture=(options:StoryOptions=full,heard:SoundEvent[]=[])=>new Game(
- {...options},{lang:'ru',quality:'low',stable:false,audio:false},id=>heard.push(id)
+ {...options},{lang:'en',quality:'low',stable:false,audio:false},id=>heard.push(id)
 );
 const dawn=nightCues[nightCues.length-1];
 const epsilon=1e-6;
@@ -233,8 +233,8 @@ test('the morning page preserves the old landing, access gates and family notebo
  assert.equal(selected(g).kind,'street');
  const page=hours(g),card=page.split('class="hour-list"')[0];
  assert.match(card,/data-act="observe:library"/);assert.match(card,/data-act="observe"/);assert.match(card,/data-act="observe:remnant"/);
- assert.match(card,/Час неизвестен|time is unknown/i);
- assert.match(card,/предположили|our interpretation/i);
+ assert.match(card,/time is unknown/i);
+ assert.match(card,/our interpretation/i);
  assert.doesNotMatch(card,/\d{1,2}:\d{2}/);
  assert.deepEqual(shelf().map(n=>n.at),[10,55,65,88,113.06,142,166]);
  g.seek(142);const lobby=storyKey(g);
@@ -250,8 +250,8 @@ test('the morning page preserves the old landing, access gates and family notebo
  for(const t of [144.13,144.24,145,148.6,150.99,153.9]){
   g.seek(t);assert.notEqual(storyKey(g),falling);
   const html=renderStory(g);
-  assert.match(html,/Правнук|Great-grandson/);
-  assert.doesNotMatch(html,/data-act="hours"|watch-time|data-act="leaf:5"|1873|библиотек|library/i)
+  assert.match(html,/Great-grandson/);
+  assert.doesNotMatch(html,/data-act="hours"|watch-time|data-act="leaf:5"|1873|library/i)
  }
  g.seek(143.65);assert.equal(storyKey(g),falling);
  g.seek(142);assert.equal(storyKey(g),lobby);

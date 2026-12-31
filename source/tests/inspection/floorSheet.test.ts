@@ -8,7 +8,7 @@ import {previewRoute,followPlan,roomStops,roomProjection,type Aim} from '../../s
 import {focusPlate} from '../../src/ui/floorDrawing';
 
 function open(cost:10|62){
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
  g.pair.input=cost===10?{...NIGHT}:{...NIGHT,work:'hire',fabric:'treated'};
  assert.ok(g.pair.run('smoke-first'));
  g.pair.seek(LAST_TICK);g.mode='pair';g.overlay='finish';

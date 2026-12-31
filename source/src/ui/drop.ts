@@ -4,16 +4,16 @@ import {controlFor} from '../app/experiment';
 import {dryRun} from '../app/gateMotion';
 import type {Stage} from '../director/stage';
 import type {Shot} from '../director/camera';
-import {l,btn} from './print';
+import {btn} from './print';
 import {paintWitness} from '../dropWitness';
 import type {DropTest} from '../app/dropTest';
 
-const metres=(n:number)=>n.toFixed(2).replace('.',l(',','.'))+l(' м',' m');
+const metres=(n:number)=>n.toFixed(2)+' m';
 /** Only observed stops carry a measurement back into the room. */
 export function testPin(g:Game){
  const {current,previous}=g.test.readingFor(g.pair.input);
- return current ? current.jammed ? l('Зазор ','Test gap ')+metres(current.gapM) : l('Закрыто на пробе','Test · closed') :
-  previous ? l('Повторить пробу','Test again') : '';
+ return current ? current.jammed ? 'Test gap '+metres(current.gapM) : 'Test · closed' :
+  previous ? 'Test again' : '';
 }
 // A player can change the job before the first descent stops. In that
 // case compare with the actual left design, never a made-up witness.
@@ -30,70 +30,56 @@ function controlGap(test:DropTest,input:Inputs){
  }
  return gap
 }
-const floorDistance=(gap:number)=>l('До пола ','Distance to floor ')+metres(gap);
+const floorDistance=(gap:number)=>'Distance to floor '+metres(gap);
 export function stopReport(test:DropTest,input?:Inputs){
  const {current,previous}=test.reading;
  const {gapM,tick,jammed}=test.value;
  if(!test.done){
   const last=current??previous;
   const note=test.playing||tick ?
-   l('Меловая черта выше пола на ','The chalk line is ')+metres(SITE.chalk[1])+l('.',' above the floor.') :
-   !last ? l('Если край не дойдёт до пола, через щель в зал может попасть дым со сцены.',
-    'A gap under the curtain can let smoke pass from the stage into the hall.') :
-   last.jammed ? l('В прошлой пробе щель у пола была ','The last test left a gap of ')+metres(last.gapM)+'.' :
-    l('В прошлой пробе занавес дошёл до пола.','The curtain reached the floor last time.');
+   'The chalk line is '+metres(SITE.chalk[1])+' above the floor.' :
+   !last ? 'A gap under the curtain can let smoke pass from the stage into the hall.' :
+   last.jammed ? 'The last test left a gap of '+metres(last.gapM)+'.' :
+    'The curtain reached the floor last time.';
   return [floorDistance(gapM),note]
  }
  const before=previous?.gapM??(input?controlGap(test,input):null);
- const risk=jammed?l('Занавес заело. В зал всё ещё может пройти дым.','Jammed. Smoke could still enter the hall.'):
-  l('Щели у пола нет. При пожаре ткань может прогореть.','No gap at the floor. In a fire the cloth could still burn through.');
+ const risk=jammed?'Jammed. Smoke could still enter the hall.':
+  'No gap at the floor. In a fire the cloth could still burn through.';
  if(before!==null&&Math.abs(before-gapM)>=.005){
   const cost=test.carpenterCost;
-  const charge=cost===null?'':l('Доплата '+cost+' мон. ','Extra cost '+cost+' coins. ');
-  const pair=previous?charge+l('Было ','Was ')+metres(before)+l(', стало ',', now ')+metres(gapM):
-   l('Базовый расчёт ','Base estimate ')+metres(before)+l(' → ваша проба ',' → your test ')+metres(gapM);
-  const change=(before>gapM?l('Щель у пола меньше на ','Floor gap reduced by '):l('Щель у пола больше на ','Floor gap widened by '))+metres(Math.abs(before-gapM));
+  const charge=cost===null?'':('Extra cost '+cost+' coins. ');
+  const pair=previous?charge+'Was '+metres(before)+', now '+metres(gapM):
+   'Base estimate '+metres(before)+' → your test '+metres(gapM);
+  const change=(before>gapM?'Floor gap reduced by ':'Floor gap widened by ')+metres(Math.abs(before-gapM));
   return [change,pair+'\n'+risk]
  }
- return [jammed?l('Щель у пола · ','Floor gap · ')+metres(gapM):l('Закрыто · ','Closed · ')+metres(0),risk]
+ return [jammed?'Floor gap · '+metres(gapM):'Closed · '+metres(0),risk]
 }
-const lowerLabel=(test:DropTest)=>test.done?l('Поднять','Raise'):test.playing?l('Стоп','Stop'):test.value.tick?l('Продолжить','Continue'):l('Опустить','Lower');
+const lowerLabel=(test:DropTest)=>test.done?'Raise':test.playing?'Stop':test.value.tick?'Continue':'Lower';
 export function dropHandle(){
- return btn('lower','<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M13 3v19M7 16l6 6 6-6"/></svg>','drop-grip','id="dropGrip" aria-label="'+l('Потянуть занавес вниз или нажать','Drag the fire curtain down or press')+'" aria-describedby="openingSize test-caption"')
+ return btn('lower','<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M13 3v19M7 16l6 6 6-6"/></svg>','drop-grip','id="dropGrip" aria-label="'+'Drag the fire curtain down or press'+'" aria-describedby="openingSize test-caption"')
 }
 export function dropLead(test:DropTest){
  if(test.done){
   const pair=test.comparison;
-  if(!pair)return l('Для повтора поднимите занавес.','Raise the curtain to try again.');
+  if(!pair)return 'Raise the curtain to try again.';
   const {opening,afterService}=pair;
-  if(!afterService.jammed)return l(
-   'И на новой направляющей, и через 52 года край доходит до пола.',
-   'The curtain reaches the floor on a new track and after 52 years of use.');
-  if(!opening.jammed)return l(
-   'На новой направляющей край дошёл бы до пола. За 52 года сказался износ.',
-   'On a new track it would reach the floor. After 52 years, wear stops it short.');
+  if(!afterService.jammed)return 'The curtain reaches the floor on a new track and after 52 years of use.';
+  if(!opening.jammed)return 'On a new track it would reach the floor. After 52 years, wear stops it short.';
   const extra=afterService.gapM-opening.gapM;
-  if(extra>=.005)return l(
-   'На новом стыке щель '+metres(opening.gapM)+'. За 52 года она выросла на '+metres(extra)+'. Для повтора поднимите занавес.',
-   'A new joint leaves a '+metres(opening.gapM)+' gap. Wear adds '+metres(extra)+' in 52 years. Raise to retry.');
-  return l('Занавес застрял бы здесь и на новом стыке. Для повтора поднимите его.',
-   'The curtain would stick here even on a new track. Raise to retry.')
+  if(extra>=.005)return 'A new joint leaves a '+metres(opening.gapM)+' gap. Wear adds '+metres(extra)+' in 52 years. Raise to retry.';
+  return 'The curtain would stick here even on a new track. Raise to retry.'
  }
- if(test.playing)return l('Дождитесь остановки. Дойдёт ли край до пола?',
-  'Wait for the curtain to stop. Will it reach the floor?');
- if(test.value.tick)return l('Тяните кольцо дальше или нажмите «Продолжить».',
-  'Keep pulling the ring or press “Continue”.');
- return l('Потяните кольцо вниз или нажмите «Опустить». Дождитесь остановки.',
-  'Pull the ring down or press “Lower”. Wait for the curtain to stop.')
+ if(test.playing)return 'Wait for the curtain to stop. Will it reach the floor?';
+ if(test.value.tick)return 'Keep pulling the ring or press “Continue”.';
+ return 'Pull the ring down or press “Lower”. Wait for the curtain to stop.'
 }
 function testPrompt(test:DropTest){
- if(!test.done)return l('Проба без огня. Проверяем занавес после 52 лет службы.',
-  'A test without fire, after 52 years of use.');
+ if(!test.done)return 'A test without fire, after 52 years of use.';
  return test.comparison?.opening.jammed?
-  l('Выберите другую работу и снова опустите занавес, чтобы сравнить щель.',
-   'Choose a different job and lower the curtain again to compare gaps.'):
-  l('Сравните работы. Для повтора нажмите «Поднять», затем «Опустить».',
-   'Compare jobs. To repeat the test, press “Raise”, then “Lower”.')
+  'Choose a different job and lower the curtain again to compare gaps.':
+  'Compare jobs. To repeat the test, press “Raise”, then “Lower”.'
 }
 export function controls(g:Game){
  const test=g.test,[headline,note]=stopReport(test,g.pair.input);
@@ -101,7 +87,7 @@ export function controls(g:Game){
   '<p class="demo-lead" id="dropPrompt">'+testPrompt(test)+'</p>'+
   '<p class="demo-lead" id="dropLead">'+dropLead(test)+'</p>'+
   '<div class="rehearsal-rail">'+btn('lower','<span id="lowerLabel">'+lowerLabel(test)+'</span>','action ink','id="lower" aria-describedby="openingSize test-caption"')+
-   '<input type="range" min="0" max="'+test.last+'" step="1" id="test-time" value="'+test.value.tick+'" aria-label="'+l('Пробный спуск','Test the drop')+'"></div>'+
+   '<input type="range" min="0" max="'+test.last+'" step="1" id="test-time" value="'+test.value.tick+'" aria-label="'+'Test the drop'+'"></div>'+
   '<div class="test-result"><b id="openingSize">'+headline+'</b><span id="test-caption" aria-live="polite" aria-atomic="true">'+note+'</span></div></div>'
 }
 export function testCamera():Shot{
@@ -148,13 +134,13 @@ export function paintDrop(stage:Stage,g:Game,ctx:CanvasRenderingContext2D,w:numb
  const grip=document.getElementById('dropGrip')!;
  grip.style.left=(tag.x*w)+'px';grip.style.top=(tag.y*h)+'px';
  grip.classList.toggle('up',test.done);grip.classList.toggle('caught',jammed);
- grip.setAttribute('aria-label',test.done?l('Поднять занавес','Raise the curtain'):
-  test.playing?l('Остановить спуск','Stop lowering the curtain'):l('Тянуть кольцо вниз или нажать','Pull the ring down or press'));
+ grip.setAttribute('aria-label',test.done?'Raise the curtain':
+  test.playing?'Stop lowering the curtain':'Pull the ring down or press');
  ctx.save();ctx.strokeStyle='#fff4cc';ctx.shadowBlur=4;ctx.shadowColor='#0b0705';
  ctx.lineWidth=1.7;ctx.setLineDash([9,5]);ctx.beginPath();
  ctx.moveTo(a.x*w,a.y*h);ctx.lineTo(b.x*w,b.y*h);ctx.stroke();
  ctx.setLineDash([]);ctx.font='700 '+(w<520||h<440?11:13)+'px Manrope';ctx.textAlign='left';ctx.fillStyle='#fff2cd';
- ctx.fillText(l('Мел','Chalk'),a.x*w,a.y*h-6);
+ ctx.fillText('Chalk',a.x*w,a.y*h-6);
  if(test.done&&test.reading.current){
   // The actual floor and the chalk mark are 55 cm apart. Use each world point's projection.
   const yAt=(metres:number)=>stage.lens.project([0,metres,.43]).y*h;

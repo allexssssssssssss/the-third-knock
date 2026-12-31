@@ -99,12 +99,10 @@ test('Exact seek and A → B → A, with no simulation or camera change on focus
   }
 });
 
-test('Restrained bilingual lettering, shortened in compact views, no result copy',()=>{
+test('Restrained lettering, shortened in compact views, no result copy',()=>{
   const labels=(i:ForecastInput)=>draw(i).filter(([op])=>op==='fillText').map(v=>v[1]);
   assert.deepEqual(labels(defaults),['Fire curtain','Chalk line','First box']);
-  assert.deepEqual(labels({...defaults,lang:'ru'}),['Занавес','Меловая черта','Первая ложа']);
   const phone={...defaults,width:390,height:844,clear:{x:10,y:56,width:370,height:289}};
   assert.deepEqual(labels(phone),['Fire curtain','Chalk','Box']);
-  assert.deepEqual(labels({...phone,lang:'ru'}),['Занавес','Мел','Ложа']);
   assert.deepEqual(draw({...phone,clear:{x:0,y:0,width:0,height:0}}),[]);
 });

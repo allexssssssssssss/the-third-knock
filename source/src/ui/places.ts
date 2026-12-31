@@ -6,51 +6,51 @@ import {galleryAt,type GalleryReading} from '../sim/galleries';
 import {roomFireVisible,SMOKE_READING,SUSTAINED_FLAME} from '../sim/gallerySignal';
 import {cityWater,fadeAtDawn} from '../director/streetTime';
 import {getRunTelemetry} from '../sim';
-import {btn,cap,icon,l} from './print';
+import {btn,cap,icon} from './print';
 import {readPlan,type ComparisonPlan,type PlanReading} from './planReading';
 import {seconds} from '../app/experiment';
 import {rows,portals,ordinate} from '../finish/survey';
 
 export function placeLabel(v:Viewpoint){
  if(isCrewView(v))return ({
-  street4:l('Городская помпа','City pump'),street5:l('На лестнице','Fire ladder'),
-  street6:l('На террасе','Terrace'),street7:l('Переулок','Side street')
+  street4:'City pump',street5:'Fire ladder',
+  street6:'Terrace',street7:'Side street'
  })[v];
  return ({
-  house:l('Балкон','Balcony'),guide:l('Занавес','Fire curtain'),stage:l('Сцена','Stage'),
-  box:l('Ложа','Box'),bird:l('Купол','Dome'),store:l('Декорации','Scenery'),
-  water:l('Помпа','Pump'),attic:l('Чердак','Loft'),doors:l('Выходы','Exits'),
-  foyer:l('Фойе','Foyer'),vestibule:l('Вестибюль','Lobby'),dance:l('Танцзал','Dance room'),
-  backstage:l('Закулисье','Backstage'),street:l('Улица','Street'),court:l('Двор','Court')
+  house:'Balcony',guide:'Fire curtain',stage:'Stage',
+  box:'Box',bird:'Dome',store:'Scenery',
+  water:'Pump',attic:'Loft',doors:'Exits',
+  foyer:'Foyer',vestibule:'Lobby',dance:'Dance room',
+  backstage:'Backstage',street:'Street',court:'Court'
  })[locationOf(v)]
 }
 export function closer(v:Viewpoint){
  const room=locationOf(v);
  if(!isGallery(room)&&!isStreet(room)&&room!=='backstage')return '';
  const focus=focusOf(v);
- const title=room==='backstage'?[l('К запасам','Spare sets'),l('К верстаку','Workbench'),l('К подъёму','Fly system')][focus]:
-  room==='street'?[l('Музы','Muses'),l('Вход','Entry'),l('Пожарные','Fire crew'),l('Лестница','Ladder'),l('Терраса','Terrace'),l('Переулок','Side street'),l('С угла','Corner')][focus]:
-  room==='court'?[l('Крыши','Roofs'),l('Сбоку','Side'),l('Фасад','Front'),l('Двор','Court'),l('Обе крыши','Both roofs'),l('Обе крыши','Both roofs')][focus]:
-  focus===0?l('Деталь','Detail'):focus===1?l('С порога','Doorway'):l('Обзор','Wide');
+ const title=room==='backstage'?['Spare sets','Workbench','Fly system'][focus]:
+  room==='street'?['Muses','Entry','Fire crew','Ladder','Terrace','Side street','Corner'][focus]:
+  room==='court'?['Roofs','Side','Front','Court','Both roofs','Both roofs'][focus]:
+  focus===0?'Detail':focus===1?'Doorway':'Wide';
  return btn('place:'+nextFocus(v),title,'tool shift-room','aria-label="'+placeLabel(v)+' · '+title+'"')
 }
 function describe(v:PlaceKey){
  return ({
-  house:l('Общий вид пожара и люстры','The whole house and the chandelier'),
-  guide:l('Дошёл ли край до меловой черты?','Did the edge reach the chalk line?'),
-  stage:l('Из кулис через проём в зал','Across the opening into the house'),
-  box:l('Когда здесь покажется дым?','When does the smoke arrive here?'),
-  bird:l('Плафон и подвес сверху','Look down past the suspension'),
-  store:l('Запасные полотна у сцены','Spare scenery beside the stage'),
-  water:l('Коромысло, поршни и запас воды','The lever, pistons and water supply'),
-  attic:l('Как нагревается кровля?','How hot does the roof get?'),
-  doors:l('Проходы с уровня партера','Passages from the stalls'),
-  foyer:l('Окна и перекрытие галереи','Windows and gallery ceiling'),
-  vestibule:l('Вход в театр с улицы','Inside the main entrance'),
-  dance:l('Зеркало за сценой','The rehearsal room mirror'),
-  backstage:l('Подъём декораций, запас и верстак','Scenery lift, spare sets and workbench'),
-  street:l('Вход в театр и городская пожарная команда','The theatre entrance and the city fire crew'),
-  court:l('Что осталось от крыш зала и сцены?','Do both roofs survive?')
+  house:'The whole house and the chandelier',
+  guide:'Did the edge reach the chalk line?',
+  stage:'Across the opening into the house',
+  box:'When does the smoke arrive here?',
+  bird:'Look down past the suspension',
+  store:'Spare scenery beside the stage',
+  water:'The lever, pistons and water supply',
+  attic:'How hot does the roof get?',
+  doors:'Passages from the stalls',
+  foyer:'Windows and gallery ceiling',
+  vestibule:'Inside the main entrance',
+  dance:'The rehearsal room mirror',
+  backstage:'Scenery lift, spare sets and workbench',
+  street:'The theatre entrance and the city fire crew',
+  court:'Do both roofs survive?'
  })[v]
 }
 const pins:Record<PlaceKey,[number,number]>={
@@ -83,7 +83,7 @@ function plan(set:readonly PlaceKey[],current:PlaceKey,lead?:PlaceKey){
  slots+'<g opacity=".67" stroke-width=".075">'+bench+exits+'</g>'+
  line('M-10.6 .2V22.6H10.6V.2M-12.3 23.1H12.3V26.5H-12.3Z M-10.6 21.4H-12.3V23.1M10.6 21.4H12.3V23.1')+
  '<g stroke-dasharray=".32 .24">'+line('M0 -17V27 M-11 10.3H11 M-6.4 .5H6.4')+'<circle cy="10.3" r="6.56"/></g></g>'+
- '<g font-size="11" text-anchor="middle" fill="currentColor" letter-spacing="2"><text x="150" y="86">'+l('СЦЕНА','STAGE')+'</text>'+
+ '<g font-size="11" text-anchor="middle" fill="currentColor" letter-spacing="2"><text x="150" y="86">'+'STAGE'+'</text>'+
  '<text x="150" y="472">RUE LE PELETIER</text></g></svg>'+
  set.map(pointer).join('')+'</div>'
 }
@@ -93,13 +93,13 @@ function suggestion(survey:ComparisonPlan|null){
  const half=(name:string,value:string)=>'<span class="atlas-half"><small>'+name+'</small><strong>'+value+'</strong></span>';
  return btn('place:'+n.where,
   '<i>'+index(n.key)+'</i><span class="atlas-subject"><b>'+placeLabel(n.where)+'</b><small>'+n.title+'</small></span>'+
-  half(l('Базовый проект','Base design'),n.a)+half(l('Ваш проект','Your design'),n.b)+icon('arr'),
+  half('Base design',n.a)+half('Your design',n.b)+icon('arr'),
   'atlas-jump','data-signal="'+n.reason+'" data-lead="'+n.key+'"')
 }
 function planRow(v:PlaceKey,current:PlaceKey,n?:PlanReading){
  const tag=placeLabel(v),explain=describe(v);
  const words=n?'<span class="atlas-note">'+n.title+' · <em>'+n.a+'</em> / <em>'+n.b+'</em></span>':'';
- const a11y=n?' aria-label="'+tag+'. '+explain+'. '+n.title+'. '+l('Базовый проект ','Base design ')+n.a+'. '+l('Ваш проект ','Your design ')+n.b+'"':'';
+ const a11y=n?' aria-label="'+tag+'. '+explain+'. '+n.title+'. '+'Base design '+n.a+'. '+'Your design '+n.b+'"':'';
  return btn('place:'+v,'<i>'+index(v)+'</i><span><b>'+tag+'</b><small><span>'+explain+'</span>'+words+'</small></span>',
   'atlas-row','aria-pressed="'+(v===current)+'"'+a11y)
 }
@@ -107,14 +107,14 @@ export function places(g:Game){
  const p=g.pair,set=p.choice.input.period?viewpoints:mainViews,current=locationOf(p.angle);
  const survey=readPlan(p.base,p.choice,p.tick,p.history);
  const lead=survey?.lead;
- const time=survey?l('Опыт · ','Trial · ')+seconds(survey.tick).replace('.',l(',','.'))+l(' с',' s'):l('Париж · 1873 · Схема','Paris · 1873 · Diagram');
+ const time=survey?'Trial · '+seconds(survey.tick)+' s':'Paris · 1873 · Diagram';
  return '<div class="atlas'+(lead?' has-lead':'')+'">'+plan(set,current,lead?.key)+'<article>'+
- cap(time)+'<h2>'+l('Откуда смотреть?','Where will you watch?')+'</h2>'+
- (p.choice.input.period?btn('walk',icon('step')+l('Прогулка по театру','Explore on foot'),'atlas-explore'):'')+
- '<p>'+(lead?l('На паузе. Сравните здесь или выберите другую точку.','Paused. Compare here or choose another viewpoint.'):
- l('Время остановилось. Выберите точку для обеих версий.','Time is paused. Choose one viewpoint for both versions.'))+'</p>'+
+ cap(time)+'<h2>'+'Where will you watch?'+'</h2>'+
+ (p.choice.input.period?btn('walk',icon('step')+'Explore on foot','atlas-explore'):'')+
+ '<p>'+(lead?'Paused. Compare here or choose another viewpoint.':
+ 'Time is paused. Choose one viewpoint for both versions.')+'</p>'+
  suggestion(survey)+'<div class="atlas-list">'+set.map(v=>planRow(v,current,survey?.notes[v])).join('')+
- '</div><p class="fine">'+l('По планам 1821 года. Этажи совмещены. Дым и нагрев в комнатах оценены по соседним зонам.','Based on plans from 1821. Floors overlap. Smoke and heat in adjoining rooms are estimates.')+'</p></article></div>'
+ '</div><p class="fine">'+'Based on plans from 1821. Floors overlap. Smoke and heat in adjoining rooms are estimates.'+'</p></article></div>'
 }
 
 /** Keep both entries of the same room in sight. The recommended jump
@@ -137,10 +137,10 @@ export function bindPlan(dialog:HTMLElement){
 }
 function galleryFire(a:GalleryReading,foyer=false){
  if(roomFireVisible(a)){
-  if(a.glow>SUSTAINED_FLAME)return foyer?l('Огонь в фойе','Fire in foyer'):l('Открытый огонь','Flames');
-  return foyer?l('Всполохи в фойе','Foyer flickers'):l('Язычки огня','Small flames')
+  if(a.glow>SUSTAINED_FLAME)return foyer?'Fire in foyer':'Flames';
+  return foyer?'Foyer flickers':'Small flames'
  }
- if(a.brightest!==null)return foyer?l('В фойе был огонь','Earlier fire in foyer'):l('Здесь был огонь','Flames earlier');
+ if(a.brightest!==null)return foyer?'Earlier fire in foyer':'Flames earlier';
  return ''
 }
 /** Stand at the same location in both versions and read its local signals. */
@@ -149,51 +149,51 @@ export function localStatus(r:Run,t:number,view:Viewpoint,replayOffered=false){
  const telemetry=getRunTelemetry(r),s=telemetry?.service,f=r.at(t);
  const amount=(n:number)=>Math.round(100*n)+'%';
  if(!s)return '';
- const source=telemetry.fire[t]<=.012?l('На сцене нет огня','No stage flame'):l('Огонь на сцене','Fire on stage');
+ const source=telemetry.fire[t]<=.012?'No stage flame':'Fire on stage';
  const place=locationOf(view);
  if(isStreet(place)){
   if(isCrewView(view)){
    const effort=s.response[t],water=cityWater(effort,fadeAtDawn(t));
-   const action=effort<=.09?l('До подачи воды','Before pumping'):
-    effort<.50?l('Развёртывают рукав','Laying the hose'):water<.024?l('Подача окончена','Pump at rest'):l('Качают воду','Pumping water');
-   if(view==='street4')return l('Городская команда','City fire crew')+'<br>'+action+'<br>'+l('Вне сметы театра','Outside the theatre budget');
-   const nearby=view==='street5'?l('Фойе · нагрев ','Foyer heat ')+amount(galleryAt(r,'foyer',t).heat):
-    view==='street6'?l('Крыша зала · нагрев ','Hall roof heat ')+amount(f.zones.roof.heat):
-    l('Сцена · нагрев ','Stage heat ')+amount(f.zones.stage.heat);
+   const action=effort<=.09?'Before pumping':
+    effort<.50?'Laying the hose':water<.024?'Pump at rest':'Pumping water';
+   if(view==='street4')return 'City fire crew'+'<br>'+action+'<br>'+'Outside the theatre budget';
+   const nearby=view==='street5'?'Foyer heat '+amount(galleryAt(r,'foyer',t).heat):
+    view==='street6'?'Hall roof heat '+amount(f.zones.roof.heat):
+    'Stage heat '+amount(f.zones.stage.heat);
    return action+'<br>'+nearby;
   }
   const a=galleryAt(r,'foyer',t);
-  if(place==='street')return (a.lost!==null?l('Обвал в фойе','Foyer ceiling lost'):
-   galleryFire(a,true)||(a.arrived!==null?l('Дым был в фойе','Smoke reached foyer'):l('Дым ниже порога','Below smoke threshold')))+
-   '<br>'+l('Копоть ','Soot ')+amount(a.soot)+'<br>'+l('Нагрев ','Heat ')+amount(a.heat);
-  const cover=(lost:boolean)=>lost?l('опора утрачена','support lost'):l('держится','standing');
-  return l('Над сценой · ','Stage roof · ')+cover(f.zones.stage.damage==='lost')+
-   '<br>'+l('Над залом · ','Hall roof · ')+cover(f.zones.roof.damage==='lost')+'<br>'+source
+  if(place==='street')return (a.lost!==null?'Foyer ceiling lost':
+   galleryFire(a,true)||(a.arrived!==null?'Smoke reached foyer':'Below smoke threshold'))+
+   '<br>'+'Soot '+amount(a.soot)+'<br>'+'Heat '+amount(a.heat);
+  const cover=(lost:boolean)=>lost?'support lost':'standing';
+  return 'Stage roof · '+cover(f.zones.stage.damage==='lost')+
+   '<br>'+'Hall roof · '+cover(f.zones.roof.damage==='lost')+'<br>'+source
  }
  if(isGallery(place)){
   const a=galleryAt(r,place,t);
-  const damage=a.lost!==null?(place==='dance'?l('Трещины зеркала','Mirror cracked'):
-   place==='vestibule'?l('Сколы штукатурки','Plaster damaged'):l('Обвал потолка','Ceiling failure')):'';
+  const damage=a.lost!==null?(place==='dance'?'Mirror cracked':
+   place==='vestibule'?'Plaster damaged':'Ceiling failure'):'';
   const fire=replayOffered&&!roomFireVisible(a)?'':galleryFire(a);
-  const smoke=a.arrived===null?l('Дым ниже порога','Below smoke threshold'):
-   a.smoke<SMOKE_READING?l('Дым рассеялся','Smoke has thinned'):l('Дым','Smoke');
+  const smoke=a.arrived===null?'Below smoke threshold':
+   a.smoke<SMOKE_READING?'Smoke has thinned':'Smoke';
   const effect=damage&&fire?damage+'<br>'+fire:damage||fire||smoke;
-  return effect+'<br>'+l('Нагрев ','Heat ')+amount(a.heat)+'<br>'+l('Копоть ','Soot ')+amount(a.soot)
+  return effect+'<br>'+'Heat '+amount(a.heat)+'<br>'+'Soot '+amount(a.soot)
  }
  if(view==='water'){
   const active=s.delivery[t]>0;
-  const label=!r.input.water?l('Без доп. помпы','No extra pump'):active?l('Подача воды','Pumping'):s.reserve[t]>0?l('Бак готов','Pump ready'):l('Бак пуст','Tank empty');
-  return label+(r.input.water?'<br>'+l('Запас воды ','Water left ')+reserveMark(s.reserve[t]):'')+'<br>'+source
+  const label=!r.input.water?'No extra pump':active?'Pumping':s.reserve[t]>0?'Pump ready':'Tank empty';
+  return label+(r.input.water?'<br>'+'Water left '+reserveMark(s.reserve[t]):'')+'<br>'+source
  }
  if(place==='backstage'&&view!=='backstage2'){
-  const detail=view==='backstage3'?l('Верстак','Workbench'):l('Подъём декораций','Scenery lift');
-  return detail+'<br>'+l('Дым на сцене ','Stage smoke ')+amount(f.zones.stage.smoke)+'<br>'+source
+  const detail=view==='backstage3'?'Workbench':'Scenery lift';
+  return detail+'<br>'+'Stage smoke '+amount(f.zones.stage.smoke)+'<br>'+source
  }
- if(view==='store'||view==='backstage2')return (r.input.store?l('Запас вывезен','Spare flats removed'):l('Запас при сцене','Spare flats here'))+
-  '<br>'+l('Остаток топлива ','Fuel remaining ')+rackPercent(s.fuel[t]).replace('<','&lt;')+'<br>'+source;
- if(view==='attic'||view==='bird')return (r.input.attic?l('Каменная стена','Masonry wall'):l('Общий чердак','Shared loft'))+
-  '<br>'+l('Крыша зала · нагрев ','Hall roof heat ')+amount(f.zones.roof.heat)+'<br>'+
-  (f.zones.roof.damage==='lost'?l('Опора утрачена','Support failed'):l('Опора держит','Support holding'));
- if(view==='doors')return l('Дым в зале ','Hall smoke ')+amount(f.zones.hall.smoke)+'<br>'+l('Нагрев зала ','Hall heat ')+amount(f.zones.hall.heat);
+ if(view==='store'||view==='backstage2')return (r.input.store?'Spare flats removed':'Spare flats here')+
+  '<br>'+'Fuel remaining '+rackPercent(s.fuel[t]).replace('<','&lt;')+'<br>'+source;
+ if(view==='attic'||view==='bird')return (r.input.attic?'Masonry wall':'Shared loft')+
+  '<br>'+'Hall roof heat '+amount(f.zones.roof.heat)+'<br>'+
+  (f.zones.roof.damage==='lost'?'Support failed':'Support holding');
+ if(view==='doors')return 'Hall smoke '+amount(f.zones.hall.smoke)+'<br>'+'Hall heat '+amount(f.zones.hall.heat);
  return ''
 }

@@ -130,13 +130,13 @@ export function buildBench(mats: BackstageMaterials, quality: Quality): BenchBui
   const craft: BufferGeometry[] = [];
   const yTop = TOP_H;
 
-  // (a) Mortised wooden flat-frame corner workpiece (заготовка) held flush on top
+  // (a) Mortised wooden flat-frame corner workpiece held flush on top
   craft.push(makeBox(0.78, 0.038, 0.082, -0.22, yTop + 0.019, 0.08, BEECH, 0, 0.06, 0));
   craft.push(makeBox(0.082, 0.038, 0.42, -0.55, yTop + 0.019, -0.09, BEECH, 0, 0.06, 0));
   // Corner lap joint rebate plate
   craft.push(makeBox(0.11, 0.014, 0.11, -0.54, yTop + 0.045, 0.08, TEMPLATE_OLD, 0, 0.06, 0));
 
-  // (b) Traditional 19th-century wooden smoothing plane (рубанок) with tote, wedge & steel blade
+  // (b) Traditional 19th-century wooden smoothing plane with tote, wedge & steel blade
   const plX = 0.08;
   const plZ = 0.14;
   const plRot = -0.34;
@@ -156,7 +156,7 @@ export function buildBench(mats: BackstageMaterials, quality: Quality): BenchBui
   // Front rounded horn knob
   craft.push(makeCyl(0.017, 0.021, 0.048, 8, plX + Math.cos(plRot) * 0.082, yTop + 0.064, plZ - Math.sin(plRot) * 0.082, OAK_MID));
 
-  // (c) Curled pale wood shavings (стружка) scattered around plane & workpiece
+  // (c) Curled pale wood shavings scattered around plane & workpiece
   const shavingCount = high ? 7 : 4;
   for (let i = 0; i < shavingCount; i++) {
     const ang = i * 1.15 + 0.3;
@@ -172,7 +172,7 @@ export function buildBench(mats: BackstageMaterials, quality: Quality): BenchBui
     craft.push(makeTube(pts, high ? 12 : 7, 0.007, 4, SHAVING));
   }
 
-  // (d) Old curved wooden architectural molding template (лекало)
+  // (d) Old curved wooden architectural molding template
   const tmX = 0.56;
   const tmZ = -0.10;
   const tmSegs = high ? 10 : 7;
@@ -186,11 +186,11 @@ export function buildBench(mats: BackstageMaterials, quality: Quality): BenchBui
   // Curved template spine lip
   craft.push(makeBox(0.50, 0.018, 0.042, tmX, yTop + 0.009, tmZ - 0.03, OAK_DARK, 0, 0.08, 0));
 
-  // (e) Faceted lump of white carpenter's chalk (мел) + faint chalk rub patch
+  // (e) Faceted lump of white carpenter's chalk + faint chalk rub patch
   craft.push(makeBox(0.068, 0.034, 0.044, 0.42, yTop + 0.017, 0.21, CHALK_WHITE, 0.08, 0.52, -0.05));
   craft.push(makeBox(0.038, 0.022, 0.030, 0.49, yTop + 0.011, 0.24, CHALK_WHITE, 0, -0.3, 0));
 
-  // (f) Traditional wooden carpenter's mallet (киянка) angled clearly across corner
+  // (f) Traditional wooden carpenter's mallet angled clearly across corner
   const mX = 0.68;
   const mZ = 0.18;
   craft.push(makeBox(0.13, 0.078, 0.078, mX, yTop + 0.039, mZ, OAK_DARK, 0, 0.85, 0));

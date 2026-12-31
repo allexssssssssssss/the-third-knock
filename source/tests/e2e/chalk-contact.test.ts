@@ -13,7 +13,7 @@ const closed=simulate({...NIGHT,work:'delay',care:'repair',fabric:'treated'});
 const base=simulate(NIGHT);
 const target=[6.36,SITE.chalk[1],.4507] as const;
 const preview={width:1280,height:720,clear:{x:10,y:76,width:799,height:544},
- focus:null,focusAge:0,stable:false,lang:'ru'} as const;
+ focus:null,focusAge:0,stable:false,lang:'en'} as const;
 
 for(const q of ['low','high'] as const)test(q+' | the chalk wraps the current post through rehearsal, contact and rewind',()=>{
  const scene=createTheatre(q),lens=new Lens();

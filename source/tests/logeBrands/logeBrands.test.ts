@@ -1,6 +1,6 @@
 /**
- * P37 · Адресные автоматические тесты Node для модуля `src/logeBrands`.
- * Запуск: node --import tsx --test tests/logeBrands/logeBrands.test.ts
+ * P37 · Targeted Node tests for `src/logeBrands`.
+ * Run node --import tsx --test tests/logeBrands/logeBrands.test.ts
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';

@@ -277,19 +277,19 @@ test('milestones: zero emission, first transfer, detection, A->B->A reversibilit
 
   // A -> B -> A exact reversibility (data, readout, and draw ops)
   const a1 = pathSample(orig, 900);
-  const rA1 = pathReadout(orig, 900, 'ru');
+  const rA1 = pathReadout(orig, 900, 'en');
   const mA1 = makeMockCtx(640, 280);
-  drawPath(mA1.ctx, 640, 280, orig, 900, 'ru');
+  drawPath(mA1.ctx, 640, 280, orig, 900, 'en');
 
   const b1 = pathSample(saved, 900);
   assert.notEqual(b1.cumulative.emitted, a1.cumulative.emitted);
   const mB1 = makeMockCtx(640, 280);
-  drawPath(mB1.ctx, 640, 280, saved, 900, 'ru');
+  drawPath(mB1.ctx, 640, 280, saved, 900, 'en');
 
   const a2 = pathSample(orig, 900);
-  const rA2 = pathReadout(orig, 900, 'ru');
+  const rA2 = pathReadout(orig, 900, 'en');
   const mA2 = makeMockCtx(640, 280);
-  drawPath(mA2.ctx, 640, 280, orig, 900, 'ru');
+  drawPath(mA2.ctx, 640, 280, orig, 900, 'en');
 
   assert.deepEqual(a2, a1);
   assert.equal(rA2, rA1);
@@ -333,7 +333,7 @@ test('O(1) random sampling speed and exact sidecar byte size', () => {
   assert.equal(PATH_MASS_SCALE_MAX, 3.0);
 });
 
-test('drawPath canvas mock bounds, transparency, balanced save/restore, zero NaN, and bilingual readouts', () => {
+test('drawPath canvas mock bounds, transparency, balanced save/restore, zero NaN, and readouts', () => {
   const orig = simulate(BASELINE);
   const saved = simulate({ ...BASELINE, work: 'delay', care: 'repair', fabric: 'treated' });
   const stubRun: Run = {
@@ -347,7 +347,8 @@ test('drawPath canvas mock bounds, transparency, balanced save/restore, zero NaN
   };
 
   for (const [w, h] of [[320, 215], [640, 280]] as const) {
-    for (const lang of ['ru', 'en'] as const) {
+    {
+     const lang='en' as const;
       for (const [run, tick] of [[orig, 0], [orig, 1], [orig, orig.smokeTick!], [orig, 900], [saved, 900], [orig, 1800], [stubRun, 900]] as const) {
         const mock = makeMockCtx(w, h);
         drawPath(mock.ctx, w, h, run, tick, lang);
@@ -357,8 +358,7 @@ test('drawPath canvas mock bounds, transparency, balanced save/restore, zero NaN
 
         const text = pathReadout(run, tick, lang);
         assert.ok(text.length > 80);
-        if (lang === 'ru') assert.match(text, /[А-Яа-я]/);
-        else assert.match(text, /Tracer path/);
+        assert.match(text, /Tracer path/);
       }
     }
   }

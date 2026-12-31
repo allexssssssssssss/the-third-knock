@@ -6,7 +6,7 @@ import {traceMoment,type TraceMoment} from '../traceMoment';
 import {lineSight,lineStand,postSight} from '../firePost';
 import {traceFocus} from '../traceMoment/point';
 
-type Locale='ru'|'en';
+type Locale='en';
 type Point={x:number;y:number;z:number};
 const wrap=(v:number)=>Math.atan2(Math.sin(v),Math.cos(v));
 

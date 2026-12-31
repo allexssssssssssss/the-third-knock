@@ -1,4 +1,3 @@
-import {l} from '../ui/print';
 
 // Drawn on a 240 × 132 plate. No SVG resources or document-wide pattern IDs.
 function hatch(x:number,y:number,n:number,height:number,step=4) {
@@ -51,10 +50,10 @@ function curtain(){
     path('M120 22v65M113 78l7 10 7-10M89 93h62m-53 5h44');
 }
 export function plate(i:number){
-  const title=[l('Шип и паз','Mortise and tenon'),l('Портал сцены','Proscenium'),
-    l('Игла над полоской сажи','Stylus over a strip of soot'),l('Потолочная розетка','Ceiling rosette'),
-    l('Пюпитр в оркестровой яме','Music stand in the pit'),l('Книги на полке','Books on a shelf'),
-    l('Театральный занавес','Stage curtain')][i];
+  const title=['Mortise and tenon','Proscenium',
+    'Stylus over a strip of soot','Ceiling rosette',
+    'Music stand in the pit','Books on a shelf',
+    'Stage curtain'][i];
   return '<svg class="fb-plate" role="img" aria-label="'+title+'" viewBox="0 0 240 132" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><title>'+title+'</title>'+
     [block,portal,needle,rose,stand,books,curtain][i]()+'</svg>';
 }

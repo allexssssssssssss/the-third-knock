@@ -70,9 +70,9 @@ test('The left probe is never allowed to disclose a future right answer',()=>{
  assert.equal(p.finished,true);assert.equal(p.sighting,null);
  p.input={...NIGHT};p.run('smoke-first');p.seek(1800);
  assert.equal(p.stats.isPhysicallyIdentical,true);
- assert.match(findingText(p),/Оба проекта/);
+ assert.match(findingText(p),/Both designs/);
  p.history=true;
- assert.doesNotMatch(findingText(p),/Оба проекта/);
+ assert.doesNotMatch(findingText(p),/Both designs/);
  assert.ok(inspectPrediction(p,new Lens(),null));
  p.stayHere();assert.equal(p.sighting,null)
 });
@@ -104,7 +104,7 @@ for(const curtain of [true,false])test((curtain?'Bottom shoe and chalk':'Box obs
    assert.equal(sightHem(p,w,h,project),null)
   }
   p.seek(at-1,true);
-  const earlier=sightLines(p,w,h,'ru',project)[0];
+  const earlier=sightLines(p,w,h,'en',project)[0];
   assert.ok(!earlier.current&&!earlier.hit&&earlier.level<1);
   p.seek(at,true);
   assert.deepEqual(sightLines(p,w,h,'en',project),line);

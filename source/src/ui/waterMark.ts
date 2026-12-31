@@ -3,17 +3,16 @@ import type {Quality} from '../contracts';
 import type {TraceReplay} from '../app/traceReplay';
 import {drawSegment,projectStave,markAt,strokeFor} from '../firePost/chalk';
 import {reserveMark} from '../firePost';
-import {l} from './print';
 import {registerMark,forgetMark} from './timeMark';
 
 export type MarkStage={scene:Object3D;quality:Quality};
 const mounts=new WeakMap<HTMLElement,Object3D>();
 
 export function chalkHandle(){
- const label=l('Перемотка пожара по уровню воды','Replay the fire by water level');
+ const label='Replay the fire by water level';
  return '<div class="tank-chalk" hidden><i></i><i></i><i></i><i></i><i></i>'+
   '<div class="tank-grip" role="slider" aria-orientation="vertical" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" tabindex="0" title="'+
-  l('Потяните метку вверх, чтобы вернуть время. Вниз, чтобы посмотреть дальше.','Drag the chalk up to rewind or down to go forward.')+'">'+
+  'Drag the chalk up to rewind or down to go forward.'+'">'+
   '<svg viewBox="0 0 52 44" fill="none" stroke="currentColor" aria-hidden="true">'+
    '<path class="chalk-tick" d="M5 26.4L16 25.3 14 24.9 34 21.3 25 22.4 47 17.4 43 19 47 18.6 32 22.8 33 23.2 12 26.5 9 26.3 4 27Z"/>'+
    '<path d="M12 27.5l16-3.1m3-.6 7-1.6" opacity=".8"/>'+

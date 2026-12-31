@@ -16,8 +16,8 @@ export type Guess = Extract<PredictionOutcome,'smoke-first'|'mark-first'>;
 export type Angle=Viewpoint;
 export type Verdict='nothing'|'saved'|'boxes'|'time'|'lost'|'roof'|'change'|'smoulder';
 export type Branch='history'|'control'|'choice';
-export function dateOf(days:number,lang:'ru'|'en'){
- return new Date(Date.UTC(1821,7,16+days)).toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+export function dateOf(days:number,lang:'en'){
+ return new Date(Date.UTC(1821,7,16+days)).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 }
 export function controlFor(input:Inputs):Inputs{
  return {...(input.period?NIGHT:BASELINE),...(input.legacyRoof?{legacyRoof:true as const}:{}),

@@ -132,7 +132,6 @@ for(const q of ['low','high'] as const)test('C68 | supported fragments, actual r
     const fragments=support(solid,below),curls=support(loose,below);
     assert.ok(fragments>90&&curls>=8);
 
-
     // A line of sight from the walk towards the ruined far panel and
     // the paper by the return, independent of production camera timing.
     const lens=new T.PerspectiveCamera(55,16/9,.028,85),screen:number[][]=[];

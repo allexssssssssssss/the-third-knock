@@ -145,9 +145,9 @@ export function audit(q:Quality){
    const state=galleryAt(run,'dance',t);
    room.apply({...clean,...state,time:t/FPS});check(state.collapse)
   }
-  const en=readTrace(trace.id,run,'en'),ru=readTrace(trace.id,run,'ru');
-  assert.match(en,i?/kept/:/lost its silvering/);assert.ok(ru.length>10);
-  return {cost,thresholds,moment,ticks,en,ru}
+  const en=readTrace(trace.id,run,'en');
+  assert.match(en,i?/kept/:/lost its silvering/);assert.ok(en.length>10);
+  return {cost,thresholds,moment,ticks,en}
  });
  room.apply(clean);assert.deepEqual(stamp(),before);assert.equal(snapshot(),tree);
  assert.equal(digest(visible().map(m=>m.geometry)),pre);

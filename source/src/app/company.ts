@@ -34,7 +34,7 @@ import {Game,KEY,type Settings,type Overlay} from './session';
 import {locationOf,validView} from '../contracts';
 import {nightCues,recordTick} from '../director/nightClock';
 import {stampIndex,reachable,landing} from '../ui/hours';
-import {contest,l,setLang,btn,type Lang} from '../ui/print';
+import {contest,setLang,btn,type Lang} from '../ui/print';
 import {renderStory,previewStory,updateStory,storyKey,memoryEnding} from '../ui/story';
 import {pair,updatePair,salvageYard} from '../ui/pair';
 import {ledger} from '../ui/studio';
@@ -66,7 +66,7 @@ export function openingSettings(params:URLSearchParams){
   const premiere=!replay&&(params.has('premiere')?modeFlag(params,'premiere'):!!document.querySelector('meta[name="ttk-premiere"][content="1"]'));
   const saveKey=premiere?KEY+'-premiere':KEY;
   const v=remembered(saveKey),pref=v.pref;
-  const requested=params.get('lang'),lang:Lang=contest?'en':requested==='en'||requested==='ru'?requested:pref.lang==='ru'||pref.lang==='en'?pref.lang:'en';
+  const lang:Lang='en';
   const quality=params.get('q')==='high'?'high':params.get('q')==='low'?'low':pref.quality||(matchMedia('(pointer:coarse)').matches?'low':'high');
   const prefs:Settings={lang,quality,audio:false,stable:pref.stable??matchMedia('(prefers-reduced-motion: reduce)').matches};
   setLang(lang);
@@ -113,7 +113,7 @@ export class Company{
   g.prefs.audio=on;
   void this.desk.enable(on).then(()=>{
    if(generation!==this.voiceRequest||!on)return;
-   if(!this.desk.enabled){g.prefs.audio=false;this.flash(l('Звук недоступен','Audio unavailable'));this.present();return}
+   if(!this.desk.enabled){g.prefs.audio=false;this.flash('Audio unavailable');this.present();return}
    if(voice&&g.overlay==='book'&&g.page===3){this.desk.stop();this.desk.pause(false);this.desk.cue('voice')}
    else if(g.overlay==='options')this.desk.pause(true);
    else if(!g.overlay&&g.mode==='salvage')this.desk.cue('yard')
@@ -181,7 +181,7 @@ export class Company{
   this.desk.pause(false);this.present(true);
   void this.visitPremiere().then(()=>this.present(true),error=>{
    console.error(error);this.present(true);
-   this.flash(l('Не удалось показать коридор','The passage could not be shown'))
+   this.flash('The passage could not be shown')
   })
  }
  async visitPremiere(){
@@ -210,7 +210,7 @@ export class Company{
    const code=this.pending;this.pending=null;
    if(replayBookmark(this.g,code)){
     this.rememberTrial();this.loseFocus();
-    this.flash(l('Опыт восстановлен · пауза','Trial restored · paused'))
+    this.flash('Trial restored · paused')
    }
   }
  }
@@ -551,8 +551,8 @@ export class Company{
     const code=a==='lastTrial'?g.lastCode:$<HTMLInputElement>('#fromCode')?.value;
     if(replayBookmark(g,code)){
      this.pending=null;this.loseFocus();this.rememberTrial();
-     this.flash(l('Опыт восстановлен · пауза','Trial restored · paused'))
-    }else reportCode(l('Код не прочитан. Проверьте версию, бюджет и все символы.','Check the version, budget and all characters in the code.'));
+     this.flash('Trial restored · paused')
+    }else reportCode('Check the version, budget and all characters in the code.');
     break
    }
    case 'plate':{
@@ -565,7 +565,7 @@ export class Company{
     const el=$('#curve'+b),container=el.closest('figure')!,control=container.querySelector('button.under')!;
     const enlarged=container.classList.toggle('enlarged');
     control.setAttribute('aria-expanded',String(enlarged));
-    if(control.lastChild)control.lastChild.textContent=enlarged?l('Уместить','Fit'):l('Крупнее','Enlarge');
+    if(control.lastChild)control.lastChild.textContent=enlarged?'Fit':'Enlarge';
     showSection(g);
     if(enlarged){
      const scroll=container.querySelector<HTMLElement>('.pan-sheet')!;
@@ -575,7 +575,6 @@ export class Company{
    }
    case 'lab':case 'finish':if(p.finished&&g.mode==='pair'){p.stayHere();g.overlay=a}break;
    case 'options':g.overlay='options';break;
-   case 'language':if(contest||b!=='ru'&&b!=='en')break;g.prefs.lang=b;setLang(g.prefs.lang);this.save();this.invalidate();break;
    case 'sound':this.stride.reset();this.triggerAudio(!g.prefs.audio);break;
    case 'promptVoice':if(was==='book'&&g.page===3)this.triggerAudio(true,true);break;
    case 'quality':g.prefs.quality=b==='low'?'low':'high';this.stage.useQuality(g.prefs.quality);this.invalidate();this.save();break;
@@ -798,7 +797,7 @@ export class Company{
    }break;
    case 'first':case 'consequence':case 'firstTick':{
     const tick=a==='consequence'?p.consequence:p.divergence;
-    if(tick===null){p.playing=false;p.history=false;this.flash(l('В этом опыте различий нет.','These runs match.'))}
+    if(tick===null){p.playing=false;p.history=false;this.flash('These runs match.')}
     else{this.doSeek(tick);p.history=false}
     if(a==='first'||a==='consequence')g.overlay='analysis';
     if(was==='analysis')showSection(g);
@@ -1034,7 +1033,7 @@ export class Company{
   });
   window.addEventListener('blur',()=>{this.scrubID=null;this.finger=null;g.previewFit=null;if(g.story.currentDrag)g.story.drag(0,true);this.invalidate()});
   window.addEventListener('resize',()=>{this.invalidate();this.present(true)});
-  this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.busy=true;this.flash(l('Восстановление изображения…','Restoring image…'))});
+  this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.busy=true;this.flash('Restoring image…')});
   this.canvas.addEventListener('webglcontextrestored',()=>{this.busy=false;this.present(true)})
  }
  private reach(f:Hold){

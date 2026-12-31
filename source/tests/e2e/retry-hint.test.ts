@@ -43,14 +43,15 @@ test('Use only the first affordable direction, never hand the renderer a revised
  assert.equal(tip.reason,'budget');
  assert.deepEqual(Object.keys(tip).sort(),['count','goal','group','reason']);
  assert.ok(stationFor[tip.group]);
- const doc=globalThis.document;globalThis.document={documentElement:{lang:'ru'}} as Document;
- try{for(const lang of ['en','ru'] as const){
+ const doc=globalThis.document;globalThis.document={documentElement:{lang:'en'}} as Document;
+ try{{
+  const lang='en' as const;
   setLang(lang);
   const label=clueText(tip);
   assert.match(label,/data-act="hintStation"/);
   assert.doesNotMatch(label,/work:|care:|fabric:|hire|repair|treated|undefined/);
-  assert.match(label,lang==='en'?/coins/:/деньги/)
- }}finally{setLang('ru');globalThis.document=doc}
+  assert.match(label,/coins/)
+ }}finally{setLang('en');globalThis.document=doc}
 });
 test('Close cancels pending work, reopening uses the same immutable run and a cached clue',()=>{
  const g=finish(late),r=g.pair.choice,initial=JSON.stringify([r.input,g.pair.input,g.pair.guess,r.estimate]);

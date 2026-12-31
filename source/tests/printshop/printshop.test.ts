@@ -8,10 +8,10 @@ import { recordFor } from '../../src/printshop/record';
 import { mount } from '../../src/printshop/press';
 import { downloadPair,makeCard } from '../../src/printshop';
 
-function game(input:Partial<Inputs>={},lang:'ru'|'en'='ru'){
+function game(input:Partial<Inputs>={},lang:'en'='en'){
   const g=new Game({quick:true,replay:false},{lang,quality:'high',stable:true,audio:false},()=>{},undefined,true);
   g.pair.input={...BASELINE,...input};
-  g.pair.guess=lang==='ru'?'mark-first':'smoke-first';
+  g.pair.guess='smoke-first';
   assert.ok(g.run());
   g.pair.seek(LAST_TICK);
   return g;
@@ -33,7 +33,8 @@ const fixtures:[string,Partial<Inputs>,string,number|null,number|null,number|nul
   ['price only',{initialFit:1,work:'hire'},'nothing',null,null,484],
   ['smoulder',{work:'delay',fabric:'treated'},'smoulder',13,null,487]
 ];
-for(const lang of ['ru','en'] as const)for(const [name,input,verdict,div,mark,smoke] of fixtures){
+const lang='en' as const;
+for(const [name,input,verdict,div,mark,smoke] of fixtures){
   test(lang+' / '+name,()=>{
     const g=game(input,lang),p=g.pair,r=p.choice,before=JSON.stringify(g);
     const d=recordFor(g);
@@ -41,21 +42,20 @@ for(const lang of ['ru','en'] as const)for(const [name,input,verdict,div,mark,sm
     assert.equal(d.kind,'run');
     assert.equal(p.verdict,verdict);
     assert.deepEqual([p.divergence,r.markTick,r.smokeTick],[div,mark,smoke]);
-    assert.ok(d.divergence.startsWith(div===null?'0 ·':(lang==='ru'?'Такт ':'Tick ')+div+' ·'));
+    assert.ok(d.divergence.startsWith(div===null?'0 ·':('Tick ')+div+' ·'));
     if(name==='price only'){
       assert.equal(p.stats.costOnlyNullResult,true);
       assert.match(d.divergence,/\+18 /);
-      assert.equal(d.title,lang==='ru'?'Ложи уцелели':'The boxes survived');
+      assert.equal(d.title,'The boxes survived');
     }
-    const no=lang==='ru'?'нет':'none';
+    const no='none';
     assert.equal(d.events[2][1],[mark??no,smoke??no].join(' / '));
-    const chalk=lang==='ru'?'Край у мела':'Edge at chalk',box=lang==='ru'?'Дым в ложе':'Smoke in the box';
-    assert.equal(d.events[0][1],lang==='ru'?chalk:box);
+    const chalk='Edge at chalk',box='Smoke in the box';
+    assert.equal(d.events[0][1],box);
     assert.equal(d.events[1][1],mark===null?box:chalk);
     assert.equal(d.terms[4][1].split(' ')[0],String(r.estimate.cost));
-    assert.match(d.terms[5][1],r.estimate.delayDays?/6 (сентября|September)/:/16 (августа|August)/);
-    const labels=lang==='ru'?{lost:'Утрачено',intact:'Цело',repairable:'Нужен ремонт'}:
-      {lost:'Lost',intact:'Intact',repairable:'Needs repair'};
+    assert.match(d.terms[5][1],r.estimate.delayDays?/6 September/:/16 August/);
+    const labels={lost:'Lost',intact:'Intact',repairable:'Needs repair'};
     ZONES.forEach((z,j)=>assert.deepEqual(d.zones[j].slice(1),
       [p.base,r].map(run=>labels[run.at(LAST_TICK).zones[z].damage])));
     assert.ok(d.code);
@@ -83,12 +83,13 @@ test('print references the committed run and final tick, independent of draft an
 });
 
 test('salvage never reads a stale trial',()=>{
-  for(const lang of ['ru','en'] as const){
+  {
+   const lang='en' as const;
     const g=game({work:'hire'},lang);g.mode='salvage';
     Object.defineProperty(g,'pair',{get(){throw Error('trial accessed')}});
     const d=recordFor(g);
     assert.equal(d.kind,'salvage');
     assert.ok(!('code' in d)&&!('terms' in d)&&!('zones' in d));
-    assert.doesNotMatch(JSON.stringify(d),/ttk1|монет|coins|1800|1821/);
+    assert.doesNotMatch(JSON.stringify(d),/ttk1|coins|1800|1821/);
   }
 });

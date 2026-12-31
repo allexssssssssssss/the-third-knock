@@ -44,7 +44,7 @@ class Recorder {
 function close(actual:number,expected:number,eps=1e-7){
   assert.ok(Math.abs(actual-expected)<eps,actual+' vs '+expected);
 }
-function capture(c:Recorder,w:number,h:number,hit:1|2,t:number,lang:'ru'|'en'='en'){
+function capture(c:Recorder,w:number,h:number,hit:1|2,t:number,lang:'en'='en'){
   c.ink=null;c.strokes=0;c.globalAlpha=1;c.written=0;c.label='';
   paintTrace(c as unknown as CanvasRenderingContext2D,13,22,w,h,hit,t,lang);
   assert.equal(c.depth,0);
@@ -80,13 +80,13 @@ for(const hit of [1,2] as const)test('strike '+(hit+1)+' uses only signed origin
       }
       const paths=Path.count;
       for(const age of [2.4,.16,.185,1.3,3.8,.28,0,-.23,-.415,1.3]){
-        const line=capture(c,w,h,hit,age,'ru');
+        const line=capture(c,w,h,hit,age,'en');
         const f=Math.max(0,Math.min(1,age/SPAN));
         assert.equal(line,f>0?end:null);
         close(c.written,length*f);
         close(c.pen[0],left+length*f);
         close(c.pen[1],12+40*tip({x,y},f));
-        assert.equal(c.label,hit===1?'II · Зал':'III · Руины');
+        assert.equal(c.label,hit===1?'II · Auditorium':'III · Ruins');
         if(age===-.415)close(c.alpha,.5);
         if(age===3.8)assert.ok(c.alpha>0&&c.alpha<1);
       }

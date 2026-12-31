@@ -10,7 +10,7 @@ const snap=async name=>{results.push({name,...await state()});await h.shot(mode+
 const action=async name=>{const area=await page.locator('dialog[open]').count()?'dialog[open]':'#ui';const target=page.locator(area+' [data-act="'+name+'"]:visible').first();await target.click({timeout:6000})};
 const advance=async t=>page.evaluate(v=>window.theatre.step(v),t);
 try{
- await go('/?hands=1&capture=1&lang='+(short?'en':'ru')+'&q='+(short?'low':'high')+'&fresh=1');
+ await go('/?hands=1&capture=1&lang=en&q='+(short?'low':'high')+'&fresh=1');
  await page.waitForFunction(()=>!!window.theatre,null,{timeout:20000});
  await page.evaluate(()=>document.fonts.ready);
  await snap('start');

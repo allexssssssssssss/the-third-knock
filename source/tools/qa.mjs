@@ -32,7 +32,7 @@ export async function harness({out='test-results',width=1024,height=576,mobile=f
  const executablePath=[process.env.THEATRE_CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p=>p&&existsSync(p));
  if(!executablePath){await server.close();throw Error('Set THEATRE_CHROME to a local Chromium browser')}
  const b=await chromium.launch({headless,executablePath,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--no-first-run','--disable-component-update','--enable-webgl','--enable-unsafe-swiftshader','--disable-background-networking','--disable-extensions']});
- const page=await b.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,locale:'ru-RU'});
+ const page=await b.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,locale:'fr-FR'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error'||/invalid|gl_invalid|framebuffer.*incomplete/i.test(e.text()))errors.push(e.text().slice(0,1100))});
  const shot=async (name)=>{await page.screenshot({path:resolve(path,name+'.png'),animations:'disabled',timeout:20000})};
  const go=async(tail)=>{await page.goto(url+tail,{waitUntil:'domcontentloaded',timeout:30000})};

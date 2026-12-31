@@ -15,9 +15,9 @@ const read=async f=>readFile(resolve(root,f),'utf8');
 const html=await read('index.html');
 if(contest){
  for(const k of ['vision','en','contest'])assert.equal(html.split('name="ttk-'+k+'"').length,2);
- assert.ok(!html.includes('ttk-ru')&&!html.includes('id="local-story"'));
+ assert.ok(!html.includes('id="local-story"'));
  assert.ok(html.includes('<title>The Third Knock</title>')&&html.includes('<h1 lang="en">The Third Knock</h1>'));
- assert.doesNotMatch(html,/[А-Яа-яЁё]|lang="ru"/);
+ assert.doesNotMatch(html,/[\u0400-\u052f]/);
 }
 const all=await readdir(root,{recursive:true,withFileTypes:true});
 assert.equal((html.match(/<script\b/g)||[]).length,1,'one application only');
@@ -57,13 +57,13 @@ for(const entry of all){
  }
  if(ext==='.woff2'){
   assert.equal(text.slice(0,4),'wOF2');
-  if(contest)assert.doesNotMatch(name,/cyrillic/i)
+  assert.match(name,/^(?:manrope|cormorant-garamond)-latin(?:-ext)?-/i)
  }
  if(ext==='.css')assert.ok(!/url\(\s*['"]?(?:https?:|\/\/|\/)/i.test(text));
  if(ext==='.js'){
   if(contest){
    const source=raw.toString('utf8');
-   assert.ok(!source.includes('language:ru')&&!source.includes('lang-swap')&&!source.includes('К ложе с рассказчиком')&&!source.includes('La main sur la rampe'),'Review language control in competition build');
+   assert.doesNotMatch(source,/[\u0400-\u052f]|language:[a-z]{2}\b|La main sur la rampe/,'Unexpected dialogue or language control in competition build');
   }
   assert.ok(!/(?:fetch|WebSocket|sendBeacon|EventSource)\s*\(\s*["'\x60]https?:/i.test(text),'Static remote request');
   assert.ok(!/sourceMappingURL=|import\s*\(\s*["']https?:/i.test(text),'Unexpected debug or remote script');
@@ -73,5 +73,5 @@ const license=await notices();
 if(!counts['.txt'])bytes+=Buffer.byteLength(license);
 await writeFile(resolve(root,'NOTICE.txt'),license);
 assert.deepEqual([...clips].sort(),releaseAudio);
-assert.equal(counts['.mp3'],releaseAudio.length);assert.equal(counts['.woff2'],contest?5:9);assert.ok(bytes<limit);
+assert.equal(counts['.mp3'],releaseAudio.length);assert.equal(counts['.woff2'],5);assert.ok(bytes<limit);
 console.log('Release check',JSON.stringify({bytes,limit,clips:clips.size,fonts:counts['.woff2'],layers}));

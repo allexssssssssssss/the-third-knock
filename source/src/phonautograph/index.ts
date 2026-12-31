@@ -44,7 +44,7 @@ function signature(g:Game){
 
 function bind(root:HTMLElement,g:Game,initial=afterFire(g)?ECHO_WINDOW_MS:600){
   const key=signature(g);
-  const {ru,t,a,b,at}=words(g);
+  const {a,b,at}=words(g);
   const fire=afterFire(g);
   const samples=strips(g);
   // Compare the entire mono tracks once. A quiet magnifier window alone says nothing about the two halls.
@@ -61,13 +61,13 @@ function bind(root:HTMLElement,g:Game,initial=afterFire(g)?ECHO_WINDOW_MS:600){
     return {node,e:engrave(canvas,samples[i]),position:-1};
   });
   let cursor=initial,writing:Active=null,drag:number|null=null;
-  const unit=t(' мс',' ms');
+  const unit=' ms';
   function inspect(value:number){
     if(writing!==null)return;
     cursor=msAt(value);
     const data=samples.map((arr,k)=>{
       const result=enlarge(windows[k].querySelector('canvas')!,arr,cursor);
-      const label=reading(result.rms,ru);
+      const label=reading(result.rms);
       windows[k].querySelector('span')!.textContent=label;
       return {...result,label};
     });
@@ -77,16 +77,16 @@ function bind(root:HTMLElement,g:Game,initial=afterFire(g)?ECHO_WINDOW_MS:600){
     slide.style.setProperty('--ph-width',100*WINDOW_MS/END_MS+'%');
     slide.setAttribute('aria-valuenow',String(cursor));
     slide.setAttribute('aria-valuetext',`${cursor}${unit}, ${at}, A ${a} ${data[0].label}, B ${b} ${data[1].label}, RMS × 1000`);
-    clock.textContent=t('Лупа','Lens')+' · '+cursor+unit;
-    const note=same?t('Оба следа совпадают от начала до конца.','Both traces match from start to finish.')
-      :fire&&data[0].rms===0&&data[1].rms===0?t('В этом окне обе полосы молчат.','Both strips are silent in this window.')
+    clock.textContent='Lens'+' · '+cursor+unit;
+    const note=same?'Both traces match from start to finish.'
+      :fire&&data[0].rms===0&&data[1].rms===0?'Both strips are silent in this window.'
       :!fire&&g.acousticRoom==='relic'
-      ?data[1].rms===0?t('В руинах остался прямой удар. Здесь отражений уже нет.','The direct strike remains in the ruins. Here the reflections are gone.')
-        :t('В руинах виден прямой удар. Сравните хвост.','The direct strike is visible in the ruins. Compare the tail.')
-      :samples[0]===samples[1]?t('Одинаковая отделка. Следы совпадают.','Same lining. The traces match.')
-      :data[0].rms===data[1].rms?t('В этом окне амплитуды равны.','The levels match in this window.')
-      :data[0].label===data[1].label?t('После округления показания совпадают.','The readings match after rounding.')
-      :t('Сильнее в этом окне — ','Stronger in this window — ')+(data[0].rms>data[1].rms?'A.':'B.');
+      ?data[1].rms===0?'The direct strike remains in the ruins. Here the reflections are gone.'
+        :'The direct strike is visible in the ruins. Compare the tail.'
+      :samples[0]===samples[1]?'Same lining. The traces match.'
+      :data[0].rms===data[1].rms?'The levels match in this window.'
+      :data[0].label===data[1].label?'The readings match after rounding.'
+      :'Stronger in this window — '+(data[0].rms>data[1].rms?'A.':'B.');
     status.textContent=`${left}–${left+WINDOW_MS}${unit} · RMS × 1000 · ${note}`;
   }
   function mark(event:PointerEvent){
@@ -119,10 +119,10 @@ function bind(root:HTMLElement,g:Game,initial=afterFire(g)?ECHO_WINDOW_MS:600){
       root.classList.toggle('ph-writing',busy);
       slide.setAttribute('aria-disabled',String(busy));
       jumps.forEach(btn=>btn.disabled=busy);
-      hint.textContent=busy?t('Лупа доступна после записи.','The lens unlocks after recording.'):help;
+      hint.textContent=busy?'The lens unlocks after recording.':help;
       if(busy){
-        const caption=t('Идёт запись ','Recording ')+(writing===0?'A':'B');
-        clock.textContent=caption;status.textContent=t('Игла прочерчивает след в копоти.','The stylus scratches the soot.');
+        const caption='Recording '+(writing===0?'A':'B');
+        clock.textContent=caption;status.textContent='The stylus scratches the soot.';
         slide.setAttribute('aria-valuetext',caption);
       }else inspect(cursor);
     }

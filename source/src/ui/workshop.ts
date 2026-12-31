@@ -2,7 +2,7 @@ import {jointDetail,type Shot} from '../director/camera';
 import {onGuide} from '../director/workbench';
 import type {Stage} from '../director/stage';
 import type {Game} from '../app/session';
-import {l,icon,btn} from './print';
+import {icon,btn} from './print';
 import {clamp} from '../director/math';
 import {computeEstimate} from '../sim';
 export const fitFor=(g:Game)=>g.previewFit??g.pair.estimate.builtFit;
@@ -22,12 +22,12 @@ export function workshopCamera():Shot{
 export function bench(g:Game){
  const i=g.pair.input,e=g.pair.estimate,full=i.initialFit>=1,open=i.work==='accept';
  const price=computeEstimate({...i,work:'hire'}).cost-computeEstimate({...i,work:'accept'}).cost;
- const title=full?l('Стык уже готов','Already true'):open?l('Совместите метки','Line up the marks'):l('Сдвиньте стык','Slide the joint');
- const lead=full?l('Оплата ничего не изменит','Extra pay changes nothing'):open?
-   l('Второй мастер · +','Second hand · +')+price+l(' мон.',' coins'):
-   l('Вернуть как было','Undo extra work');
+ const title=full?'Already true':open?'Line up the marks':'Slide the joint';
+ const lead=full?'Extra pay changes nothing':open?
+   'Second hand · +'+price+' coins':
+   'Undo extra work';
  return '<div class="workshop" id="bench">'+(full?'':btn('joint',icon('slip'),'grip','aria-label="'+title+' · '+lead+'"'))+
-  '<div class="bench-legend"><span>'+l('Направляющая · 1821','Guide · 1821')+'</span><strong>'+title+'</strong><small>'+lead+'</small></div></div>'
+  '<div class="bench-legend"><span>'+'Guide · 1821'+'</span><strong>'+title+'</strong><small>'+lead+'</small></div></div>'
 }
 export function paintBench(stage:Stage,g:Game,ctx:CanvasRenderingContext2D,w:number,h:number){
  const el=document.getElementById('bench');if(!el)return;

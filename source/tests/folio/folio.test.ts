@@ -17,7 +17,8 @@ function setup(lang:Lang){
 const state=(g:Game)=>JSON.stringify([g,[...g.read]]);
 const acts=(s:string)=>[...s.matchAll(/data-act="leaf:(\d+)"/g)].map(m=>Number(m[1]));
 
-for(const lang of ['ru','en'] as const){
+{
+ const lang='en' as const;
   test(lang+' / access boundaries and invalid indices',()=>{
     const g=setup(lang),entries=shelf();g.read=new Set([0,3,6,10]);
     for(const max of [0,...entries.flatMap(s=>[s.at-.01,s.at])]){
@@ -68,7 +69,7 @@ for(const lang of ['ru','en'] as const){
       assert.equal(state(g),before);
       assert.equal(html.includes('data-act="adopt:'+work+'"'),est.cost<=COINS);
       if(est.cost>COINS){over++;assert.match(html,/data-commit disabled/);assert.ok(!html.includes('adopt:'))}
-      assert.equal(/Стык уже готов|joint is complete/.test(html),initialFit===1);
+      assert.equal(/joint is complete/.test(html),initialFit===1);
       for(const w of ['accept','hire','delay'] as const){
         const e=computeEstimate({...input,work:w});
         const piece=html.split('data-work="'+w+'"')[1].split('</button>')[0];

@@ -418,7 +418,7 @@ export function buildCorridorGeometry(mats: PassageMaterials, quality: Quality):
   woodParts.push(makeBox(jThick, DOOR_CLEAR_H + jPocket, 0.028, jMidX, FLOOR_Y + (DOOR_CLEAR_H + jPocket) * 0.5, DOOR_Z_MAX + 0.014, COL_DOOR_TRIM));
   woodParts.push(makeBox(jThick, 0.028, DOOR_CLEAR_W + 0.056, jMidX, DOOR_TOP_Y + 0.014, DOOR_CENTER_Z, COL_DOOR_TRIM));
 
-  // Stepped corridor-side proud walnut casings with REAL rabbet pocket (фальц)
+  // Stepped corridor-side proud walnut casings with REAL rabbet pocket
   // North: z in [4.722, 4.814], South: z in [5.688, 5.780], Top: y in [5.166, 5.276]
   const cDepth = HERO_CASING_MAX_X - DOOR_WALL_INNER_X; // 0.045 m
   const cMidX = DOOR_WALL_INNER_X + cDepth * 0.5;

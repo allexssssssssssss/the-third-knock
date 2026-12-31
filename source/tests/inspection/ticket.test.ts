@@ -10,7 +10,7 @@ import {computeEstimate} from '../../src/sim';
 import {COINS} from '../../src/app/experiment';
 
 function game(){
- return new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'))
+ return new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'))
 }
 function run(g:Game,delta:Partial<Inputs>){
  g.pair.input={...NIGHT,...delta};
@@ -66,7 +66,7 @@ test('All funded bills lead to a visible object on free ground, without collecti
   assert.equal(w.walking,false);assert.equal(t.blocked,null);assert.equal(t.target,f);assert.ok(t.close(w,f),stop);
   assert.equal(t.found.size,0);assert.equal(t.reading,null);
   assert.ok(t.examine(w,undefined,true));assert.equal(t.reading,f);assert.equal(t.found.size,1);
-  assert.ok(t.note(f,'ru').length>10);assert.ok(t.note(f,'en').length>10);
+  assert.ok(t.note(f,'en').length>10);
   if(stop!=='lamp')assert.ok(t.moment('en'),stop);
   const note=t.note(f,'en');
   t.switch(w,'base',true);assert.equal(t.run,base);assert.equal(t.note(f,'en'),readFind(f,base,'en'));
@@ -82,7 +82,7 @@ test('Same smoke time can have two outcomes. Time, side and personal pencil mark
  assert.ok(t.examine(w,undefined,true));const f=t.reading!;
  assert.equal(g.pair.choice.smokeTick,452);assert.equal(g.pair.base.smokeTick,452);
  assert.match(t.note(f,'en'),/15\.07 s.*lost.*repaired/);
- assert.match(t.note(f,'ru'),/15,07 с.*утрачен.*отремонтировать/);
+ assert.match(t.note(f,'en'),/15\.07 s.*lost.*repair/);
  assert.equal(pairedNote('notch',t.own,t.own,'en'),null);
  t.rewind(w,'en',true);assert.equal(t.replay?.tick,452);
  t.switch(w,'base');assert.equal(t.replay?.tick,452);

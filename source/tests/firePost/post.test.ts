@@ -22,19 +22,19 @@ test('Two actual events in the pump trial and no fictitious empty tank without a
  const empty=traceMoment('post-empty',pump,'en')!,start=traceMoment('post',pump,'en')!;
  assert.deepEqual([start.tick,start.start,start.end],[253,163,403]);
  assert.deepEqual([empty.tick,empty.start,empty.end],[927,777,1017]);
- assert.equal(traceMoment('post-empty',watch,'ru'),null);
+ assert.equal(traceMoment('post-empty',watch,'en'),null);
  assert.deepEqual(traceMoment('post',watch,'en'),traceMoment('bench',watch,'en'));
  assert.doesNotMatch(postNote(watch,'en'),/\d/);
- assert.equal(postLive(watch,927,'ru'),'Вёдра · без насоса');
- assert.equal(postNote(pump,'ru'),'Вода шла 22,5 с. Бак опустел через 30,9 с от начала пожара.');
+ assert.equal(postLive(watch,927,'en'),'Buckets · no pump');
+ assert.equal(postNote(pump,'en'),'Water flowed for 22.5 s. The tank ran dry 30.9 s into the fire.');
  assert.equal(postNote(pump,'en'),'Water flowed for 22.5 s. The tank ran dry 30.9 s into the fire.');
  assert.deepEqual([0,.0001,.0099999,.01,.3,.99,.995,1].map(reserveMark),
   ['0%','<1%','<1%','1%','30%','99%','>99%','100%']);
  assert.match(postLive(pump,252,'en'),/idle.*100%/);
  assert.match(postLive(pump,253,'en'),/Pumping.*>99%/);
- assert.match(postLive(pump,926,'ru'),/Вода идёт.*<1%/);
- assert.match(postLive(pump,927,'ru'),/Последний ход.*пуст/);
- assert.match(postLive(pump,928,'ru'),/Бак пуст.*встал/);
+ assert.match(postLive(pump,926,'en'),/Pumping.*<1%/);
+ assert.match(postLive(pump,927,'en'),/Last stroke.*empty/);
+ assert.match(postLive(pump,928,'en'),/Tank empty.*stopped/);
  for(const t of [1380,1381,1454,1800]){
   assert.equal(postLive(pump,t,'en'),postLive(pump,928,'en'));
   assert.ok(!localWaterAt(pump,t)!.pumping)
@@ -47,12 +47,13 @@ test('Time of the last stroke follows the inspected design, independent of the w
   const r=simulate(inputs),end=localWaterAt(r,LAST_TICK)!;
   assert.ok(end.startTick&&end.depletedTick&&end.activeTicks===end.depletedTick-end.startTick+1);
   distinct.add(end.depletedTick);
-  for(const lang of ['en','ru'] as const){
+  {
+   const lang='en' as const;
    assert.equal(traceMoment('post-empty',r,lang)?.tick,end.depletedTick);
    assert.equal(traceMoment('post',r,lang)?.tick,end.startTick);
    const v=postNote(r,lang);assert.ok(v.length<87);
    assert.doesNotMatch(v,/NaN|undefined|Infinity/);
-   assert.ok(v.includes((end.depletedTick/30).toFixed(1).replace('.',lang==='ru'?',':'.')))
+   assert.ok(v.includes((end.depletedTick/30).toFixed(1)))
   }
  }
  assert.equal(distinct.size,3)
@@ -103,8 +104,8 @@ for(const stable of [true,false])test('Changing fire leaves the view and tick un
 });
 
 test('Manual seeks update the offered destination and eight-second window on both sides',()=>{
- const first=traceMoment('post',pump,'ru')!,last=traceMoment('post-empty',pump,'ru')!;
- const clip=new TraceReplay('post',pump,watch,false,'ru',false,first);
+ const first=traceMoment('post',pump,'en')!,last=traceMoment('post-empty',pump,'en')!;
+ const clip=new TraceReplay('post',pump,watch,false,'en',false,first);
  for(const t of [last.tick,1800,first.tick,last.start,600]){
   clip.seek(t);
   assert.equal(clip.pumpDestination,t<last.start?'empty':'start');
@@ -118,7 +119,7 @@ test('Manual seeks update the offered destination and eight-second window on bot
 });
 
 function finished(inputs:Inputs){
- const g=new Game({premiere:true,quick:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+ const g=new Game({premiere:true,quick:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
  g.unlocked=true;g.pair.input={...inputs};g.pair.guess='smoke-first';
  assert.ok(g.run());g.pair.seek(LAST_TICK);g.end();g.step(6);
  const t=new Inspection(g,'finish'),w=new Walk('house',false,0,t);

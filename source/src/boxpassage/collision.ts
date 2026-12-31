@@ -23,7 +23,7 @@ export const DOOR_Z_MIN = DOOR_CENTER_Z - DOOR_CLEAR_W * 0.5; // 4.84
 export const DOOR_Z_MAX = DOOR_CENTER_Z + DOOR_CLEAR_W * 0.5; // 5.66
 export const DOOR_TOP_Y = FLOOR_Y + DOOR_CLEAR_H; // 5.14
 
-/** Rabbeted (фальц) proud casing clearance boundaries on the corridor side (x in [9.410, 9.455]). */
+/** Rabbeted proud casing clearance boundaries on the corridor side (x in [9.410, 9.455]). */
 export const HERO_CASING_NORTH_MAX_Z = 4.814;
 export const HERO_CASING_SOUTH_MIN_Z = 5.688;
 export const HERO_CASING_TOP_MIN_Y = 5.166;

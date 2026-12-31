@@ -1,12 +1,12 @@
 import {FPS,SITE,ZONES,type Run,type Zone} from '../contracts';
 import type {OneChange} from '../app/oneChange';
 import {structureAt,type Moment} from '../app/roofReading';
-import {btn,icon,l} from './print';
+import {btn,icon} from './print';
 
-const fmt=(n:number)=>n.toFixed(2).replace('.',l(',','.'));
-const moment=(m:Moment)=>m.kind==='loss'?l('Потеря опоры','Failure'):l('Пик нагрева','Peak heat');
-export const markLabel=(m:Moment)=>moment(m)+' · '+fmt(m.tick/FPS)+l(' с',' s');
-const partName=(z:Zone)=>z==='roof'?l('Крыша','Roof'):z==='stage'?l('Сцена','Stage'):l('Зал','Hall');
+const fmt=(n:number)=>n.toFixed(2);
+const moment=(m:Moment)=>m.kind==='loss'?'Failure':'Peak heat';
+export const markLabel=(m:Moment)=>moment(m)+' · '+fmt(m.tick/FPS)+' s';
+const partName=(z:Zone)=>z==='roof'?'Roof':z==='stage'?'Stage':'Hall';
 const times=(n:number,fn:(i:number)=>string)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 
 /** A small copperplate section. It is a key to the model, not a surveyed
@@ -60,11 +60,11 @@ function engraving(id:string){
 function panel(id:'a'|'b'){
  const meter=(key:string,title:string)=>'<div class="tp-meter tp-'+key+'"><span>'+title+'</span><b></b><i></i></div>';
  return '<div class="tp-side tp-'+id+'">'+engraving('tp-'+id)+
-  '<div class="tp-stats">'+meter('now',l('Нагрев','Heat'))+meter('dose',l('Доза','Dose'))+'</div>'+
+  '<div class="tp-stats">'+meter('now','Heat')+meter('dose','Dose')+'</div>'+
   btn('proofLocate:'+id,'','tp-see')+'</div>'
 }
 export function sheetHTML(){
- return '<div class="tp-choose" role="group" aria-label="'+l('Часть здания','Part of theatre')+'">'+
+ return '<div class="tp-choose" role="group" aria-label="'+'Part of theatre'+'">'+
   ZONES.map(k=>btn('proofPart:'+k,partName(k),'','data-part="'+k+'"')).join('')+
   '</div><div class="tp-pair">'+panel('a')+panel('b')+'</div>'
 }
@@ -105,8 +105,8 @@ function draw(el:HTMLElement,s:Position){
   see.dataset.text=btnText;see.innerHTML='<span>'+btnText+'</span>'+icon('arr');
   see.setAttribute('aria-label',el.dataset.side+' · '+partName(s.zone)+' · '+btnText)
  }
- const vent=s.ex.extraPerSec>0?l('Дым выходит через пролом.','Smoke escapes through the breach.'):'';
- paint('house','aria-label',el.dataset.side+' · '+partName(s.zone)+' · '+fmt(s.tick/FPS)+l(' с. ',' s. ')+vent)
+ const vent=s.ex.extraPerSec>0?'Smoke escapes through the breach.':'';
+ paint('house','aria-label',el.dataset.side+' · '+partName(s.zone)+' · '+fmt(s.tick/FPS)+' s. '+vent)
 }
 
 export function updateSheet(el:HTMLElement,d:OneChange){
@@ -117,10 +117,10 @@ export function updateSheet(el:HTMLElement,d:OneChange){
   item.dataset.wall=r.input.attic==='partition'?'1':'0';item.dataset.side=name;
   const s=structureAt(r,d.tick,d.part);draw(item,s);return s
  }
- const a=side('a',d.selected.control,l('Другой вариант','One change')),b=side('b',d.trial,l('Ваш проект','Your design'));
+ const a=side('a',d.selected.control,'One change'),b=side('b',d.trial,'Your design');
  if(d.part==='roof'&&a.ex.extraPerSec+b.ex.extraPerSec>0)
-  return l('Дым уходит через пролом. Кровля остывает, накопленная доза остаётся.','Smoke escapes through the opening. The roof cools, but the accumulated dose remains.');
+  return 'Smoke escapes through the opening. The roof cools, but the accumulated dose remains.';
  if(a.damage==='lost'||b.damage==='lost')
-  return l('Опора отказала. Выберите время под чертежом, чтобы увидеть обрушение в 3D.','The support failed. Choose its time below the drawing to see the collapse in 3D.');
- return l('Нагрев может спадать. Доза накапливается до порога потери опоры.','Heat can fall. The accumulated dose counts toward structural failure.')
+  return 'The support failed. Choose its time below the drawing to see the collapse in 3D.';
+ return 'Heat can fall. The accumulated dose counts toward structural failure.'
 }

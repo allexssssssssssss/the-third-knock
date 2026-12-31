@@ -46,7 +46,7 @@ function maximum(delta:(t:number)=>number){
  return tick
 }
 
-// Run the real bilingual updater against text and attribute sinks. Check
+// Run the real updater against text and attribute sinks. Check
 // that each destination it writes is present in the corresponding template.
 function line(d:OneChange,lang:Lang='en'){
  const prior=Object.getOwnPropertyDescriptor(globalThis,'document');
@@ -72,7 +72,7 @@ function line(d:OneChange,lang:Lang='en'){
    whyA:get('#oc-why-a'),whyB:get('#oc-why-b'),tell:text('.oc-tell'),jump:text('.oc-jump'),
    timeline:get('#oc-tick'),clock:text('#oc-time')}
  }finally{
-  setLang('ru');
+  setLang('en');
   if(prior)Object.defineProperty(globalThis,'document',prior);
   else Reflect.deleteProperty(globalThis,'document')
  }
@@ -83,8 +83,8 @@ test('Equal 34-coin plans separate a return after repair from opening 21 days la
  assert.deepEqual([a.estimate.cost,b.estimate.cost,a.estimate.delayDays,b.estimate.delayDays],[34,34,0,21]);
  assert.deepEqual([verify(a).saved,verify(b).saved,openingResult(b).won],[false,true,false]);
  assert.equal(loss(a,'stage'),1228);assert.equal(loss(b,'stage'),null);
- assert.match(planDates(a,true),/в срок/);assert.match(planDates(b,true),/21 дн/);
- assert.match(companyOutcome(a,b),/Только справа.*той же цене.*21 дн/);
+ assert.match(planDates(a,true),/on time/);assert.match(planDates(b,true),/21 days/);
+ assert.match(companyOutcome(a,b),/Only.*right.*same price.*21 days/);
  d.move('end');
  const en=line(d);
  assert.match(en.a,/34 coins.*on time/);assert.match(en.b,/34 coins.*21 days late/);
@@ -99,10 +99,9 @@ test('A budget violation can change the commission even when both companies can 
  assert.deepEqual([verify(a).saved,verify(b).saved],[true,true]);
  assert.deepEqual([openingResult(a).won,openingResult(b).won],[false,true]);
  d.move('end');
- const en=line(d),ru=line(d,'ru');
+ const en=line(d);
  assert.match(en.a,/74 coins.*over budget/);assert.doesNotMatch(en.b,/over budget/);
  assert.match(en.tell,/Both designs.*return.*left exceeds the budget/);
- assert.match(ru.tell,/обоих проектах.*вернуться.*слева превышает бюджет/i)
 });
 
 test('An unaffordable control can reopen while a contained trial has lost its stage',()=>{
@@ -134,13 +133,12 @@ test('Burn-through despite a repairable stage and intact hall prevents a return'
  assert.ok(raw.fire[end]<.05&&z.hall.heat<.18&&z.roof.heat<.18);
  assert.equal(Math.round(raw.breach[end]*10000),2348);
  assert.deepEqual([returnState(a),returnState(b)],['stage','breach']);
- assert.match(reasonForReturn(b),/занавес прогорел/);
- d.move('end');const en=line(d),ru=line(d,'ru');
+ assert.match(reasonForReturn(b),/curtain burned through/);
+ d.move('end');const en=line(d);
  assert.match(en.left,/Hall.*Repairable/);assert.match(en.right,/Hall.*Intact/);
  assert.match(en.whyA.textContent,/Stage lost/);assert.match(en.whyB.textContent,/curtain burned through/);
  assert.match(en.tell,/right can be repaired.*curtain failed.*Neither design/);
- assert.match(ru.tell,/отремонтировать.*занавес прогорел.*ни в один театр/);
- assert.match(ru.a,/21 дн/);assert.match(ru.b,/21 дн/)
+ assert.match(en.a,/21 days/);assert.match(en.b,/21 days/)
 });
 
 test('The curtain reading jumps past an invisible difference to the largest displayed burn-through gap',()=>{
@@ -174,9 +172,9 @@ test('Different raw roof temperatures can print the same percentage before a leg
  assert.deepEqual([early.left,early.right],['Roof heat 2%','Roof heat 2%']);
  const best=maximum(t=>Math.abs(pct(a,t)-pct(b,t)));
  assert.equal(best,303);d.move('cue');assert.equal(d.tick,best);
- const en=line(d),ru=line(d,'ru');
+ const en=line(d);
  assert.deepEqual([en.left,en.right],['Roof heat 19%','Roof heat 14%']);
- assert.match(ru.jump,/Нагрев.*10,10 с/);assert.match(en.tell,/roof heat peaks here/)
+ assert.match(en.jump,/Roof heat · 10\.10 s/);assert.match(en.tell,/roof heat peaks here/)
 });
 
 test('The gap contrast uses displayed centimetres, even with two delayed plans and one overrun',()=>{

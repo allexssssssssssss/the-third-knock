@@ -61,7 +61,6 @@ for(const phase of ['before','base','after'])for(const hz of [24,120])test('held
  }
 });
 
-
 for(const phase of ['before','base','after'])for(const hz of [24,120])test('direct public doors open from a forward push '+phase+' '+hz+'Hz',()=>{
  const {w,t}=setup(phase);
  let tested=0;

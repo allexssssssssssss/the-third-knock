@@ -384,14 +384,7 @@ export function stripReadout(base: Run, choice: Run, tick: number, lang: Section
   const cf = choice.at(t);
   const bi = instrument(base, t);
   const ci = instrument(choice, t);
-  if (lang === 'ru') {
-    return (
-      `Синхронная лента t=${fmt(t / FPS)} с: ` +
-      `база закрытие ${Math.round(bf.closure * 100)}%, зонд ${fmt(bi.box, 2)}/${fmt(bi.detect, 2)}, доза зала ${fmt(bf.zones.hall.dose, 2)}; ` +
-      `выбор закрытие ${Math.round(cf.closure * 100)}% (прогар ${Math.round(ci.breach * 100)}%), зонд ${fmt(ci.box, 2)}/${fmt(ci.detect, 2)}, доза зала ${fmt(cf.zones.hall.dose, 2)}. ` +
-      `Лента отражает ширину 12,0–13,2 м.`
-    );
-  }
+
   return (
     `Twin strip chart t=${fmt(t / FPS)} s: ` +
     `base closure ${Math.round(bf.closure * 100)}%, probe ${fmt(bi.box, 2)}/${fmt(bi.detect, 2)}, hall dose ${fmt(bf.zones.hall.dose, 2)}; ` +
@@ -466,7 +459,7 @@ export function drawStrip(
     ctx.textBaseline = 'middle';
     const timeLabel = compact
       ? `t=${fmt(t / FPS, 1)}s`
-      : `${lang === 'ru' ? 'ЛЕНТА' : 'STRIP'} · t=${fmt(t / FPS, 1)}s`;
+      : `${'STRIP'} · t=${fmt(t / FPS, 1)}s`;
     ctx.fillText(timeLabel, L.plotX, L.headerH * 0.5);
 
     const legendRight = L.plotX + L.plotW;
@@ -475,13 +468,13 @@ export function drawStrip(
     if (same) {
       ctx.fillStyle = SECTION_PALETTE.inkSoft;
       ctx.fillText(
-        lang === 'ru' ? 'СОВПАДАЮТ' : 'IDENTICAL',
+        'IDENTICAL',
         legendRight,
         L.headerH * 0.5,
       );
     } else {
-      const chLbl = lang === 'ru' ? 'выбор' : 'choice';
-      const baLbl = lang === 'ru' ? 'база' : 'base';
+      const chLbl = 'choice';
+      const baLbl = 'base';
       ctx.fillStyle = SECTION_PALETTE.oxblood;
       ctx.fillText(`─── ${chLbl}`, legendRight, L.headerH * 0.5);
       const chW = ctx.measureText(`─── ${chLbl}`).width;
@@ -493,9 +486,7 @@ export function drawStrip(
     drawTrackFrame(
       ctx,
       tr0,
-      lang === 'ru'
-        ? (compact ? 'Ход преграды' : 'Ход преграды · пунктир: с прогаром')
-        : compact ? 'Screen travel' : 'Screen travel · dotted: w/ breach',
+      (compact ? 'Screen travel' : 'Screen travel · dotted: w/ breach'),
       '100%',
       compact,
     );
@@ -542,9 +533,7 @@ export function drawStrip(
     drawTrackFrame(
       ctx,
       tr1,
-      lang === 'ru'
-        ? (compact ? 'Зонд в ложе (лаг)' : 'Зонд в ложе (лаг) · полоса 12–13.2 м')
-        : compact ? 'Box probe (lag)' : 'Box probe (lag) · band 12–13.2 m',
+      (compact ? 'Box probe (lag)' : 'Box probe (lag) · band 12–13.2 m'),
       fmt(maxBox, 1),
       compact,
     );
@@ -575,9 +564,7 @@ export function drawStrip(
     drawTrackFrame(
       ctx,
       tr2,
-      lang === 'ru'
-        ? (compact ? 'Доза зала' : 'Тепловая доза зала · 1.6 / 15')
-        : compact ? 'Hall heat dose' : 'Hall heat dose · 1.6 / 15',
+      (compact ? 'Hall heat dose' : 'Hall heat dose · 1.6 / 15'),
       fmt(maxDose, 0),
       compact,
     );
@@ -640,7 +627,7 @@ export function drawStrip(
       ctx.fillStyle = SECTION_PALETTE.inkSoft;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(lang === 'ru' ? 'без событий' : 'no events', L.plotX + L.plotW * 0.5, axY + 8);
+      ctx.fillText('no events', L.plotX + L.plotW * 0.5, axY + 8);
     }
   } finally {
     ctx.restore();

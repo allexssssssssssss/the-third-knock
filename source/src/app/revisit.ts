@@ -35,7 +35,7 @@ export function cleanSave(v:unknown){
   read:[...new Set(read)],
   last:typeof x.last==='string'&&parseBookmark(x.last)?x.last:null,
   pref:{
-   lang:pref.lang==='ru'||pref.lang==='en'?pref.lang:undefined,
+   lang:pref.lang==='en'?pref.lang:undefined,
    quality:pref.quality==='low'||pref.quality==='high'?pref.quality as 'low'|'high':undefined,
    stable:typeof pref.stable==='boolean'?pref.stable:undefined
   }

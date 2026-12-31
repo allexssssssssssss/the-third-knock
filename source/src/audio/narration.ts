@@ -4,7 +4,7 @@ import type {Desk} from './desk';
 
 export type Part='walk'|'story'|'choice'|'plan';
 export type Line={id:string;scene:Part;at:number;fromSec:number;duration:number};
-export type Pack={lang:'ru'|'en';items:readonly Line[]}&({mp3:string}|{url:string});
+export type Pack={lang:'en';items:readonly Line[]}&({mp3:string}|{url:string});
 export function clipAt(items:readonly Line[],scene:Part,t:number){
  return items.find(line=>line.scene===scene&&line.at<=t&&t<line.at+line.duration)
 }
@@ -44,7 +44,7 @@ export function localNarration(desk:Desk,edition:Pack){
   const pack=JSON.parse(el.textContent??'') as Pack;
   if(!Array.isArray(pack.items)||!('mp3' in pack)||!pack.mp3)return;
   el.remove();
-  return new Narration(desk,{...pack,lang:pack.lang==='en'?'en':'ru'})
+  return new Narration(desk,{...pack,lang:'en'})
  }catch{return}
 }
 

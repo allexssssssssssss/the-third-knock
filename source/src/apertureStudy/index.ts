@@ -4,14 +4,11 @@ import {instrument} from '../engineering/instrument';
 import {getRunTelemetry} from '../sim';
 import {aperture} from '../sim/field';
 
-type Lang='en'|'ru';
+type Lang='en';
 const labels={
  en:{under:'Below edge',burn:'Burn-through',other:'Other edge',unit:'m²',
     flow:['No transfer to hall','Smoke under curtain','Smoke through cloth','Smoke below and through cloth','Smoke at seams'],
-    note:'Hatching shows the fraction burned through, not the location.'},
- ru:{under:'Под кромкой',burn:'Прогар',other:'Другая кромка',unit:'м²',
-    flow:['Нет переноса в зал','Дым под занавесом','Дым сквозь ткань','Дым снизу и сквозь ткань','Дым по краям'],
-    note:'Штриховка показывает долю прогара. Положение отверстий неизвестно.'}
+    note:'Hatching shows the fraction burned through, not the location.'}
 };
 
 // No search for events. SmokeField assigns a path only to positive transfers.
@@ -50,7 +47,7 @@ function panel(host:HTMLElement,side:'a'|'b',lang:Lang){
   const lower=get('.ap-lower b'),burn=get('.ap-loss b'),status=get('.ap-flow');
   function area(n:number){
     const value=n===0?'0':n<.05?'<0.1':n.toFixed(1);
-    return (lang==='ru'?value.replace('.',','):value)+' '+l.unit;
+    return (value)+' '+l.unit;
   }
   function put(node:HTMLElement,text:string){if(node.textContent!==text)node.textContent=text}
   function prop(key:string,value:string){

@@ -120,7 +120,7 @@ export function survey(){
         }
         const record={q,id:trace.id,cost:run.estimate.cost,start,metres,eye:pose.pos,yaw,pitch,
           opticalPitch,anchor,distanceXZ:d,radius:trace.radius,sizes,
-          ru:readTrace(trace.id,run,'ru'),en:readTrace(trace.id,run,'en')};
+          en:readTrace(trace.id,run,'en')};
         if(turn===0)first=JSON.stringify(record);
         if(turn===2)assert.equal(JSON.stringify(record),first);
         else results.push(record);

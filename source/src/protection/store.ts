@@ -131,11 +131,11 @@ export function buildStore(mats: ProtectionMaterials, quality: Quality): StoreBu
   // Two heavy grounded floor sill rails running along Z (local z ∈ [-0.82, +0.82])
   rackWood.push(makeBox(0.18, 0.09, 1.68, -0.92, 0.045, 0, OAK_DARK));
   rackWood.push(makeBox(0.18, 0.09, 1.68, 0.34, 0.045, 0, OAK_DARK));
-  // Cross floor sleepers connecting sills + mortised slot cleats (пазы)
+  // Cross floor sleepers connecting sills + mortised slot cleats
   for (const sz of [-0.74, -0.36, 0.02, 0.40, 0.74]) {
     rackWood.push(makeBox(1.44, 0.075, 0.12, -0.29, 0.0375, sz, OAK_MID));
   }
-  // Angled floor stop chocks (упоры) forming 5 clear diagonal flat slots
+  // Angled floor stop chocks forming 5 clear diagonal flat slots
   for (let i = 0; i < 6; i++) {
     const sx = -0.84 + i * 0.24;
     rackWood.push(makeBox(0.06, 0.11, 0.92, sx, 0.095, -0.05, OAK_LIGHT));
@@ -273,7 +273,7 @@ export function buildStore(mats: ProtectionMaterials, quality: Quality): StoreBu
   }
   flatWood.push(makeBox(.45,.035,.262,.713,.1525,.56,OAK_MID));
 
-  // Coiled hemp rope (моток каната) draped tightly over downstage wooden peg cleat
+  // Coiled hemp rope draped tightly over downstage wooden peg cleat
   for (let i = 0; i < (high ? 3 : 2); i++) {
     const offX = (i - 1) * 0.022;
     const pts: Array<[number, number, number]> = [

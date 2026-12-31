@@ -23,11 +23,11 @@ test('An absent model, an old receipt and the chronicle never acquire a second s
 test('The layout can differ before ignition. A spec is not called a fire reading',()=>{
  const a=simulate(NIGHT);
  const cases:[Partial<Inputs>,string,string,string,string][]=[
-  [{attic:'partition'},'attic','partition','Общий чердак','Стена'],
+  [{attic:'partition'},'attic','partition','Shared loft','Masonry wall'],
   [{work:'hire'},'guide','fit','67%','100%'],
-  [{fabric:'treated'},'guide','treatment','Обычное','Пропитано'],
-  [{care:'neglect'},'guide','service','Осмотр','Нет'],
-  [{water:'pump'},'water','water_reserve','Нет помпы','100%'],
+  [{fabric:'treated'},'guide','treatment','Untreated','Treated'],
+  [{care:'neglect'},'guide','service','Inspection','None'],
+  [{water:'pump'},'water','water_reserve','No pump','100%'],
   [{store:'depot'},'store','fuel_remaining','100%','59%']
  ];
  for(const [delta,key,kind,x,y] of cases){
@@ -49,8 +49,8 @@ test('The leading view follows current evidence and respects the two distinct ro
  assert.equal(readPlan(a,water,900,false)!.lead!.where,'court5');
  const before=readPlan(a,b,1149,false)!;
  assert.notEqual(before.notes.foyer?.reason,'room_flame');
- assert.equal(readPlan(a,b,1179,false)!.notes.foyer!.a,'Пламя');
- assert.equal(readPlan(a,b,1545,false)!.notes.foyer!.a,'Огонь погас');
+ assert.equal(readPlan(a,b,1179,false)!.notes.foyer!.a,'Flames');
+ assert.equal(readPlan(a,b,1545,false)!.notes.foyer!.a,'Died out');
  assert.deepEqual(readPlan(a,b,1149,false),before)
 });
 

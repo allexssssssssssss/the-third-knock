@@ -143,10 +143,7 @@ test('upgraded P2 section displays breach label/gauge only when breached and cla
   assert.ok(!recI.texts.some((t) => /breach/i.test(t)), 'intact treated section must not show breach label');
   assert.ok(recI.texts.some((t) => /\/0\.25$/.test(t)), 'intact desktop section still displays box/detect gauge');
 
-  const roRu = sectionReadout(breached, 900, 'ru');
   const roEn = sectionReadout(breached, 900, 'en');
-  assert.match(roRu, /полотно преграды/i);
-  assert.match(roRu, /прогар полотна/i);
   assert.match(roEn, /protective screen cloth/i);
   assert.match(roEn, /screen breach/i);
 });

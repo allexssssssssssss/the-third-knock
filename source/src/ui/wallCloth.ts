@@ -2,17 +2,17 @@ import {Vector3,type Camera} from 'three';
 import {drawLinen} from '../linenWitness';
 import {readFind,secondSpot,sootTrace} from '../app/inspection';
 import type {Walk} from '../app/walk';
-import {l,btn} from './print';
+import {btn} from './print';
 
-const dab=()=>l('Коснуться стены','Touch the wall');
+const dab=()=>'Touch the wall';
 export const dabDot=()=>btn('traceDab','<span></span>','trace-dot trace-dab',
  'data-near="true" aria-label="'+dab()+'" title="'+dab()+'" hidden');
-export const clothBack=()=>btn('traceReturn',l('Назад к бра','Back to lamp'),'trace-back','hidden');
+export const clothBack=()=>btn('traceReturn','Back to lamp','trace-back','hidden');
 export function clothPage(){
  const cloth='<canvas width="256" height="136" aria-hidden="true"></canvas>';
- return btn('traceSample',l('Пройти 4 м','Walk 4 m'),'trace-sample','hidden')+
-  '<div class="wall-cloths" hidden><div>'+cloth+l('У бра','By the lamp')+'</div>'+
-  '<div>'+cloth+l('В 4 м','4 m away')+'</div></div>'
+ return btn('traceSample','Walk 4 m','trace-sample','hidden')+
+  '<div class="wall-cloths" hidden><div>'+cloth+'By the lamp'+'</div>'+
+  '<div>'+cloth+'4 m away'+'</div></div>'
 }
 
 function paint(canvas:HTMLCanvasElement,value:number|undefined,side:0|1){
@@ -26,7 +26,7 @@ function paint(canvas:HTMLCanvasElement,value:number|undefined,side:0|1){
 }
 
 const v=new Vector3();
-export function showCloth(page:HTMLElement,w:Walk,camera:Camera|undefined,lang:'ru'|'en'){
+export function showCloth(page:HTMLElement,w:Walk,camera:Camera|undefined,lang:'en'){
  const t=w.tour!,sample=t.sample,waiting=sample&&!sample.taken&&!t.before;
  const near=t.reading===sootTrace&&!t.before,rub=t.swab;
  const q=(sel:string)=>page.querySelector<HTMLElement>(sel)!;
@@ -57,16 +57,16 @@ export function showCloth(page:HTMLElement,w:Walk,camera:Camera|undefined,lang:'
  touch.hidden=!visible;
  touch.classList.toggle('guided',rub.dragging);
  if(sample)return {
-  label:l('Копоть на стене','Soot on the wall'),
-  action:waiting?dab():l('Закрыть','Close note'),
-  note:t.before?l('До пожара обе пробы чистые.','Before the fire, both cloths are clean.'):
-   waiting?visible?l('Проведите по метке вправо или нажмите на неё.','Swipe right on the mark or tap it.'):
-    l('Коснитесь стены вторым лоскутом.','Touch the wall with the second cloth.'):
+  label:'Soot on the wall',
+  action:waiting?dab():'Close note',
+  note:t.before?'Before the fire, both cloths are clean.':
+   waiting?visible?'Swipe right on the mark or tap it.':
+    'Touch the wall with the second cloth.':
    readFind(sootTrace,t.run,lang)
  };
  if(near&&!t.previous&&t.cloths[0]>0)return {
-  label:l(sootTrace.ru,sootTrace.en),action:null,
-  note:l('На льне осталась копоть. А дальше по коридору?','Soot on the linen. What about further down the passage?')
+  label:sootTrace.en,action:null,
+  note:'Soot on the linen. What about further down the passage?'
  };
  return null
 }

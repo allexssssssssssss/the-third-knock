@@ -90,9 +90,9 @@ function fmtDeltaMmOrM(deltaM: number, lang: SectionLang): string {
   const abs = Math.abs(deltaM);
   const sign = deltaM > 1e-9 ? '+' : deltaM < -1e-9 ? '−' : '';
   if (abs < 0.1) {
-    return `${sign}${(abs * 1000).toFixed(2)} ${lang === 'ru' ? 'мм' : 'mm'}`;
+    return `${sign}${(abs * 1000).toFixed(2)} ${'mm'}`;
   }
-  return `${sign}${abs.toFixed(3)} ${lang === 'ru' ? 'м' : 'm'}`;
+  return `${sign}${abs.toFixed(3)} ${'m'}`;
 }
 
 function finiteSpeedMps(run: Run, t: number): number {
@@ -240,19 +240,7 @@ export function computeGaugeLayout(width: number, height: number): GaugeLayout {
 export function gaugeReadout(base: Run, choice: Run, tick: number, lang: SectionLang): string {
   const s = gaugeSample(base, choice, tick);
   const dTxt = fmtDeltaMmOrM(s.deltaGapM, lang);
-  if (lang === 'ru') {
-    const eqNote = s.isEqual
-      ? 'состояния полностью совпадают (нулевая разница).'
-      : `разница просвета ${dTxt}, разница эфф. площади ${s.deltaEffectiveM2 >= 0 ? '+' : '−'}${Math.abs(s.deltaEffectiveM2).toFixed(2)} м².`;
-    const regNote = s.regime === 'micro' ? 'увеличенная шкала в мм' : s.regime === 'macro' ? 'полный размах до пола' : 'общая шкала';
-    return (
-      `Лупа сравнения (иллюстративная модель, не валидация), t=${fmt(s.timeSec, 2)} с (тик ${s.tick}), ${regNote}: ${eqNote} ` +
-      `A: просвет ${s.base.gapM.toFixed(4)} м, v=${s.base.speedMps.toFixed(2)} м/с, эфф. ${s.base.effectiveM2.toFixed(1)} м²` +
-      `${s.base.jammed ? ', клин' : ''}${s.base.breach > 0.001 ? `, прогар ${Math.round(s.base.breach * 100)}%` : ''}. ` +
-      `B: просвет ${s.choice.gapM.toFixed(4)} м, v=${s.choice.speedMps.toFixed(2)} м/с, эфф. ${s.choice.effectiveM2.toFixed(1)} м²` +
-      `${s.choice.jammed ? ', клин' : ''}${s.choice.breach > 0.001 ? `, прогар ${Math.round(s.choice.breach * 100)}%` : ''}.`
-    );
-  }
+
   const eqNote = s.isEqual
     ? 'states are exactly equal (zero difference).'
     : `gap difference ${dTxt}, effective area difference ${s.deltaEffectiveM2 >= 0 ? '+' : '−'}${Math.abs(s.deltaEffectiveM2).toFixed(2)} m².`;
@@ -390,12 +378,12 @@ export function drawGauge(
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const modeLbl = s.regime === 'equal'
-      ? (lang === 'ru' ? 'РАВНО' : 'EQUAL')
+      ? ('EQUAL')
       : s.regime === 'micro'
-        ? (lang === 'ru' ? 'ЛУПА (мм)' : 'LOUPE (mm)')
-        : (lang === 'ru' ? 'ПОЛНЫЙ ХОД' : 'FULL GAP');
+        ? ('LOUPE (mm)')
+        : ('FULL GAP');
     ctx.fillText(
-      compact ? `${modeLbl} · ${fmt(s.timeSec, 1)}s` : `${lang === 'ru' ? 'МЕРНАЯ ЛУПА' : 'MEASURING LOUPE'} · ${modeLbl} · t=${fmt(s.timeSec, 2)}s`,
+      compact ? `${modeLbl} · ${fmt(s.timeSec, 1)}s` : `${'MEASURING LOUPE'} · ${modeLbl} · t=${fmt(s.timeSec, 2)}s`,
       L.rulerX,
       L.headerH * 0.5,
     );
@@ -496,7 +484,7 @@ export function drawGauge(
 
     if (s.chalkInWindow) {
       sy += compact ? 3 : 6;
-      put(lang === 'ru' ? `мел ${SITE.chalk[1]} м` : `chalk ${SITE.chalk[1]} m`, SECTION_PALETTE.oxblood, false, false);
+      put(`chalk ${SITE.chalk[1]} m`, SECTION_PALETTE.oxblood, false, false);
     }
 
     if (s.choice.breach > 0.001 || s.base.breach > 0.001) {
@@ -504,7 +492,7 @@ export function drawGauge(
       const bBr = s.choice.breach > 0.001;
       const who = aBr && bBr ? 'A+B' : aBr ? 'A' : 'B';
       const bPct = Math.round(Math.max(s.base.breach, s.choice.breach) * 100);
-      put(lang === 'ru' ? `${who}: прогар ${bPct}%` : `${who}: breach ${bPct}%`, SECTION_PALETTE.oxblood, true, false);
+      put(`${who}: breach ${bPct}%`, SECTION_PALETTE.oxblood, true, false);
     }
 
     /* ── Footer ── */
@@ -513,11 +501,7 @@ export function drawGauge(
     ctx.fillStyle = SECTION_PALETTE.inkSoft;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const foot = lang === 'ru'
-      ? (compact
-          ? 'A --- база · B ═ выбор · клин ▲'
-          : `A --- база · B ═ выбор · шкала ${s.windowMinM.toFixed(2)}–${s.windowMaxM.toFixed(2)} м · не валидация`)
-      : compact
+    const foot = compact
         ? 'A --- base · B ═ choice · jam ▲'
         : `A --- base · B ═ choice · scale ${s.windowMinM.toFixed(2)}–${s.windowMaxM.toFixed(2)} m · not validated`;
     ctx.fillText(foot, width * 0.5, fy);

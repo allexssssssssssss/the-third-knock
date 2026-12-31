@@ -17,76 +17,76 @@ import {drawBlockedInk} from '../planDebris';
 import {Walk,walkRooms,walkBounds,walkable,entrances,type WalkRoom} from '../app/walk';
 import {floorGuides,floorRowLines} from '../director/walkFloor';
 import type {Experiment} from '../app/experiment';
-import {l,btn,icon,mini} from './print';
+import {btn,icon,mini} from './print';
 import {placeLabel,localStatus} from './places';
 
-const roomName=(k:WalkRoom)=>k==='forecourt'?l('Улица Ле Пелетье','Rue Le Peletier'):k==='library'?l('Библиотека','Library'):k==='box'?l('Первый ярус','First tier'):k==='house'?l('Зрительный зал','Auditorium'):k==='staircase'?l('Лестница','Stairs'):placeLabel(k);
+const roomName=(k:WalkRoom)=>k==='forecourt'?'Rue Le Peletier':k==='library'?'Library':k==='box'?'First tier':k==='house'?'Auditorium':k==='staircase'?'Stairs':placeLabel(k);
 const key=(w:Walk)=>w.room+'/'+entrances(w.room)[w.entry].id;
 function names():Record<string,string>{
  return {
-  'box/rail':l('У поручня ложи','At the box rail'),
-  'box/passage':l('Коридор лож','Box corridor'),
-  'box/lamp':l('У настенной лампы','By the wall light'),
-  'box/threshold':l('Дверь в ложу','The box door'),
-  'house/front':l('У оркестра','At the orchestra'),
-  'house/east-pit':l('Правая дверь партера','Right stalls door'),
-  'house/west-pit':l('Левая дверь партера','Left stalls door'),
-  'house/east-stair':l('Правая лестница','Right stair'),
-  'house/west-stair':l('Левая лестница','Left stair'),
-  'house/vestibule':l('За последним рядом','Behind the last row'),
-  'backstage/stage':l('Между кулисами','Between the flats'),
-  'backstage/curtain':l('За противопожарным занавесом','Behind the fire curtain'),
-  'staircase/lower':l('От вестибюля','From the lobby'),
-  'staircase/upper':l('От фойе','From the foyer'),
-  'staircase/turn':l('Оба марша','Both flights'),
-  'foyer/foyer':l('Галерея фойе','Foyer gallery'),
-  'foyer/bust':l('У бюста','The bust'),
-  'foyer/fan':l('Забытый веер','A forgotten fan'),
-  'foyer/east':l('Фойе · другой конец','Foyer · far end'),
-  'vestibule/vestibule':l('Вестибюль','Entrance hall'),
-  'vestibule/ticket':l('Контроль билетов','Ticket check'),
-  'dance/dance':l('Репетиционный зал','Rehearsal room'),
-  'dance/rest':l('У пюпитра','At the music stand'),
-  'forecourt/porch':l('Под аркой','Under the arch'),
-  'forecourt/pavement':l('У фасада','View from the pavement'),
-  'library/door':l('У двери','At the door'),
-  'library/desk':l('У стола','At the desk'),
-  'library/shelves':l('У книжных полок','At the bookshelves')
+  'box/rail':'At the box rail',
+  'box/passage':'Box corridor',
+  'box/lamp':'By the wall light',
+  'box/threshold':'The box door',
+  'house/front':'At the orchestra',
+  'house/east-pit':'Right stalls door',
+  'house/west-pit':'Left stalls door',
+  'house/east-stair':'Right stair',
+  'house/west-stair':'Left stair',
+  'house/vestibule':'Behind the last row',
+  'backstage/stage':'Between the flats',
+  'backstage/curtain':'Behind the fire curtain',
+  'staircase/lower':'From the lobby',
+  'staircase/upper':'From the foyer',
+  'staircase/turn':'Both flights',
+  'foyer/foyer':'Foyer gallery',
+  'foyer/bust':'The bust',
+  'foyer/fan':'A forgotten fan',
+  'foyer/east':'Foyer · far end',
+  'vestibule/vestibule':'Entrance hall',
+  'vestibule/ticket':'Ticket check',
+  'dance/dance':'Rehearsal room',
+  'dance/rest':'At the music stand',
+  'forecourt/porch':'Under the arch',
+  'forecourt/pavement':'View from the pavement',
+  'library/door':'At the door',
+  'library/desk':'At the desk',
+  'library/shelves':'At the bookshelves'
  }
 }
 // Separate the documented survival of the collections from the imagined interior.
-const credit=(w:Walk)=>w.room==='library'?l('Автор реконструкции','Reconstruction designer'):l('Машинист сцены','The stagehand');
+const credit=(w:Walk)=>w.room==='library'?'Reconstruction designer':'The stagehand';
 function libraryNote(id:string){
- if(id==='library/door')return l('Библиотеку Оперы спасли. Вот как я представляю её книжные шкафы.','The Opera library was saved. This is how I imagine its bookcases.');
- if(id==='library/desk')return l('Здесь я оставил перо у незаконченной записи в каталоге.','I left a quill beside an unfinished catalogue entry.');
- return l('Архивы хранились отдельно. Значительную часть вывезли заранее.','The archives were kept separately. Much of the collection had already been moved out.')
+ if(id==='library/door')return 'The Opera library was saved. This is how I imagine its bookcases.';
+ if(id==='library/desk')return 'I left a quill beside an unfinished catalogue entry.';
+ return 'The archives were kept separately. Much of the collection had already been moved out.'
 }
 /** A line in the stagehand's voice. Not testimony or an archival caption. */
 function memory(w:Walk):string{
  const note:Record<string,string>={
-  'forecourt/porch':l('В дождь отец ждал меня под этой аркой.','On rainy nights my father waited for me under this arch.'),
-  'forecourt/pavement':l('С улицы было слышно, когда зал рукоплещет стоя.','From the street you could hear the house rise to its feet.'),
-  'box/rail':l('Отец оставил вмятину в дереве. Я находил её большим пальцем.','Father left a nick in the wood. My thumb always found it.'),
-  'box/passage':l('Вторая дверь от сцены. Я узнавал её даже без света.','Second door from the stage. I knew it even in the dark.'),
-  'box/lamp':l('Над каждой лампой свой след. Белили каждое лето.','Each lamp left its own mark. Every summer we whitewashed the walls.'),
-  'box/threshold':l('От двери сцены почти не видно. Подойди к поручню.','You can barely see the stage from the door. Come up to the rail.'),
-  'house/front':l('У оркестровой ямы мой первый удар звучал громче.','By the orchestra pit, my first knock sounded louder.'),
-  'house/vestibule':l('Отец слушал отсюда. Ему было важно, слышно ли сзади.','Father listened here. He wanted to know if the sound carried to the back.'),
-  'backstage/curtain':l('Отсюда слышно, как затихает зал.','From here you could hear the house fall silent.'),
-  'backstage/stage':l('Этот пол мы чинили с отцом.','Father and I mended this floor together.'),
-  'staircase/turn':l('С этого места я видел сразу обе двери.','From here I could see both doors at once.'),
-  'staircase/lower':l('Когда я был маленьким, отец ждал меня на повороте.','When I was little, Father waited for me on the landing.'),
-  'staircase/upper':l('До первого удара я успевал сбежать вниз за забытым жезлом.','Before the first knock I still had time to run down for the staff.'),
-  'foyer/foyer':l('После второго удара здесь стихали разговоры.','After the second knock the talk here died away.'),
-  'foyer/east':l('От этих окон видно всё фойе.','From these windows you can see the length of the foyer.'),
-  'foyer/fan':l('В антракте я нашёл здесь веер. За ним так и не пришли.','I found a fan here in the interval. Nobody came back for it.'),
-  'foyer/bust':l('Мальчишкой я кланялся ему каждый вечер.','As a boy I bowed to him every evening.'),
-  'vestibule/ticket':l('Отец хранил мой первый билет между страницами тетради.','Father kept my first ticket between the pages of his notebook.'),
-  'dance/rest':l('Я знал, когда пора стучать. За стеной переставали считать.','I knew when to knock. The counting stopped on the other side of the wall.')
+  'forecourt/porch':'On rainy nights my father waited for me under this arch.',
+  'forecourt/pavement':'From the street you could hear the house rise to its feet.',
+  'box/rail':'Father left a nick in the wood. My thumb always found it.',
+  'box/passage':'Second door from the stage. I knew it even in the dark.',
+  'box/lamp':'Each lamp left its own mark. Every summer we whitewashed the walls.',
+  'box/threshold':'You can barely see the stage from the door. Come up to the rail.',
+  'house/front':'By the orchestra pit, my first knock sounded louder.',
+  'house/vestibule':'Father listened here. He wanted to know if the sound carried to the back.',
+  'backstage/curtain':'From here you could hear the house fall silent.',
+  'backstage/stage':'Father and I mended this floor together.',
+  'staircase/turn':'From here I could see both doors at once.',
+  'staircase/lower':'When I was little, Father waited for me on the landing.',
+  'staircase/upper':'Before the first knock I still had time to run down for the staff.',
+  'foyer/foyer':'After the second knock the talk here died away.',
+  'foyer/east':'From these windows you can see the length of the foyer.',
+  'foyer/fan':'I found a fan here in the interval. Nobody came back for it.',
+  'foyer/bust':'As a boy I bowed to him every evening.',
+  'vestibule/ticket':'Father kept my first ticket between the pages of his notebook.',
+  'dance/rest':'I knew when to knock. The counting stopped on the other side of the wall.'
  };
- return note[key(w)]??(w.room==='house'?l('В темноте я шёл на ощупь, по спинкам кресел.','In the dark I felt my way along the seat backs.'):
-  w.room==='dance'?l('Ещё раз. Эти слова я слышал здесь чаще всего.','Once more. Those were the words I heard most often here.'):
-  l('Без публики я узнавал шаги отца от самых дверей.','When the house was empty I knew Father’s step from the doorway.'))
+ return note[key(w)]??(w.room==='house'?'In the dark I felt my way along the seat backs.':
+  w.room==='dance'?'Once more. Those were the words I heard most often here.':
+  'When the house was empty I knew Father’s step from the doorway.')
 }
 const shortcut=(code:string,rot:number,label:string)=>
  '<button type="button" class="walk-step" data-step="'+code+'" title="'+label+'" aria-label="'+label+'" style="--angle:'+rot+'deg">'+icon('arr')+'</button>';
@@ -96,28 +96,28 @@ export function walkPage(w:Walk){
   const value=k+'/'+e.id;
   return '<option value="'+value+'">'+options[value]+'</option>'
  }).join('')+'</optgroup>').join('');
- const hints=l('WASD или стрелки · тяните, чтобы осмотреться · колесо приближает','WASD or arrows · drag to look around · scroll to zoom');
- const place=l('Выбрать место','Choose a starting point');
- const pad='<div class="walk-pad">'+shortcut('KeyW',-90,l('Вперёд','Forward'))+shortcut('KeyA',180,l('Влево','Step left'))+shortcut('KeyS',90,l('Назад','Back'))+shortcut('KeyD',0,l('Вправо','Step right'))+'</div>';
+ const hints='WASD or arrows · drag to look around · scroll to zoom';
+ const place='Choose a starting point';
+ const pad='<div class="walk-pad">'+shortcut('KeyW',-90,'Forward')+shortcut('KeyA',180,'Step left')+shortcut('KeyS',90,'Back')+shortcut('KeyD',0,'Step right')+'</div>';
  if(w.tour)return inspectionPage(w,menu,pad,hints);
- return '<section class="walk" aria-label="'+l('Прогулка по театру','Explore the theatre')+'">'+
+ return '<section class="walk" aria-label="'+'Explore the theatre'+'">'+
  '<div id="walk-pan" tabindex="0" aria-label="'+hints+'"></div>'+
- '<header><div class="walk-door"><label for="walk-point"><span></span> <i>·</i> '+l('Реконструкция','Reconstruction')+'</label>'+
+ '<header><div class="walk-door"><label for="walk-point"><span></span> <i>·</i> '+'Reconstruction'+'</label>'+
  '<select id="walk-point" aria-label="'+place+'">'+menu+'</select>'+
- '<small class="walk-wing" hidden>'+l('Служебное крыло на rue Drouot. Этаж и обстановка неизвестны.','Staff wing on rue Drouot. The floor and furnishings are unknown.')+'</small></div>'+
- '<div class="way-group">'+wayKey()+mini('walkHome','replay',l('Вернуться к точке входа','Return to this entrance'),'walk-home')+'</div>'+
- btn('walkNext','','walk-next','hidden')+(w.trial?btn('walkObserve','','walk-observe',w.room==='library'?'hidden':''):'')+mini('close','close',w.trial?l('К плану','Back to the plan'):l('К смете','Back to the design'),'walk-exit')+'</header>'+
- '<aside class="walk-column" hidden aria-label="'+l('Дым по высоте лестницы','Smoke along the stairs')+'">'+
- '<b>'+l('Дым','Smoke')+'</b><strong></strong><div class="walk-shaft">'+
+ '<small class="walk-wing" hidden>'+'Staff wing on rue Drouot. The floor and furnishings are unknown.'+'</small></div>'+
+ '<div class="way-group">'+wayKey()+mini('walkHome','replay','Return to this entrance','walk-home')+'</div>'+
+ btn('walkNext','','walk-next','hidden')+(w.trial?btn('walkObserve','','walk-observe',w.room==='library'?'hidden':''):'')+mini('close','close',w.trial?'Back to the plan':'Back to the design','walk-exit')+'</header>'+
+ '<aside class="walk-column" hidden aria-label="'+'Smoke along the stairs'+'">'+
+ '<b>'+'Smoke'+'</b><strong></strong><div class="walk-shaft">'+
  stackLevels.map(()=>'<i></i>').join('')+'<span></span></div><small></small></aside>'+
  wayPanel()+'<div class="walk-quote"><q></q><small>'+credit(w)+'</small></div>'+
- '<footer><figure><button class="open-plate" aria-keyshortcuts="M" aria-label="'+l('Открыть план и выбрать путь','Open the floor plan and choose a route')+'">'+
- '<canvas width="396" height="224" aria-hidden="true"></canvas><strong>'+l('План','Map')+' <kbd>M</kbd></strong></button></figure>'+
- '<div class="walk-tips"><b>'+l('Кнопка «Выходы» покажет путь от вашего места.','Use Exits to walk to another room.')+'</b>'+
- '<span>'+hints+'</span><em>'+l('Удерживайте стрелки · тяните для обзора','Hold arrows to move · drag to look')+'</em></div>'+
+ '<footer><figure><button class="open-plate" aria-keyshortcuts="M" aria-label="'+'Open the floor plan and choose a route'+'">'+
+ '<canvas width="396" height="224" aria-hidden="true"></canvas><strong>'+'Map'+' <kbd>M</kbd></strong></button></figure>'+
+ '<div class="walk-tips"><b>'+'Use Exits to walk to another room.'+'</b>'+
+ '<span>'+hints+'</span><em>'+'Hold arrows to move · drag to look'+'</em></div>'+
  pad+
  (w.trial?'<div class="walk-trial" hidden><div class="walk-report"><b></b><span></span></div><div class="walk-playhead">'+
- btn('walkPlay','','walk-play')+'<input id="walk-time" type="range" min="0" max="'+LAST_TICK+'" step="1" aria-label="'+l('Время модели','Model time')+'">'+
+ btn('walkPlay','','walk-play')+'<input id="walk-time" type="range" min="0" max="'+LAST_TICK+'" step="1" aria-label="'+'Model time'+'">'+
  '<output for="walk-time"></output></div>'+btn('walkSide','','walk-side')+'</div>':'')+
  '</footer></section>'
 }
@@ -181,13 +181,13 @@ function readColumn(page:HTMLElement,w:Walk,r:Run){
  const column=page.querySelector<HTMLElement>('.walk-column')!;
  const y=w.shot.pos[1],eye=stackAt(r,w.tick,y);
  const a=eye.arrival;
- const fmt=(n:number)=>n.toFixed(1).replace('.',l(',','.'));
- const label=l('Глаза · ','Eyes · ')+fmt(y)+l(' м',' m');
+ const fmt=(n:number)=>n.toFixed(1);
+ const label='Eyes · '+fmt(y)+' m';
  const index=Math.round(eye.smoke*100)+'/100';
- const time=a===null?'':fmt(a/FPS)+l(' с',' s');
- const status=a===null?l('У глаз пока чисто','No smoke at eye level yet'):
-  eye.smoke<STACK_ARRIVAL_THRESHOLD?l('Дым отступил','Smoke receded'):
-  l('Первый дым у глаз · ','First smoke at eye level · ')+time;
+ const time=a===null?'':fmt(a/FPS)+' s';
+ const status=a===null?'No smoke at eye level yet':
+  eye.smoke<STACK_ARRIVAL_THRESHOLD?'Smoke receded':
+  'First smoke at eye level · '+time;
  const cells=column.querySelectorAll<HTMLElement>('i');
  let max=0;
  for(let i=0;i<stackLevels.length;i++){
@@ -201,8 +201,8 @@ function readColumn(page:HTMLElement,w:Walk,r:Run){
  column.querySelector('small')!.textContent=label;
  column.querySelector('strong')!.textContent=index;
  column.querySelector<HTMLElement>('span')!.style.bottom=(100*y/12)+'%';
- column.setAttribute('aria-label',label+' · '+l('Дым ','Smoke ')+index+' · '+status);
- if(a===null&&max<STACK_ARRIVAL_THRESHOLD)return l('Дым ещё не дошёл','Smoke has yet to reach the stairs');
+ column.setAttribute('aria-label',label+' · '+'Smoke '+index+' · '+status);
+ if(a===null&&max<STACK_ARRIVAL_THRESHOLD)return 'Smoke has yet to reach the stairs';
  return status
 }
 const passageReadout=new Float32Array(PASSAGE_COUNT*4);
@@ -210,11 +210,11 @@ function readPassage(w:Walk,r:Run){
  const unit=(n:number)=>Math.round(n*100)+'/100';
  if(w.x<9.35){
   const smoke=instrument(r,w.tick).box;
-  return l('Дым у поручня · ','Smoke at the rail · ')+unit(smoke/(smoke+.75))
+  return 'Smoke at the rail · '+unit(smoke/(smoke+.75))
  }
  samplePassage(r,w.tick,passageReadout);
- return l('Дым · под потолком ','Smoke · overhead ')+unit(passageAt(passageReadout,w.z,0))+
-  l(' · у глаз ',' · eye level ')+unit(passageAt(passageReadout,w.z,1))
+ return 'Smoke · overhead '+unit(passageAt(passageReadout,w.z,0))+
+  ' · eye level '+unit(passageAt(passageReadout,w.z,1))
 }
 export function updateWalk(root:HTMLElement,w:Walk,p:Experiment,camera?:Camera,stage?:MarkStage,audio=false){
  const stamp=(w.tour?w.id+'/'+innerWidth+'/'+innerHeight+'/'+stage?.quality:w.id)+'/'+audio;
@@ -236,38 +236,38 @@ export function updateWalk(root:HTMLElement,w:Walk,p:Experiment,camera?:Camera,s
  if(changed){
   page.dataset.place=k;page.classList.toggle('observing',w.watch);
   q<HTMLSelectElement>('#walk-point').value=id;
-  const light=w.libraryMorning?l('Утро','Morning'):l('Ночь','Night');
+  const light=w.libraryMorning?'Morning':'Night';
   q('.walk-door label span').textContent=roomName(w.room)+(library?' · '+light:w.room==='box'?(w.openingYear?' · 1821':' · 1873'):'');
   q('.walk-wing').hidden=!library;
   q('.walk-quote q').textContent=library?libraryNote(id):memory(w);
   q('.walk-quote small').textContent=credit(w);
   const stair=w.room==='staircase';
-  q('.walk-tips b').textContent=stair?l('На площадке развернитесь к соседнему маршу.','Turn at the landing to follow the other flight.'):l('Кнопка «Выходы» покажет путь от вашего места.','Use Exits to walk to another room.');
+  q('.walk-tips b').textContent=stair?'Turn at the landing to follow the other flight.':'Use Exits to walk to another room.';
   q('.walk-column').hidden=!w.watch||!stair;
   if(w.trial){
    q('.walk-observe').hidden=library;
-   if(!library)q('.walk-observe').innerHTML=w.watch?icon('step')+l('Идти · до пожара','Walk · before fire'):icon('camera')+l('Пожар отсюда','Watch fire here');
+   if(!library)q('.walk-observe').innerHTML=w.watch?icon('step')+'Walk · before fire':icon('camera')+'Watch fire here';
    q('.walk-trial').hidden=!w.watch
   }
  }
  const dest=library?(w.libraryMorning?'night':'morning'):w.room==='box'&&!w.watch?(w.openingYear?'1873':'1821'):w.passage??'',next=q('.walk-next');
  if(next.dataset.route!==dest){
   next.dataset.route=dest;next.hidden=!dest;
-  if(library)next.textContent=w.libraryMorning?l('Показать ночь','Show night'):l('Показать утро','Show morning');
-  else if(dest)next.innerHTML=(w.room==='box'?l('В ','See ')+dest:dest==='foyer'?l('В фойе','To the foyer'):
-   dest==='vestibule'?l('В вестибюль','To the lobby'):
-   dest.endsWith('upper')?l('К спуску','Downstairs'):l('К подъёму','Upstairs'))+icon('arr')
+  if(library)next.textContent=w.libraryMorning?'Show night':'Show morning';
+  else if(dest)next.innerHTML=(w.room==='box'?'See '+dest:dest==='foyer'?'To the foyer':
+   dest==='vestibule'?'To the lobby':
+   dest.endsWith('upper')?'Downstairs':'Upstairs')+icon('arr')
  }
  if(w.room==='box'&&!w.watch){
    const tip=q('.walk-tips b');
    const action=w.x<8.18?'look':w.x<=9.35?'rail':w.door.open?'cross':w.door.moving?'wait':'find';
    if(changed||tip.dataset.action!==action){
     tip.dataset.action=action;
-    tip.textContent=action==='look'?l('Повернитесь к двери, чтобы вернуться в коридор.','Turn back to the door to return to the corridor.'):
-     action==='rail'?l('Ещё шаг до поручня. Сцена справа.','Step up to the rail. The stage is on your right.'):
-     action==='cross'?l('Пройдите в ложу.','Step into the box.'):
-     action==='wait'?l('Дайте двери открыться.','Let the door swing open.'):
-     l('Подойдите к двери с тремя метками.','Approach the door with three marks.')
+    tip.textContent=action==='look'?'Turn back to the door to return to the corridor.':
+     action==='rail'?'Step up to the rail. The stage is on your right.':
+     action==='cross'?'Step into the box.':
+     action==='wait'?'Let the door swing open.':
+     'Approach the door with three marks.'
    }
   }
   q('.walk-quote').hidden=!close;
@@ -275,27 +275,27 @@ export function updateWalk(root:HTMLElement,w:Walk,p:Experiment,camera?:Camera,s
   if(w.walking){
    q('.walk-quote').hidden=true;
    q('.walk-tips b').textContent=w.guided&&globalThis.matchMedia?.('(pointer:coarse)').matches?
-    l('Повернитесь или коснитесь «Стоп».','To stop, turn or tap Stop.'):
-    l('Повернитесь или нажмите пробел, чтобы остановиться.','Turn or press Space to stop walking.');
+    'To stop, turn or tap Stop.':
+    'Turn or press Space to stop walking.';
    page.dataset.route='moving'
   }else if(page.dataset.route==='moving'){
    delete page.dataset.route;
-   q('.walk-tips b').textContent=w.room==='staircase'?l('На площадке развернитесь к соседнему маршу.','Turn at the landing to follow the other flight.'):l('Кнопка «Выходы» покажет путь от вашего места.','Use Exits to walk to another room.')
+   q('.walk-tips b').textContent=w.room==='staircase'?'Turn at the landing to follow the other flight.':'Use Exits to walk to another room.'
   }
   compass(q<HTMLCanvasElement>('figure canvas'),w);return
  }
  const r=w.control?p.base:p.choice;
  const range=q<HTMLInputElement>('#walk-time');
  range.value=String(w.tick);range.style.setProperty('--p',100*w.tick/LAST_TICK+'%');
- const seconds=(w.tick/FPS).toFixed(1).replace('.',l(',','.'));
- range.setAttribute('aria-valuetext',seconds+l(' с модели',' model seconds'));
- q('output').textContent=seconds+l(' с',' s');
- q('.walk-report b').textContent=(w.control?l('Базовый проект','Base design'):l('Ваш проект','Your design'))+l(' · Модель',' · Model');
+ const seconds=(w.tick/FPS).toFixed(1);
+ range.setAttribute('aria-valuetext',seconds+' model seconds');
+ q('output').textContent=seconds+' s';
+ q('.walk-report b').textContent=(w.control?'Base design':'Your design')+' · Model';
  const status=w.room==='box'?readPassage(w,r):w.room==='staircase'?readColumn(page,w,r):localStatus(r,w.tick,w.room==='house'?'doors':w.room==='forecourt'?'street':w.room).replaceAll('<br>',' · ');
  q('.walk-report span').textContent=status;
- const play=q('.walk-play'),side=q('.walk-side'),playTitle=w.playing?l('Пауза','Pause'):l('Продолжить просмотр','Play from here');
+ const play=q('.walk-play'),side=q('.walk-side'),playTitle=w.playing?'Pause':'Play from here';
  if(play.title!==playTitle){play.title=playTitle;play.setAttribute('aria-label',playTitle);play.innerHTML=icon(w.playing?'pause':'play')}
- const target=w.control?l('Показать мой','Show mine'):l('Показать базовый','Show base');
+ const target=w.control?'Show mine':'Show base';
  if(side.title!==target){side.title=target;side.innerHTML=icon('slip')+target}
 }
 /** One binding for the life of the dialog. The game remains paused while

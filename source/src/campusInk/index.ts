@@ -1,12 +1,12 @@
 import type {WalkRoom} from '../app/walk';
 import {routes,destination,type Link} from '../app/ways';
 
-type Lang='ru'|'en';
+type Lang='en';
 type Point=readonly [number,number];
-const names:Record<WalkRoom,readonly [string,string]>={
- forecourt:['Улица','Street'],vestibule:['Вестибюль','Lobby'],house:['Партер','Stalls'],backstage:['Сцена','Stage'],
- dance:['Танцзал','Dance room'],library:['Библиотека','Library'],
- staircase:['Лестница','Stairs'],box:['Ложа','Box'],foyer:['Фойе','Foyer']
+const names:Record<WalkRoom,string>={
+ forecourt:'Street',vestibule:'Lobby',house:'Stalls',backstage:'Stage',
+ dance:'Dance room',library:'Library',
+ staircase:'Stairs',box:'Box',foyer:'Foyer'
 };
 // Hit areas in the same plate coordinates as the printed labels. The
 // second staircase target covers the near flight and both inset landings.
@@ -19,7 +19,7 @@ const targets:readonly (readonly [WalkRoom,number,number,number,number])[]=[
 export function campusTargets(lang:Lang):string{
  const percent=(n:number,span:number)=>(n*100/span).toFixed(5)+'%';
  return targets.map(([k,x,y,right,bottom])=>{
-  const name=names[k][lang==='ru'?0:1];
+  const name=names[k];
   const style='position:absolute;left:'+percent(x,530)+';top:'+percent(y,334)+
    ';width:'+percent(right-x,530)+';height:'+percent(bottom-y,334);
   return '<button type="button" data-room="'+k+'" aria-label="'+name+'" title="'+name+'" style="'+style+'"></button>'
@@ -256,21 +256,20 @@ export function campusInk(room:WalkRoom,to:WalkRoom|null,lang:Lang,link?:Link,st
  const goal=to&&Object.hasOwn(names,to)?to:null;
  const chain=steps&&goal?resolveSteps(here,goal,steps):undefined;
  const next=goal&&(goal!==here||chain)?goal:null;
- const ru=lang==='ru',t=(r:string,e:string)=>ru?r:e;
- const name=(k:WalkRoom)=>names[k][ru?0:1];
+ const name=(k:WalkRoom)=>names[k];
  const direct=link&&next?resolveGate(here,link):undefined;
  const gates=steps?chain?.gates:direct&&destination(direct)===next?[direct]:undefined;
  const gate=gates?.[0],first=gate?destination(gate):next;
  const d=gate&&first?side(here,first,gate):0;
- const note=steps&&next&&!chain?t('Путь не отмечен','Route not marked'):
-  (here==='forecourt'||first==='forecourt')&&next?t('Главный вход с rue Le Peletier','Main entrance on rue Le Peletier'):
-  d<0?t('Слева, если смотреть на сцену','Left as you face the stage'):
-  d>0?t('Справа, если смотреть на сцену','Right as you face the stage'):
-  gate&&here==='foyer'&&first==='box'?gate.x<0?t('У бюста','By the bust'):t('Дальний конец фойе','Far end of the foyer'):
-  gate&&(here==='house'&&first==='vestibule'||gate.to==='house/vestibule')?t('За последним рядом','Behind the last row'):
-  next?t('Переход показан условно','Route shown schematically'):t('Ложи над партером','Boxes above the stalls');
+ const note=steps&&next&&!chain?'Route not marked':
+  (here==='forecourt'||first==='forecourt')&&next?'Main entrance on rue Le Peletier':
+  d<0?'Left as you face the stage':
+  d>0?'Right as you face the stage':
+  gate&&here==='foyer'&&first==='box'?gate.x<0?'By the bust':'Far end of the foyer':
+  gate&&(here==='house'&&first==='vestibule'||gate.to==='house/vestibule')?'Behind the last row':
+  next?'Route shown schematically':'Boxes above the stalls';
  const hops=steps?chain?.hops??[]:next?itinerary(here,next):[];
- const id='ttk-cp-'+here+'-'+(next??'at')+(ru?'-r':'-e');
+ const id='ttk-cp-'+here+'-'+(next??'at')+('-e');
  const resource=(v:string)=>'url(#'+id+v+')';
  const tint=(k:WalkRoom)=>here===k?cool:next===k?warm:ink;
  const swatch=(k:WalkRoom)=>resource(k===here?'h':'t');
@@ -288,11 +287,11 @@ export function campusInk(room:WalkRoom,to:WalkRoom|null,lang:Lang,link?:Link,st
   path('M238 '+(y-14)+'h30v17h-30Z',1,goal?warm:cool,resource(goal?'t':'h'))+
   tag(s,278,y,16,ink,500,'text-anchor="start" font-style="italic"')+
   tag(name(k),351,y,20,goal?warm:cool,700,'text-anchor="start"');
- const title=t('План Оперы. Вы здесь — ','Opera plan. You are here — ')+name(here)+(next?t('. Цель — ','. Destination — ')+name(next):'')+'.';
- const libraryNote=t('Этаж библиотеки неизвестен','Library floor unknown');
+ const title='Opera plan. You are here — '+name(here)+(next?'. Destination — '+name(next):'')+'.';
+ const libraryNote='Library floor unknown';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 334" width="100%" role="img" aria-label="'+
   title+'" style="display:block;height:auto" font-family="Georgia,Times New Roman,serif" text-anchor="middle" stroke-linejoin="round">'+
-  '<title>'+title+'</title><desc>'+t('Внизу вынесен верхний этаж. ','The upper tier is shown in the inset below. ')+
+  '<title>'+title+'</title><desc>'+'The upper tier is shown in the inset below. '+
   note+'. '+libraryNote+'.</desc><defs>'+
   '<linearGradient id="'+id+'p" x2=".2" y2="1"><stop stop-color="#eddbb4"/><stop offset=".55" stop-color="'+paper+'"/><stop offset="1" stop-color="#ead6af"/></linearGradient>'+
   '<pattern id="'+id+'h" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b6d4c1"/>'+
@@ -307,19 +306,19 @@ export function campusInk(room:WalkRoom,to:WalkRoom|null,lang:Lang,link?:Link,st
   '<g paint-order="stroke" stroke="'+paper+'" stroke-width="3.6">'+
   tag('rue Le Peletier',0,0,14.5,ink,500,'letter-spacing="1.25" font-style="italic" transform="translate(22 106) rotate(-90)"')+'</g>'+
   tag('rue Drouot',0,0,15,ink,500,'letter-spacing="1.2" font-style="italic" transform="translate(506 106) rotate(90)"')+
-  tag(t('Этаж лож','Box tier'),0,0,16,ink,600,'transform="translate(33 266) rotate(-90)"')+
+  tag('Box tier',0,0,16,ink,600,'transform="translate(33 266) rotate(-90)"')+
   path('M125 40V58M338 168V139M179 284V292',3.5,paper)+
   path('M125 40V58',1.4,tint('staircase'))+path('M338 168V139',1.4,tint('dance'))+
   path('M179 284V292',1.3,tint('box'))+dot(338,139,2.35,tint('dance'))+dot(125,58,2.35,tint('staircase'))+
   stamp('forecourt',44,148,-90,15)+stamp('vestibule',79,59,-90,14)+stamp('staircase',149,31,0,16)+
   stamp('house',167,103,0,15.3)+stamp('backstage',259,104,0,17)+
-  stamp('dance',343.5,179,0,14,t('Танцзал','Dance'))+stamp('library',428,72,0,15.6)+
-  tag(t('Двор','Mansion'),436,112,14.5,fine,500,'font-style="italic"')+
-  tag(t('особняка','court'),436,132,14.5,fine,500,'font-style="italic"')+
+  stamp('dance',343.5,179,0,14,'Dance')+stamp('library',428,72,0,15.6)+
+  tag('Mansion',436,112,14.5,fine,500,'font-style="italic"')+
+  tag('court',436,132,14.5,fine,500,'font-style="italic"')+
   stamp('box',179,266,0,15.5)+stamp('foyer',79,266,-90,17)+
   way(hops,gates)+
-  row(here,235,t('Здесь','Here'))+
-  (next?row(next,264,next===here?t('Назад','Back'):t('Куда','To'),true):tag(t('Фойе над вестибюлем','Foyer above the lobby'),238,264,18,ink,500,'text-anchor="start"'))+
+  row(here,235,'Here')+
+  (next?row(next,264,next===here?'Back':'To',true):tag('Foyer above the lobby',238,264,18,ink,500,'text-anchor="start"'))+
   path('M238 276H507',.85,fine)+
   tag(note,238,294,15,ink,500,'text-anchor="start" font-style="italic"')+
   tag(libraryNote,238,314,15,ink,500,'text-anchor="start" font-style="italic"')+'</svg>'

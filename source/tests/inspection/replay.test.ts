@@ -8,7 +8,7 @@ import {TraceReplay} from '../../src/app/traceReplay';
 import {beamEye} from '../../src/app/beamWatch';
 
 function open(cost:10|62){
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
  g.pair.input=cost===10?{...NIGHT}:{...NIGHT,work:'hire',fabric:'treated'};
  assert.ok(g.pair.run('smoke-first'));
  g.pair.seek(LAST_TICK);g.mode='pair';g.overlay='finish';
@@ -84,7 +84,7 @@ test('Stable camera starts on the cue. Restart, seek and exit never change the t
  assert.deepEqual(pos(w),xy);
  w.key('KeyD',true);g.step(.12);w.key('KeyD',false);assert.equal(trip.replay,null);
  assert.notDeepEqual(pos(w),xy);assert.equal(g.pair.tick,LAST_TICK);
- w.home();trip.examine(w,'lamp',true);trip.rewind(w,'ru');assert.ok(clip(trip).cue.title.match(/[а-я]/i));
+ w.home();trip.examine(w,'lamp',true);trip.rewind(w,'en');assert.ok(clip(trip).cue.title.match(/[A-Za-z]/));
  w.visit('library');assert.equal(trip.replay,null);assert.equal(trip.reading,null)
 });
 

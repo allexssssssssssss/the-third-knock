@@ -120,9 +120,9 @@ test('drawMatrix exact signature, zero side effects, transparent background, and
     width: number,
     height: number,
     run: Run,
-    lang: 'ru' | 'en',
+    lang: 'en',
   ) => void = drawMatrix;
-  const ro: (run: Run, lang: 'ru' | 'en') => string = matrixReadout;
+  const ro: (run: Run, lang: 'en') => string = matrixReadout;
   assert.equal(typeof fn, 'function');
   assert.equal(typeof ro, 'function');
 
@@ -131,7 +131,7 @@ test('drawMatrix exact signature, zero side effects, transparent background, and
 
   const m1 = createMatrixMock();
   const before = m1.getState();
-  fn(m1.ctx, 640, 256, mixed, 'ru');
+  fn(m1.ctx, 640, 256, mixed, 'en');
   assert.equal(m1.getSaveDepth(), 0);
   assert.deepEqual(m1.getState(), before);
   assert.equal(m1.ops[0]?.op, 'save');
@@ -146,7 +146,7 @@ test('drawMatrix exact signature, zero side effects, transparent background, and
   // Reversibility: draw mixed -> loss -> mixed yields identical op stream
   const snap = (r: Run) => {
     const m = createMatrixMock();
-    drawMatrix(m.ctx, 640, 256, r, 'ru');
+    drawMatrix(m.ctx, 640, 256, r, 'en');
     return JSON.stringify(m.ops);
   };
   const a = snap(mixed);
@@ -155,7 +155,7 @@ test('drawMatrix exact signature, zero side effects, transparent background, and
   assert.equal(a, b);
 });
 
-test('drawMatrix phone (290x212) and desktop (640x256) RU/EN have zero bounds or overlap errors', () => {
+test('drawMatrix phone (290x212) and desktop (640x256) English have zero bounds or overlap errors', () => {
   const cases: readonly [string, Run][] = [
     ['mixed', simulate({ ...BASELINE, work: 'delay', care: 'repair', fabric: 'treated' })],
     ['inv-win', simulate({ ...BASELINE, initialFit: 0.75, work: 'delay', care: 'repair', fabric: 'treated' })],
@@ -166,7 +166,8 @@ test('drawMatrix phone (290x212) and desktop (640x256) RU/EN have zero bounds or
   for (const [w, h] of [[290, 212], [640, 256]] as const) {
     const layout = computeMatrixLayout(w, h, 3, 3);
     assert.equal(layout.colCount, 3);
-    for (const lang of ['ru', 'en'] as const) {
+    {
+     const lang='en' as const;
       for (const [name, run] of cases) {
         const m = createMatrixMock();
         drawMatrix(m.ctx, w, h, run, lang);
@@ -196,11 +197,8 @@ test('drawMatrix phone (290x212) and desktop (640x256) RU/EN have zero bounds or
 
 test('matrixReadout produces localized accessible summaries without NaN/undefined', () => {
   const mixed = simulate({ ...BASELINE, work: 'delay', care: 'repair', fabric: 'treated' });
-  const ru = matrixReadout(mixed, 'ru');
   const en = matrixReadout(mixed, 'en');
-  assert.match(ru, /не прогноз/i);
-  assert.match(ru, /из 9 ячеек/);
   assert.match(en, /not a forecast/i);
   assert.match(en, /of 9 cells saved/);
-  assert.doesNotMatch(ru + en, /NaN|undefined/);
+  assert.doesNotMatch(en, /NaN|undefined/);
 });

@@ -55,7 +55,7 @@ test('The father finishes his line before the son takes the next knock',()=>{
  assert.ok(toShort(62.7,true)-toShort(57.29,true)>2.35);
  assert.ok(toShort(60.51,true)-toShort(58.67,true)>=1.0799);
  assert.equal(toShort(154,true),24.65);
- assert.ok(openingLine(59.50).includes('сыну'));
+ assert.ok(openingLine(59.50).includes('son'));
  assert.equal(openingLine(62.7),'');assert.equal(openingLine(BLOWS[1]),'');
  assert.equal(storyCamera(54.99).viewCentre,undefined);
  assert.deepEqual(storyCamera(59.5).viewCentre,[.5,.44]);

@@ -45,31 +45,29 @@ function entry(p:Pen,[label,value]:string[],x:number,y:number,w:number){
 }
 
 function trial(p:Pen,d:Extract<RecordData,{kind:'run'}>){
-  const {tr}=d;
   rule(p,690,207,690,516);
-  line(p,tr('Моё решение','My decision'),84,234,555,40,book,red);
-  line(p,tr('У меловой черты','At the chalk line'),733,234,580,40,book,red);
+  line(p,'My decision',84,234,555,40,book,red);
+  line(p,'At the chalk line',733,234,580,40,book,red);
   d.terms.forEach((row,k)=>entry(p,row,84,273+k*29,565));
   d.events.forEach((row,k)=>entry(p,row,733,278+k*37,580));
   rule(p,733,369,1313,369);
   const cols=[733,1000,1313] as const;
-  const headings=[tr('Такт ','Tick ')+LAST_TICK,tr('База','Base'),tr('Мой итог','My result')];
+  const headings=['Tick '+LAST_TICK,'Base','My result'];
   headings.forEach((s,j)=>line(p,s,cols[j],397,164,20,bold,red,j===0?'left':j===1?'center':'right'));
   d.zones.forEach((row,k)=>row.forEach((s,j)=>
     line(p,s,cols[j],433+37*k,180,23,j===2?bold:face,j===0?muted:ink,j===0?'left':j===1?'center':'right')));
   rule(p,84,536,1316,536);
-  line(p,tr('Первое отличие от базы','First difference from base'),84,580,421,30,book,red);
+  line(p,'First difference from base',84,580,421,30,book,red);
   line(p,d.divergence,1316,580,775,26,bold,ink,'right');
   line(p,d.detail,84,624,1232,26,face,ink);
   p.font='700 25px Manrope, Arial, sans-serif';
   if(d.code && p.measureText(d.code).width<=985){
-    line(p,tr('КОД ОПЫТА','TRIAL CODE'),84,690,224,19,bold,red,'left',2);
+    line(p,'TRIAL CODE',84,690,224,19,bold,red,'left',2);
     line(p,d.code,1316,690,985,25,bold,ink,'right');
   }
 }
 
 function salvage(p:Pen,d:Extract<RecordData,{kind:'salvage'}>){
-  const {tr}=d;
   line(p,d.detail,700,265,1200,49,hand,ink,'center');
   // An etched pile of numbered timbers on the reverse only.
   for(let k=0;k<3;k++){
@@ -81,7 +79,7 @@ function salvage(p:Pen,d:Extract<RecordData,{kind:'salvage'}>){
       p.bezierCurveTo(x+150,y+j*7,x+195,y+17+j*6,x+330,y+6+j*7);p.lineWidth=1;p.strokeStyle=muted;p.stroke();
     }
   }
-  const rows=[[tr('Сохранено','Kept'),d.kept],[tr('Утрачено','Lost'),d.lost]];
+  const rows=[['Kept',d.kept],['Lost',d.lost]];
   rows.forEach(([key,s],i)=>{
     line(p,key,109,555+i*81,223,38,book,red);
     line(p,s,365,555+i*81,920,31,face,ink);

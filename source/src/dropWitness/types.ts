@@ -32,7 +32,7 @@ export interface WitnessPaint {
   /** Screen-space Y projection (CSS px) for a height in metres above the stage floor (0 = floor). */
   readonly yAt: (heightM: number) => number;
   readonly reading: DropReading;
-  readonly lang: 'en' | 'ru';
+  readonly lang: 'en';
 }
 
 export const EMPTY_READING: DropReading = Object.freeze({

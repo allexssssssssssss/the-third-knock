@@ -1,6 +1,5 @@
 import type {Room,Measures} from '../contracts';
 import {rows,portals,ordinate} from '../finish/survey';
-import {l} from './print';
 import {ATTIC_Z,WATER_ANCHOR,STORE_ANCHOR} from '../protection';
 
 const f=(n:number)=>+n.toFixed(3);
@@ -57,7 +56,7 @@ export function drawing(i:Partial<Room>&Measures){
   const k=a*Math.PI/20;subdivisions+='M'+f(d*7.12*Math.cos(k))+' '+f(10.3+8.5*Math.sin(k))+'L'+f(d*9.36*Math.cos(k))+' '+f(10.3+10.74*Math.sin(k));
  }
  for(const d of [-1,1])for(let n=0;n<6;n++)subdivisions+='M'+d*7.12+' '+f(1.16+n*1.51)+'h'+d*2.24;
- return '<figure class="blueprint"><svg viewBox="0 -92 516 660" role="img" aria-label="'+l('План нижнего яруса по Дебре','Ground floor after Debret')+'">'+
+ return '<figure class="blueprint"><svg viewBox="0 -92 516 660" role="img" aria-label="'+'Ground floor after Debret'+'">'+
  '<defs><pattern id="laid" width="19" height="19" x="11" y="1" patternUnits="userSpaceOnUse"><path d="M0 19V0H19" fill="none" stroke="#d4eaf3" stroke-opacity=".15"/></pattern></defs>'+
  '<rect x="0" y="-92" width="516" height="660" fill="url(#laid)"/>'+
  '<g stroke="currentColor" fill="none"><path d="M13 -79H503V555H13Z M17 -75H499V551H17Z" opacity=".64"/>'+
@@ -71,13 +70,13 @@ export function drawing(i:Partial<Room>&Measures){
  '<circle cx="0" cy="10.3" r="1.83" stroke-dasharray=".12 .1"/><circle cx="0" cy="10.3" r=".25"/>'+
  path(cloth,'stroke="#e3b080" stroke-width=".062"')+
  '</g></g>'+
- caption(99,11,store?l('ВЫВЕЗЕНО','REMOVED'):l('ДЕКОРАЦИИ','SCENERY'),store)+
- caption(416,11,pump?l('ПОМПА','PUMP'):l('ДЕЖУРНЫЕ','WATCH'),pump)+
- caption(258,39,wall?l('СТЕНА НА ЧЕРДАКЕ','LOFT FIRE WALL'):l('ОБЩИЙ ЧЕРДАК','SHARED LOFT'),wall)+
+ caption(99,11,store?'REMOVED':'SCENERY',store)+
+ caption(416,11,pump?'PUMP':'WATCH',pump)+
+ caption(258,39,wall?'LOFT FIRE WALL':'SHARED LOFT',wall)+
  '<g fill="currentColor" text-anchor="middle" font-size="14" font-weight="700">'+
  title(258,-50,'16.80 m')+'<text transform="translate(42 298) rotate(-90)">22.00 m</text>'+
- title(258,11,l('СЦЕНА','STAGE'),13)+title(258,135,l('ОРКЕСТР','ORCHESTRA'),12)+
- title(258,531,l('НИЖНИЙ ЯРУС  ·  ПО ДЕБРЕ, 1821','GROUND FLOOR  ·  AFTER DEBRET, 1821'),14)+
+ title(258,11,'STAGE',13)+title(258,135,'ORCHESTRA',12)+
+ title(258,531,'GROUND FLOOR  ·  AFTER DEBRET, 1821',14)+
  '</g></svg></figure>'
 }
 

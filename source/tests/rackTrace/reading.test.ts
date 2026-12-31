@@ -26,7 +26,7 @@ test('a late flare makes the first dip unreliable, even with no heat at the end'
  fire.fill(.61,10,484);fire.fill(.5,705,721);
  assert.equal(event(trial(fire.slice())),721);
  fire[LAST_TICK]=.56;assert.equal(event(trial(fire)),null);
- assert.equal(liveRack(source,NaN,'ru'),'');
+ assert.equal(liveRack(source,NaN,'en'),'');
  assert.equal(liveRack(source,LAST_TICK+1,'en'),'');
 });
 
@@ -46,9 +46,10 @@ test('the rack reads the final crossing on each of 105 unchanged fire and fuel r
    }
   }
   assert.ok(t>0);if(t>first)second++;
-  assert.equal(dyingTick(r),t);assert.equal(traceMoment('rack',r,'ru')!.tick,t);
+  assert.equal(dyingTick(r),t);assert.equal(traceMoment('rack',r,'en')!.tick,t);
   assert.equal(traceMoment('rack',r,'en')!.tick,t);
-  for(const lang of ['ru','en'] as const){
+  {
+   const lang='en' as const;
    const note=rackNote(r,lang);assert.ok(note.length<=86);
    assert.ok(note.includes(i.store?'59%':'100%'));
    const readings=[t,LAST_TICK,0,t-1,t].map(t=>liveRack(r,t,lang));
@@ -63,7 +64,7 @@ test('the rack reads the final crossing on each of 105 unchanged fire and fuel r
 });
 
 test('move from the box to the order and back. The two visits reveal different stages of the same experiment',()=>{
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
  g.unlocked=true;g.pair.input={...NIGHT,store:'depot'};assert.ok(g.pair.run('smoke-first'));
  g.pair.seek(LAST_TICK);g.mode='pair';g.overlay='finish';
  assert.equal(ticketStop(g),'notch');

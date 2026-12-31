@@ -6,7 +6,7 @@ export interface ForecastInput {
   width:number; height:number;
   clear:{x:number;y:number;width:number;height:number};
   elapsed:number; focus:ForecastFocus; focusAge:number;
-  stable:boolean; lang:'en'|'ru';
+  stable:boolean; lang:'en';
 }
 export type Projection={x:number;y:number;on:boolean};
 export type Project=(point:XYZ)=>Projection;
@@ -66,7 +66,7 @@ export function paintForecast(ctx:CanvasRenderingContext2D,i:ForecastInput,proje
   const a=at(t.edgeStart),b=at(t.edgeEnd),c=at(t.chalk),e=at(t.exposed),d=at(t.turn);
   const l=at(t.railStart),m=at(t.rail),n=at(t.railEnd),v=at(t.probe),inside=at(t.interior);
   const size=Math.min(r.width,r.height),s=limit(size/545,.64,1.42);
-  const small=size<400,tiny=size<205,ru=i.lang==='ru';
+  const small=size<400,tiny=size<205;
   const age=i.stable?1:Math.max(0,i.focusAge);
   const strength=ease(age/.19),travel=ease(age/.68);
   const gleam=strength*(1-ease((age-.52)/.25));
@@ -147,7 +147,7 @@ export function paintForecast(ctx:CanvasRenderingContext2D,i:ForecastInput,proje
         ctx.fillStyle=sheen;ctx.fillRect(-1.32,-.68,1.32,.68);ctx.restore();
       }
       rule(a,b,Math.max(1.2,1.25*s)+.8*mark,weightA);
-      if(!tiny)legend(ru?'Занавес':'Fire curtain',shift(middle,0,small?-19:-26*s),weightA,mark,true);
+      if(!tiny)legend('Fire curtain',shift(middle,0,small?-19:-26*s),weightA,mark,true);
       if(mark&&c.on){
         const lead=shift(c,0,-10*s);
         ctx.setLineDash([2*s,5*s]);rule(b,lead,1.4*s,.82*mark);ctx.setLineDash([]);
@@ -155,7 +155,7 @@ export function paintForecast(ctx:CanvasRenderingContext2D,i:ForecastInput,proje
       }
     }
     if(c.on&&e.on&&d.on){
-      label(ru?(small?'Мел':'Меловая черта'):(small?'Chalk':'Chalk line'),c,weightA,mark,small?68:123*s);
+      label((small?'Chalk':'Chalk line'),c,weightA,mark,small?68:123*s);
       light(c,26*s,17*s,(small?.42:1)*(.50*weightA+.39*mark));
       rule(shift(c,0,-6*s),shift(c,0,6*s),2,weightA);
       // Gold leader at the contract point. White pigment only on the
@@ -170,7 +170,7 @@ export function paintForecast(ctx:CanvasRenderingContext2D,i:ForecastInput,proje
     }
     if(l.on&&m.on&&n.on&&v.on){
       if(inside.on)light(inside,(n.x-l.x)*.65,(n.x-l.x)*.44,.06*weightB+.38*box);
-      label(ru?(small?'Ложа':'Первая ложа'):(small?'Box':'First box'),v,weightB,box,small?66:(v.x-c.x)*(ru ? .63 : .60));
+      label((small?'Box':'First box'),v,weightB,box,small?66:(v.x-c.x)*(.60));
       rule(l,n,1.55*s+1.5*box,weightB);
       if(box)light(m,(n.x-l.x)*.56,9*s,.58*box);
       if(small)line(v,m,3.8,ink,weightB*.83);

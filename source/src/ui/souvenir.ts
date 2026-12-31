@@ -1,29 +1,29 @@
 import type {Game} from '../app/session';
 import {recordFor} from '../printshop/record';
-import {btn,cap,icon,l,row} from './print';
+import {btn,cap,icon,row} from './print';
 import {resultLabel} from './pair';
 
 /** A reflowable transcript keeps the verso legible without zooming or saving an image. */
 function transcript(data:ReturnType<typeof recordFor>){
  const lines=(rows:string[][])=>rows.map(([a,b])=>row(a,b)).join('');
- const facts=data.kind==='salvage'?lines([[l('Сохранено','Kept'),data.kept],[l('Утрачено','Lost'),data.lost]]):
+ const facts=data.kind==='salvage'?lines([['Kept',data.kept],['Lost',data.lost]]):
   lines([...data.terms,...data.events])+
-  '<h3>'+l('От базы к моей версии','From base to my version')+'</h3>'+
+  '<h3>'+'From base to my version'+'</h3>'+
   lines(data.zones.map(([zone,a,b])=>[zone,a+' → '+b]))+
   '<p>'+data.divergence+'</p>'+(data.code?'<code>'+data.code+'</code>':'');
- return '<details class="card-words" hidden><summary>'+l('Прочитать оборот','Read the transcript')+'</summary>'+
+ return '<details class="card-words" hidden><summary>'+'Read the transcript'+'</summary>'+
   '<h3>'+data.title+'</h3>'+facts+'<p>'+data.detail+'</p><p>'+data.limit+'</p><p>'+data.history+'</p>'+
   '<small>'+data.sources.join('<br>')+'</small></details>'
 }
 export function printDialog(g:Game){
  const data=recordFor(g);
- const method=g.mode==='salvage'?l('Разборка','Dismantling'):g.pair.choice.saved?l('После ремонта','After repairs'):
-  l('Повреждения без дыма и пламени','Damage shown without smoke or flame');
- return cap(l('Моя версия','My revision')+' &nbsp; · &nbsp; '+method)+'<h2>'+resultLabel(g)+'</h2>'+
+ const method=g.mode==='salvage'?'Dismantling':g.pair.choice.saved?'After repairs':
+  'Damage shown without smoke or flame';
+ return cap('My revision'+' &nbsp; · &nbsp; '+method)+'<h2>'+resultLabel(g)+'</h2>'+
   '<div class="card-window" tabindex="0" role="region" aria-label="'+data.title+'"><canvas id="card" role="img" aria-label="'+data.stamp+' · '+data.title+'"></canvas></div>'+
-  '<div class="dialog-actions">'+btn('flip',icon('replay')+l('Перевернуть','Turn over'),'action outline')+
-  '<button class="action outline" type="button" aria-controls="card" aria-pressed="false" data-magnify>'+icon('expand')+'<span>'+l('Крупнее','Enlarge')+'</span></button>'+
-  btn('download',icon('download')+l('Обе стороны · PNG','Both sides · PNG'),'action ink')+'</div>'+transcript(data)
+  '<div class="dialog-actions">'+btn('flip',icon('replay')+'Turn over','action outline')+
+  '<button class="action outline" type="button" aria-controls="card" aria-pressed="false" data-magnify>'+icon('expand')+'<span>'+'Enlarge'+'</span></button>'+
+  btn('download',icon('download')+'Both sides · PNG','action ink')+'</div>'+transcript(data)
 }
 
 /** Scale the local print. These handlers belong to this dialog only. */
@@ -35,7 +35,7 @@ export function viewCard(card:HTMLCanvasElement,pic:HTMLCanvasElement,back:boole
  detail.hidden=!back;detail.open=false;
  const pressed=(expanded:boolean)=>{
   fit.setAttribute('aria-pressed',String(expanded));
-  fit.querySelector('span')!.textContent=expanded?l('Уместить','Fit'):l('Крупнее','Enlarge')
+  fit.querySelector('span')!.textContent=expanded?'Fit':'Enlarge'
  };
  const zoom=(z:number,x=0,y=0)=>{
   const rect=card.getBoundingClientRect(),frame=win.getBoundingClientRect();

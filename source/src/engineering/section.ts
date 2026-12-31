@@ -30,7 +30,7 @@ import { fractureAt, LAMP_DROP_M } from '../kinetics/fracture';
 import { instrument, type InstrumentSample } from './instrument';
 import { evaluatePrediction, type PredictionSummary } from './prediction';
 
-export type SectionLang = 'ru' | 'en';
+export type SectionLang = 'en';
 
 export const SECTION_PALETTE = Object.freeze({
   ink: '#1b1814',
@@ -232,45 +232,40 @@ export function extractSectionMetrics(run: Run, tick: number): SectionMetrics {
 }
 
 function zoneName(zone: Zone, lang: SectionLang, compact: boolean): string {
-  if (lang === 'ru') {
-    if (compact) return zone === 'stage' ? 'СЦ' : zone === 'hall' ? 'ЗАЛ' : 'КРШ';
-    return zone === 'stage' ? 'СЦЕНА' : zone === 'hall' ? 'ЗАЛ' : 'КРЫША';
-  }
+
   if (compact) return zone === 'stage' ? 'STG' : zone === 'hall' ? 'HALL' : 'ROOF';
   return zone === 'stage' ? 'STAGE' : zone === 'hall' ? 'HALL' : 'ROOF';
 }
 
 function damageLabel(d: Damage, lang: SectionLang): string {
-  if (lang === 'ru') {
-    return d === 'intact' ? 'цело' : d === 'repairable' ? 'ремонт' : 'утрачено';
-  }
+
   return d === 'intact' ? 'intact' : d === 'repairable' ? 'repairable' : 'lost';
 }
 
 function statusBadge(m: SectionMetrics, lang: SectionLang, compact: boolean): { text: string; color: string } {
   if (m.frame.contained) {
     return {
-      text: lang === 'ru' ? (compact ? 'УДЕРЖАН' : 'УДЕРЖАН · СОХРАНЁН') : compact ? 'CONTAINED' : 'CONTAINED · SAVED',
+      text: compact ? 'CONTAINED' : 'CONTAINED · SAVED',
       color: SECTION_PALETTE.savedGreen,
     };
   }
   if (m.frame.jammed) {
     return {
-      text: lang === 'ru' ? (compact ? 'КЛИН' : 'ЗАКЛИНИЛО') : 'JAMMED',
+      text: 'JAMMED',
       color: SECTION_PALETTE.oxblood,
     };
   }
   if (m.inst.breach > 0.001) {
-    return { text: lang === 'ru' ? 'ПРОГАР' : 'BREACH', color: SECTION_PALETTE.oxblood };
+    return { text: 'BREACH', color: SECTION_PALETTE.oxblood };
   }
   if (m.frame.gapM <= 0.01) {
     return {
-      text: lang === 'ru' ? (compact ? 'ОПУЩЕН' : 'ПРОЁМ ЗАКРЫТ') : compact ? 'CLOSED' : 'PORTAL CLOSED',
+      text: compact ? 'CLOSED' : 'PORTAL CLOSED',
       color: m.tick >= 450 ? SECTION_PALETTE.oxblood : SECTION_PALETTE.ink,
     };
   }
   return {
-    text: lang === 'ru' ? (compact || !m.frame.closure ? 'ОТКРЫТ' : 'СВОБОДНЫЙ ХОД') : compact || !m.frame.closure ? 'OPEN' : 'DESCENDING',
+    text: compact || !m.frame.closure ? 'OPEN' : 'DESCENDING',
     color: SECTION_PALETTE.inkSoft,
   };
 }
@@ -303,21 +298,15 @@ export function sectionReadout(run: Run, tick: number, lang: SectionLang): strin
   const f = m.frame;
   const inst = m.inst;
   const flow = sectionFlow(run, m);
-  const ru = lang === 'ru';
+
   const transfer = [
-    flow.smoke && (ru ? 'дым' : 'smoke'),
-    flow.heat && (ru ? 'тепло' : 'heat'),
-  ].filter(Boolean).join(ru ? ' и ' : ' and ');
-  const flowText = (ru
-    ? transfer ? `Со сцены в зал сейчас ${flow.smoke && flow.heat ? 'поступают' : 'поступает'} ${transfer}. ` : 'Сейчас переноса со сцены в зал нет. '
-    : transfer ? `The hall receives ${transfer} from the stage. ` : 'No stage-to-hall transfer now. '
+    flow.smoke && ('smoke'),
+    flow.heat && ('heat'),
+  ].filter(Boolean).join(' and ');
+  const flowText = (transfer ? `The hall receives ${transfer} from the stage. ` : 'No stage-to-hall transfer now. '
   ) + (flow.outflow
-    ? ru ? 'Через разрыв в кровле дым уходит вверх. ' : 'Smoke vents up through the roof opening. '
+    ? 'Smoke vents up through the roof opening. '
     : '');
-  const fabricRu =
-    run.input.fabric === 'treated'
-      ? 'пропитанное полотно преграды'
-      : 'обычное полотно преграды';
   const fabricEn =
     run.input.fabric === 'treated'
       ? 'treated protective screen cloth'
@@ -325,15 +314,7 @@ export function sectionReadout(run: Run, tick: number, lang: SectionLang): strin
 
   const boxState = (() => {
     const valStr = `${fmt(inst.box, 3)} / ${fmt(inst.detect, 2)}`;
-    if (lang === 'ru') {
-      if (m.boxDetectedNow && m.smokeTick !== null) {
-        return `наблюдение в ложе (${valStr}, порог ${BOX_SMOKE_THRESHOLD}, с лагом): зафиксировано на тике ${m.smokeTick} (${fmt(m.smokeTick / FPS)} с)${inst.box < inst.detect ? ', сейчас ниже порога' : ''}`;
-      }
-      if (m.smokeTick !== null) {
-        return `наблюдение в ложе (${valStr}, порог ${BOX_SMOKE_THRESHOLD}, с лагом): пока ниже порога, придёт на тике ${m.smokeTick} (${fmt(m.smokeTick / FPS)} с)`;
-      }
-      return `наблюдение в ложе (${valStr}, порог ${BOX_SMOKE_THRESHOLD}, с лагом): порог не достигнут за 60 с`;
-    }
+
     if (m.boxDetectedNow && m.smokeTick !== null) {
       return `delayed box probe (${valStr}, threshold ${BOX_SMOKE_THRESHOLD}): detected at tick ${m.smokeTick} (${fmt(m.smokeTick / FPS)} s)${inst.box < inst.detect ? ', now below threshold' : ''}`;
     }
@@ -344,11 +325,7 @@ export function sectionReadout(run: Run, tick: number, lang: SectionLang): strin
   })();
 
   const markState = (() => {
-    if (lang === 'ru') {
-      if (m.markCrossedNow && m.markTick !== null) return `отметка ${MARK_HEIGHT_M} м пройдена (тик ${m.markTick})`;
-      if (m.markTick !== null) return `отметка ${MARK_HEIGHT_M} м ещё не пройдена (ожидается тик ${m.markTick})`;
-      return `отметка ${MARK_HEIGHT_M} м недостижима`;
-    }
+
     if (m.markCrossedNow && m.markTick !== null) return `chalk mark ${MARK_HEIGHT_M} m crossed (tick ${m.markTick})`;
     if (m.markTick !== null) return `chalk mark ${MARK_HEIGHT_M} m pending (tick ${m.markTick})`;
     return `chalk mark ${MARK_HEIGHT_M} m unreachable`;
@@ -356,26 +333,9 @@ export function sectionReadout(run: Run, tick: number, lang: SectionLang): strin
 
   const zonesSummary = ZONES.map((z) => {
     const zs = f.zones[z];
-    if (lang === 'ru') {
-      return `${zoneName(z, 'ru', false)}: дым-трассер ${pct(zs.smoke)}, тепло ${pct(zs.heat)}, доза ${fmt(zs.dose, 2)}, ${damageLabel(zs.damage, 'ru')}`;
-    }
+
     return `${zoneName(z, 'en', false)}: tracer ${pct(zs.smoke)}, heat ${pct(zs.heat)}, dose ${fmt(zs.dose, 2)}, ${damageLabel(zs.damage, 'en')}`;
   }).join('; ');
-
-  if (lang === 'ru') {
-    const jamTxt = f.jammed ? ', клин направляющих' : m.willJam ? `, дефект ${pct(m.defect)} (ожидается клин)` : ', клин не ожидается';
-    const breachTxt = inst.breach > 0.001
-      ? `, прогар полотна ${pct(inst.breach)} (обугливание ${pct(inst.stageFabric)}, эфф. просвет ${fmt(inst.effectiveM2, 1)} м²)`
-      : `, обугливание полотна ${pct(inst.stageFabric)}`;
-    const contTxt = f.contained ? 'удержан' : 'не удержан';
-    const savTxt = run.saved ? 'театр сохраним' : 'потери не предотвращены';
-    return (
-      `Продольный разрез, t=${fmt(m.timeSec)} с (тик ${m.tick}): ${fabricRu}, подгонка ${pct(m.finalFit)}, ` +
-      `просвет ${fmt(f.gapM, 2)} м (${fmt(f.openM2, 1)} м²)${breachTxt}, огонь ${pct(inst.fire)}${jamTxt}. ${markState}. ` +
-      flowText + `Отложенное ${boxState} — отдельно от отсечной концентрации трассера. ` +
-      `Отсеки: ${zonesSummary}. Итог прогона: ${contTxt}, ${savTxt}.`
-    );
-  }
 
   const jamTxt = f.jammed ? ', guides jammed' : m.willJam ? `, defect ${pct(m.defect)} (jam expected)` : ', no jam expected';
   const breachTxt = inst.breach > 0.001
@@ -716,12 +676,12 @@ function drawFlowKey(
   ctx: CanvasRenderingContext2D, left: number, right: number, y: number,
   lang: SectionLang, compact: boolean, outflow: boolean,
 ): void {
-  const ru = lang === 'ru';
+
   const keys: { label: string; color: string; dashed: boolean }[] = [
-    { label: ru ? 'дым' : 'smoke', color: SECTION_PALETTE.smokeInk, dashed: false },
-    { label: ru ? 'тепло' : 'heat', color: SECTION_PALETTE.oxblood, dashed: true },
+    { label: 'smoke', color: SECTION_PALETTE.smokeInk, dashed: false },
+    { label: 'heat', color: SECTION_PALETTE.oxblood, dashed: true },
   ];
-  if (outflow) keys.push({ label: ru ? 'отвод' : 'outflow', color: SECTION_PALETTE.savedGreen, dashed: false });
+  if (outflow) keys.push({ label: 'outflow', color: SECTION_PALETTE.savedGreen, dashed: false });
   ctx.save();
   ctx.font = `${compact ? 8 : 9.5}px ${FONT_STACK}`;
   ctx.textAlign = 'left';
@@ -1050,7 +1010,7 @@ export function drawSection(
     ctx.fillStyle = probeActive ? SECTION_PALETTE.oxblood : SECTION_PALETTE.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    const boxLbl = lang === 'ru' ? (compact ? 'ложа' : 'ложа · зонд') : compact ? 'box' : 'box probe';
+    const boxLbl = compact ? 'box' : 'box probe';
     ctx.fillText(boxLbl, (xBoxL + xBoxR) * 0.5, yBoxTop - 2);
 
     // P3: Actual delayed box observer gauge bar directly under observed box frame
@@ -1238,7 +1198,7 @@ export function drawSection(
     ctx.stroke();
     // Its old spot on the stage coincides with the ignition at y=0.5 m.
     // Put the reading on the footing immediately beneath the chalk line.
-    const markLbl = compact ? '0.55' : lang === 'ru' ? '0.55 м' : '0.55 m';
+    const markLbl = compact ? '0.55' : '0.55 m';
     ctx.font = `${compact ? 6.2 : 7.2}px ${MONO_STACK}`;
     const mlw = ctx.measureText(markLbl).width + 3;
     const mlx = gateX - 2;
@@ -1278,9 +1238,7 @@ export function drawSection(
 
       // Label actual effective open area next to breach on desktop (never confuse gap=0 with effectiveM2)
       if (!compact) {
-        const brLbl = lang === 'ru'
-          ? `прогар · эфф. ${fmt(m.inst.effectiveM2, 1)} м²`
-          : `breach · eff. ${fmt(m.inst.effectiveM2, 1)} m²`;
+        const brLbl = `breach · eff. ${fmt(m.inst.effectiveM2, 1)} m²`;
         ctx.save();
         ctx.font = `bold 6.8px ${MONO_STACK}`;
         const bw = ctx.measureText(brLbl).width + 4;
@@ -1302,7 +1260,7 @@ export function drawSection(
       ctx.save();
       ctx.font = `${compact ? 6.2 : 7.2}px ${MONO_STACK}`;
       ctx.fillStyle = SECTION_PALETTE.paperTint;
-      const gTxt = `${fmt(f.gapM, 1)}${compact ? '' : ' '}${lang === 'ru' ? 'м' : 'm'}`;
+      const gTxt = `${fmt(f.gapM, 1)}${compact ? '' : ' '}${'m'}`;
       const gw = ctx.measureText(gTxt).width + 4;
       const gx = gateX - (compact ? 44 : 62) - gw;
       ctx.fillRect(gx - 2, yMidGap - 4.5, gw, 9);
@@ -1336,12 +1294,10 @@ export function drawSection(
     ctx.fillStyle = SECTION_PALETTE.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const fabricShort = lang === 'ru'
-      ? (run.input.fabric === 'treated' ? 'проп.' : 'обычн.')
-      : (run.input.fabric === 'treated' ? 'treated' : 'ordinary');
+    const fabricShort = (run.input.fabric === 'treated' ? 'treated' : 'ordinary');
     const hdrLeft = compact
       ? `t=${fmt(m.timeSec, 1)}s · ${pct(m.finalFit)}`
-      : `${lang === 'ru' ? 'РАЗРЕЗ' : 'SECTION'} · t=${fmt(m.timeSec, 1)}s · ${lang === 'ru' ? 'подг.' : 'fit'} ${pct(m.finalFit)} · ${fabricShort}`;
+      : `${'SECTION'} · t=${fmt(m.timeSec, 1)}s · ${'fit'} ${pct(m.finalFit)} · ${fabricShort}`;
     ctx.fillText(hdrLeft, L.plotX, L.headerH * 0.5);
     const keyStart = L.plotX + ctx.measureText(hdrLeft).width;
 
@@ -1422,9 +1378,7 @@ export function drawSection(
       ctx.fillStyle = SECTION_PALETTE.inkSoft;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      const note = lang === 'ru'
-        ? 'M отметка · B ложа (лаг) · J клин · C удержан · L утрата · S дым / H тепло'
-        : 'M mark · B box (lag) · J jam · C contained · L lost · S tracer / H heat';
+      const note = 'M mark · B box (lag) · J jam · C contained · L lost · S tracer / H heat';
       ctx.fillText(note, L.plotX + L.plotW * 0.5, height - 1);
     }
     ctx.restore();

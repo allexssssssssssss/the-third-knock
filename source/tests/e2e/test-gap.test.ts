@@ -5,7 +5,7 @@ import {testPin,stopReport} from '../../src/ui/drop';
 import {SITE,type Inputs} from '../../src/contracts';
 
 function setup(){
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:true},()=>{});
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:true},()=>{});
  g.begin();
  const edit=(change:Partial<Inputs>)=>{
   g.pair.input={...g.pair.input,...change};
@@ -22,25 +22,25 @@ test('A measured change follows the rehearsal into the house, not an estimate of
  assert.equal(testPin(g),'');
  d.advance(8);
  const first=d.value.gapM;
- assert.match(testPin(g),/5,57 м/);
+ assert.match(testPin(g),/5\.57 m/);
  assert.equal(d.reading.current?.gapM,first);
  edit({work:'hire'});
- assert.match(testPin(g),/Повтор/);
- assert.match(stopReport(d)[1],/5,57 м/);
+ assert.match(testPin(g),/Test again/);
+ assert.match(stopReport(d)[1],/5\.57 m/);
  d.pull(1);
  const second=d.value.gapM;
  assert.equal(d.reading.deltaM,first-second);
- assert.match(stopReport(d)[0],/меньше на 4,05 м/);
- assert.match(stopReport(d)[1],/1,52 м/);
- assert.match(testPin(g),/1,52 м/);
+ assert.match(stopReport(d)[0],/reduced by 4\.05 m/);
+ assert.match(stopReport(d)[1],/1\.52 m/);
+ assert.match(testPin(g),/1\.52 m/);
  const marked=d.reading;
  edit({work:'delay'});
  assert.deepEqual(d.reading,marked);
  edit({work:'accept'});
  d.seek(d.last);
  assert.equal(d.reading.deltaM,second-first);
- assert.match(stopReport(d)[0],/больше на 4,05 м/);
- assert.match(testPin(g),/5,57 м/);
+ assert.match(stopReport(d)[0],/widened by 4\.05 m/);
+ assert.match(testPin(g),/5\.57 m/);
 });
 
 test('Interrupted pulls, rewinding and repeated drops do not displace a completed stop',()=>{
@@ -56,12 +56,12 @@ test('Interrupted pulls, rewinding and repeated drops do not displace a complete
  assert.equal(d.value.gapM,0);
  assert.equal(d.previous,first);
  assert.equal(d.reading.deltaM,first);
- assert.match(testPin(g),/Закрыто/);
- assert.match(stopReport(d)[1],/прогореть/);
+ assert.match(testPin(g),/Test · closed/);
+ assert.match(stopReport(d)[1],/burn through/);
  const measured=d.reading;
  d.go();d.seek(0);
  assert.equal(d.done,false);assert.equal(d.value.gapM,SITE.portalHeight);
- assert.match(testPin(g),/Закрыто/);
+ assert.match(testPin(g),/Test · closed/);
  d.pull(1);
  assert.deepEqual(d.reading,measured);
  edit({fabric:'treated'});
@@ -78,7 +78,7 @@ test('Editing unseen fields cannot reveal a new mark or move a stop between port
  const marked=d.reading.current;
  const before={...g.pair.input};
  g.pair.input={...before,work:'hire'};
- assert.match(testPin(g),/Повтор/);
+ assert.match(testPin(g),/Test again/);
  assert.equal(d.reading.current,marked);
  edit({portalWidth:before.portalWidth+.1});
  assert.equal(testPin(g),'');

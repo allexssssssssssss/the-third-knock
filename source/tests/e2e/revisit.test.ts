@@ -4,7 +4,7 @@ import {Game} from '../../src/app/session';
 import {BASELINE,LAST_TICK} from '../../src/contracts';
 import {bookmark,cleanSave,parseBookmark,replayBookmark} from '../../src/app/revisit';
 import {encodeReceipt} from '../../src/engineering/receipt';
-const game=(unlock=false,replay=false)=>new Game({quick:!unlock,replay},{quality:'low',lang:'ru',stable:false,audio:false},()=>{},()=>{},unlock);
+const game=(unlock=false,replay=false)=>new Game({quick:!unlock,replay},{quality:'low',lang:'en',stable:false,audio:false},()=>{},()=>{},unlock);
 const code=encodeReceipt({input:{...BASELINE,work:'hire'},angle:'box',tick:734,split:.235,guess:'mark-first'});
 test('receipt cannot stand in for the loss and the third contact',()=>{
  const g=game();
@@ -39,5 +39,6 @@ test('malformed or noncanonical receipts cannot change a running trial or save s
  }
  const stored=cleanSave({unlocked:'yes',last:code,read:['0',2,0,null,1,1,7],runs:-1,pref:{lang:'es',quality:'best',stable:2}});
  assert.deepEqual(stored,{unlocked:false,last:code,read:[2,0,1],runs:0,pref:{quality:undefined,lang:undefined,stable:undefined}});
+ assert.equal(cleanSave({pref:{lang:'en'}}).pref.lang,'en');
  assert.deepEqual(cleanSave(false),cleanSave(null))
 });

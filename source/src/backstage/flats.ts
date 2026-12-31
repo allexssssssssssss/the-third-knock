@@ -128,7 +128,7 @@ function addWingBackside(
     motion.set(woodParts[j], row.body);
   }
 
-  // 6. Hinged raking timber stage-braces (опорные подкосы) with floor irons & stage weights (грузики)
+  // 6. Hinged raking timber stage-braces with floor irons & stage weights
   // On Wing 3 left (index=3, side=-1), shift outer brace slightly inward so it stays >1.0 m clear of workbench.
   const braceOffsets =
     side === -1 && index === 3

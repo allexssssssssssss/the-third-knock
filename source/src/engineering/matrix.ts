@@ -42,7 +42,7 @@ function fmt(n: number, digits = 1): string {
 }
 
 function zoneLabel(z: Zone, lang: SectionLang): string {
-  if (lang === 'ru') return z === 'stage' ? 'сцена' : z === 'hall' ? 'зал' : 'крыша';
+
   return z;
 }
 
@@ -132,13 +132,6 @@ export function matrixReadout(run: Run, lang: SectionLang): string {
   const fits = Array.from(new Set(rob.rows.map((r) => Math.round(r.fit * 100)))).sort((a, b) => a - b);
   const resPct = Math.round(lab.reserve * 100);
 
-  if (lang === 'ru') {
-    return (
-      `Таблица устойчивости (не прогноз и не вероятность): сохранено ${rob.saved} из ${rob.total} ячеек ` +
-      `(ширина ${widths.map((w) => fmt(w, 1)).join('/')} м × исходная подгонка ${fits.join('/')}%). ` +
-      `Слабое место текущего расчёта: ${zoneLabel(lab.weakest, 'ru')}, запас ${resPct}% порога утраты.`
-    );
-  }
   return (
     `Robustness matrix (not a forecast or probability): ${rob.saved} of ${rob.total} cells saved ` +
     `(width ${widths.map((w) => fmt(w, 1)).join('/')} m × initial fit ${fits.join('/')}%). ` +
@@ -192,9 +185,7 @@ export function drawMatrix(
     ctx.fillStyle = SECTION_PALETTE.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const title = lang === 'ru'
-      ? (compact ? 'УСТОЙЧИВОСТЬ' : 'ТАБЛИЦА УСТОЙЧИВОСТИ · не прогноз')
-      : compact ? 'ROBUSTNESS' : 'ROBUSTNESS MATRIX · not a forecast';
+    const title = compact ? 'ROBUSTNESS' : 'ROBUSTNESS MATRIX · not a forecast';
     ctx.fillText(title, 8, L.headerH * 0.5);
 
     ctx.font = `bold ${compact ? 7.4 : 8.6}px ${MONO_STACK}`;
@@ -204,9 +195,7 @@ export function drawMatrix(
         ? SECTION_PALETTE.oxblood
         : SECTION_PALETTE.ink;
     ctx.textAlign = 'right';
-    const countTxt = lang === 'ru'
-      ? `${rob.saved}/${rob.total} сохр.`
-      : `${rob.saved}/${rob.total} saved`;
+    const countTxt = `${rob.saved}/${rob.total} saved`;
     ctx.fillText(countTxt, width - 8, L.headerH * 0.5);
 
     /* ── Column headers (portal widths) ── */
@@ -222,7 +211,7 @@ export function drawMatrix(
     // Left axis corner label
     ctx.font = `italic ${compact ? 6.2 : 7.0}px ${FONT_STACK}`;
     ctx.textAlign = 'right';
-    ctx.fillText(lang === 'ru' ? 'подг.' : 'fit', L.gridX - 6, L.gridY - 4);
+    ctx.fillText('fit', L.gridX - 6, L.gridY - 4);
 
     /* ── Matrix cells ── */
     for (let r = 0; r < fits.length; r++) {
@@ -282,12 +271,12 @@ export function drawMatrix(
 
         // Soft paper backing for ultra-legible cell text over hatching
         const label = kind === 'saved'
-          ? (lang === 'ru' ? 'СОХР.' : 'SAVED')
+          ? ('SAVED')
           : kind === 'lost'
-            ? (lang === 'ru' ? 'УТР.' : 'LOST')
+            ? ('LOST')
             : row.breach > 0.001
-              ? (lang === 'ru' ? 'ПРОГ.' : 'HOLE')
-              : (lang === 'ru' ? 'ЗАЗОР' : 'GAP');
+              ? ('HOLE')
+              : ('GAP');
         const sub = compact
           ? `D${fmt(row.hallDose, 1)}`
           : `H:${fmt(row.hallDose, 1)} S:${fmt(row.stageDose, 1)}`;
@@ -326,25 +315,21 @@ export function drawMatrix(
     ctx.fillStyle = lab.reserve < 0 ? SECTION_PALETTE.oxblood : SECTION_PALETTE.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const weakTxt = lang === 'ru'
-      ? `Слабое место: ${zoneLabel(lab.weakest, 'ru')} · запас ${resPct}%`
-      : `Weakest: ${lab.weakest} · reserve ${resPct}%`;
+    const weakTxt = `Weakest: ${lab.weakest} · reserve ${resPct}%`;
     ctx.fillText(weakTxt, 8, fy);
 
     if (!compact) {
       ctx.font = `${7.0}px ${MONO_STACK}`;
       ctx.fillStyle = SECTION_PALETTE.inkSoft;
       ctx.textAlign = 'right';
-      const leg = lang === 'ru'
-        ? '○ сохр. · ◈ част. · ⊠ утр. · ═ расчёт'
-        : '○ saved · ◈ partial · ⊠ lost · ═ nominal';
+      const leg = '○ saved · ◈ partial · ⊠ lost · ═ nominal';
       ctx.fillText(leg, width - 8, fy);
     } else {
       ctx.font = `italic 6.0px ${FONT_STACK}`;
       ctx.fillStyle = SECTION_PALETTE.inkSoft;
       ctx.textAlign = 'center';
       ctx.fillText(
-        lang === 'ru' ? 'не прогноз · ○ сохр. ◈ част. ⊠ утр.' : 'not a forecast · ○ saved ◈ part. ⊠ lost',
+        'not a forecast · ○ saved ◈ part. ⊠ lost',
         width * 0.5,
         height - 7,
       );

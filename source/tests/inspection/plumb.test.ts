@@ -12,7 +12,7 @@ import {fractionDown} from '../../src/ui/plumb';
 
 const base=simulate(NIGHT),own=simulate({...NIGHT,work:'hire'}),beam=finds.find(f=>f.id==='beam')!;
 function setup(input:Partial<Inputs>={work:'hire'}){
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>assert.fail('unexpected story cue'));
  g.unlocked=true;g.pair.input={...NIGHT,...input};assert.ok(g.pair.run('smoke-first'));
  g.pair.seek(LAST_TICK);g.mode='pair';g.overlay='finish';
  const t=new Inspection(g,'finish'),w=new Walk('house',false,0,t);

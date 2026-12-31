@@ -1,12 +1,12 @@
 /**
- * P37 · WebGL2-совместимый процедурный ShaderMaterial для падающих обугленных щепок.
+ * P37 · Procedural WebGL2 ShaderMaterial for falling charred splinters.
  *
- * Особенности:
- *   - Тёмная угольная корка с вариацией по граням и отблеском ближайшего пожара при кувырке.
- *   - Короткое оранжевое ребро на обломанном торце скола (`aEdge`), сжимающееся и темнеющее по возрасту.
- *   - Холодный пепельно-дымный хвост (`kind = 1`) и мелкая восходящая конвективная пыль (`kind = 2`).
- *   - Без внешних текстур, без точечных ламп, без полноэкранных эффектов.
- *   - Учитывает туман (`fog_fragment`) и тональную компрессию (`tonemapping_fragment` + `colorspace_fragment`).
+ * Surface and lighting
+ *   - A dark, faceted crust catches nearby firelight as it tumbles.
+ *   - The broken orange edge (aEdge) narrows and darkens with age.
+ *   - Cool ash trails use kind = 1. Fine rising dust uses kind = 2.
+ *   - No external textures, point lights or full-screen passes.
+ *   - Fog and tone mapping use fog_fragment, tonemapping_fragment and colorspace_fragment.
  */
 import { FrontSide, NormalBlending, ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
 
@@ -109,31 +109,31 @@ const fragmentShader = /* glsl */ `
     vec3 V = normalize(cameraPosition - vWorldPos);
 
     if (vKind < 0.5) {
-      // --- 0. Обугленная вращающаяся щепка ---
+      // 0. Tumbling charred splinter
       float grain = vnoise(vLocalPos * vec3(15.0, 26.0, 18.0) + vSeed * 19.7);
       float pores = vnoise(vLocalPos * vec3(34.0, 42.0, 32.0) + vSeed * 7.3);
 
-      // Контрастная тёмная матовая корка с отличимой огранкой по каждой грани при кувырке.
+      // Vary each facet of the dark, matte crust so the tumble reads clearly.
       float facetTone = 0.65 + 0.60 * vFacet;
       vec3 crust = vec3(0.018, 0.013, 0.011) * facetTone * (0.68 + 0.52 * grain);
-      // Редкий пепельный налёт по порам и рёбрам.
+      // A few ash deposits in pores and along edges.
       float ash = smoothstep(0.68, 0.94, pores) * (0.35 + 0.45 * vAge);
       crust = mix(crust, vec3(0.09, 0.075, 0.068), ash * 0.40);
 
-      // Отблеск света пожара от ближайшего борта лож — грань вспыхивает и снова уходит в тень.
+      // A facet catches firelight from the nearest boxes and turns back into shadow.
       float bankSign = vWorldPos.x >= 0.0 ? 1.0 : -1.0;
       vec3 Lfire = normalize(vec3(bankSign * 0.92, 0.34, -0.16));
       float ndl = max(dot(N, Lfire), 0.0);
       vec3 fireBounce = vec3(0.42, 0.14, 0.028) * ndl * (0.40 + 0.60 * vFacet) * vFireLight;
 
-      // Лёгкий контровой силуэт, чтобы тёмная корка отделялась от дыма.
+      // A faint rim separates the dark crust from the smoke.
       float rim = pow(1.0 - max(dot(N, V), 0.0), 2.4);
       vec3 rimLight = vec3(0.11, 0.055, 0.032) * rim * vFireLight;
 
-      // Чёткое короткое оранжевое ребро на обломанном торце скола; сжимается по возрасту щепки.
+      // The short, bright orange edge of the break shrinks with age.
       float shrink = 0.16 + 0.44 * vAge;
       float edgeMask = smoothstep(shrink, 0.78, vEdge + 0.22 * (grain - 0.46));
-      // Еле тлеющая трещина вдоль кромки плеча скола только пока щепка свежая.
+      // A faint crack glows on the shoulder while the break is fresh.
       float fissure = smoothstep(0.44, 0.84, vEdge) * smoothstep(0.50, 0.78, pores) * (1.0 - vAge);
       float glowMask = clamp(edgeMask + fissure * 0.55, 0.0, 1.0);
       float edgeHeat = vHeat * glowMask;
@@ -149,7 +149,7 @@ const fragmentShader = /* glsl */ `
       float alpha = clamp(0.98 * vAlpha, 0.0, 1.0);
       gl_FragColor = vec4(col, alpha);
     } else if (vKind < 1.5) {
-      // --- 1. Холодный пепельный хвост позади падающей щепки ---
+      // 1. Cool ash trail behind the falling splinter
       float along = smoothstep(-0.5, 0.42, vLocalPos.x) * (1.0 - smoothstep(0.42, 0.5, vLocalPos.x));
       float across = 1.0 - smoothstep(0.16, 0.5, abs(vLocalPos.z));
       float shape = along * across;
@@ -158,7 +158,7 @@ const fragmentShader = /* glsl */ `
       float alpha = clamp(0.48 * shape * vAlpha, 0.0, 1.0);
       gl_FragColor = vec4(ashCol, alpha);
     } else {
-      // --- 2. Мелкая восходящая конвективная пыль ---
+      // 2. Fine dust rising in the hot air
       float rim = 1.0 - smoothstep(0.15, 0.52, length(vLocalPos.xz));
       float alpha = clamp(0.82 * rim * vAlpha, 0.0, 1.0);
       if (alpha < 0.02) discard;

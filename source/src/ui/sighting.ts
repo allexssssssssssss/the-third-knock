@@ -7,7 +7,7 @@ import type {Project} from '../forecastCue';
 
 type Place='box'|'guide';
 type Guide={place:Place,at:{x:number;y:number},text:string,opacity:number,hit:boolean,current:boolean,level:number};
-export function sightLines(p:Experiment,w:number,h:number,lang:'ru'|'en',project:Project){
+export function sightLines(p:Experiment,w:number,h:number,lang:'en',project:Project){
  const angle=p.angle;
  const lines:Guide[]=[];
  if(angle!=='box'&&angle!=='house'&&angle!=='guide')return lines;
@@ -23,12 +23,12 @@ export function sightLines(p:Experiment,w:number,h:number,lang:'ru'|'en',project
   // Only the player's side. Never change which experiment supplies a
   // reading just because a projected landmark crossed the divider.
   if(!on||x<=p.split||x>1||x*w<8||y*h<10||y*h>h-10)return;
-  const box=place==='box',ru=lang==='ru';
+  const box=place==='box';
   const hit=seen(box?p.choice.smokeTick:p.choice.markTick,p.tick);
   const mark=p.choice.at(p.tick);
   const probe=box?instrument(p.choice,p.tick):null;
   const level=probe?clamp(probe.box/probe.detect):clamp(mark.closure*SITE.portalHeight/(SITE.portalHeight-SITE.chalk[1]));
-  const text=box?(ru?'Первая ложа':'First box'):(ru?'Меловая черта':'Chalk line');
+  const text=box?('First box'):('Chalk line');
   lines.push({at:{x:x*w,y:y*h},text,place,hit,current:probe?probe.box>=probe.detect:hit,level,opacity})
  };
  add('box',SITE.boxProbe);add('guide',chalkFace);
@@ -77,7 +77,7 @@ export function sightHem(p:Experiment,w:number,h:number,project:Project){
 }
 
 export function paintSighting(ctx:CanvasRenderingContext2D,p:Experiment,w:number,h:number,
- lang:'en'|'ru',stable:boolean,project:Project){
+ lang:'en',stable:boolean,project:Project){
  const guides=sightLines(p,w,h,lang,project);
  if(!guides.length)return;
  const top=Math.max(h*.215,document.querySelector('.branch.right')?.getBoundingClientRect().bottom??0)+6;
@@ -151,7 +151,7 @@ export function paintSighting(ctx:CanvasRenderingContext2D,p:Experiment,w:number
    for(const [color,width] of [[ink,3.8],[light,1.35]] as const){
     line(x0,y0,x2,y2,width,color);line(x2,y2-5,x2,y2+3,width,color)
    }
-   const name=lang==='ru'?'Край занавеса':'Curtain edge';
+   const name='Curtain edge';
    const len=ctx.measureText(name).width, ax=(x0+x2)*.5;
    const ay=(y0+y2)*.5,ty=ay-22;
    const nearThumb=ty-fs<thumbY+23&&ty>thumbY-23;

@@ -158,7 +158,7 @@ function buildHeadAndHelmet(
     sculptRing(0.088, 0.060, 0.050, 0.024, 0, 0),      // smooth chin point
     sculptRing(0.118, 0.080, 0.070, 0.018, 0.15, 0),   // jawline
     sculptRing(0.155, 0.092, 0.082, 0.013, 0.65, 0),   // mouth / lower cheek
-    sculptRing(0.180, 0.096, 0.086, 0.009, 1.0, 0),    // cheekbones (скулы)
+    sculptRing(0.180, 0.096, 0.086, 0.009, 1.0, 0),    // cheekbones
     sculptRing(0.208, 0.097, 0.087, 0.004, 0.25, 1.0), // brow ridge
     sculptRing(0.246, 0.096, 0.087, -0.006, 0, 0.2),   // forehead / temple
     sculptRing(0.282, 0.072, 0.066, -0.010, 0, 0),     // upper skull

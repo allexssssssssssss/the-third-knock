@@ -1,11 +1,7 @@
-export type Lang='ru'|'en';
-// The competition export is English, including a visit with a saved
-// review preference or a copied review URL. Normal builds stay bilingual.
+export type Lang='en';
 declare const __TTK_CONTEST__:boolean;
 export const contest=typeof __TTK_CONTEST__!=='undefined'&&__TTK_CONTEST__;
-let lang:Lang=contest?'en':'ru';
-export function setLang(l:Lang){lang=contest?'en':l;document.documentElement.lang=lang}
-export const l=(ru:string,en:string)=>!contest&&lang==='ru'?ru:en;
+export function setLang(value:Lang){document.documentElement.lang=value}
 const paths={
  sound:'M4 9h4l5-4v14l-5-4H4Z M16 8q4 4 0 8 M19 5q7 7 0 14',
  mute:'M3 9h4l5-4v14l-5-4H3Z M16 9l6 6 M22 9l-6 6',
@@ -36,5 +32,5 @@ export const mini=(id:string,k:Icon,title:string,cls='')=>btn(id,icon(k),'mini '
 export const tab=(a:string,t:string,yes:boolean)=>btn(a,t,'tab'+(yes?' selected':''),'aria-pressed="'+yes+'"');
 export const cap=(text:string)=>'<div class="cap">'+text+'</div>';
 export const row=(name:string,text:string)=>'<div class="datum"><span>'+name+'</span><b>'+text+'</b></div>';
-export const master=()=>l('Третий удар','The Third Knock');
+export const master=()=>'The Third Knock';
 export const identity=()=>'<svg class="seal" viewBox="0 0 44 44" aria-hidden="true" stroke="currentColor" stroke-width="1.2" fill="none"><circle cx="22" cy="22" r="20"/><path d="M6 23Q22 1 38 23M7 26Q22 43 37 26M15 18v10M22 13v17M29 18v10M13 28h4m3 2h4m3-2h4"/><path d="M22 4l2 3-2 3-2-3z" fill="currentColor"/></svg>';

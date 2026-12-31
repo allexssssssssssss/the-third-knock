@@ -7,7 +7,7 @@ import {Inspection} from '../../src/app/inspection';
 import {canStroll,frontBounds,frontEntries,frontEye,frontKnots,frontStrip,nearestFront,openKnots} from '../../src/frontWalk';
 import {lengths,survey,switches} from '../../tools/frontWalk/check';
 
-const game=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+const game=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
 game.pair.input={...NIGHT,work:'hire',fabric:'treated'};
 assert.ok(game.pair.run('smoke-first'));
 game.pair.seek(LAST_TICK);

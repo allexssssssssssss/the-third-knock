@@ -1,19 +1,19 @@
 /**
- * P37 · Падающие угли горящих лож (src/logeBrands/index.ts).
+ * P37 · Falling embers from the theatre boxes (src/logeBrands/index.ts).
  *
- * Экспортирует:
+ * Exports
  *   createLogeBrands(quality: Quality) → {
  *     root: THREE.Group,
  *     apply(field: Float32Array, seconds: number, scale: number, upper: number): void,
  *     dispose(): void,
  *   }
  *
- * - Мировая привязка без трансформации `root`.
- * - Один `InstancedMesh` (ровно 1 draw call на качество; 0 на пустом кадре).
- * - high ≤ 3500 живых треугольников (240 × 14 = 3360).
- * - low  ≤ 1200 живых треугольников (140 × 8  = 1120).
- * - Нулевые аллокации в `apply()`.
- * - Совместим с WebGL2, туманом и тональной компрессией.
+ * - World coordinates with an identity transform on root.
+ * - One InstancedMesh, one draw call at either quality and none on empty frames.
+ * - High detail stays below 3,500 live triangles (240 × 14 = 3,360).
+ * - Low detail stays below 1,200 live triangles (140 × 8 = 1,120).
+ * - No allocations in apply().
+ * - Works with WebGL2, fog and tone mapping.
  */
 import { Group, InstancedBufferAttribute, InstancedMesh } from 'three';
 import type { Quality } from '../contracts/index';

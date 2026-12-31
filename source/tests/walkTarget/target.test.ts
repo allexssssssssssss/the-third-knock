@@ -10,7 +10,7 @@ type Point={x:number;z:number};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 function visit(cost:10|62){
- const g=new Game({quick:true,replay:false,premiere:true},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+ const g=new Game({quick:true,replay:false,premiere:true},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
  g.pair.input=cost===10?{...NIGHT}:{...NIGHT,work:'hire',fabric:'treated'};
  g.pair.run('smoke-first');g.pair.seek(LAST_TICK);
  const tour=new Inspection(g,'finish'),w=new Walk('house',false,LAST_TICK,tour);

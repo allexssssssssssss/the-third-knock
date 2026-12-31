@@ -183,7 +183,7 @@ test('FirstTier | cold field, opening, other budget and rewind use the same loca
       const b = tap(1,LAST_TICK);
       assert.ok(a[0]>b[0] && b[0]>a[1] && a[1]>b[1] && b[1]>0);
       for (const [i, pair] of [a,b].entries())
-        assert.ok(readTrace('soot',runs[i],'ru').includes(Math.round(100*(1-pair[1]/pair[0]))+'%'));
+        assert.ok(readTrace('soot',runs[i],'en').includes(Math.round(100*(1-pair[1]/pair[0]))+'%'));
       film.apply(true);
       tier.hide();
       assert.deepEqual(tap(0,LAST_TICK),a);

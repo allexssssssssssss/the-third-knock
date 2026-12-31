@@ -1,14 +1,12 @@
 import {paris} from './paris';
 
 export const stops=[
- {x:35.1,y:29.8,spread:8,label:['Люстра','Chandelier']},
- {x:60.3,y:29.8,spread:10,label:['Сцена','Stage']},
- {x:83.2,y:33.6,spread:11,label:['За сценой','Backstage']},
- {x:108,y:33.2,spread:11,label:['Двор','Courtyard']},
+ {x:35.1,y:29.8,spread:8,label:'Chandelier'},
+ {x:60.3,y:29.8,spread:10,label:'Stage'},
+ {x:83.2,y:33.6,spread:11,label:'Backstage'},
+ {x:108,y:33.2,spread:11,label:'Courtyard'},
 ] as const;
-export type CityLang='ru'|'en';
-type L=(ru:string,en:string)=>string;
-export const msg=(language:CityLang):L=>(ru,en)=>language==='ru'?ru:en;
+export type CityLang='en';
 const repeat=(n:number,part:(i:number)=>string)=>Array.from({length:n},(_,i)=>part(i)).join('');
 /** Traced in metres, west front to the left. The two parts of the 1821
  * engraving show different floors. Lines here describe the envelope and
@@ -36,8 +34,7 @@ function opera(){
 }
 const letter=(x:number,y:number,s:string,r=0,cls='at-way')=>'<text class="'+cls+'" transform="translate('+x+' '+y+') rotate('+r+')" text-anchor="middle">'+s+'</text>';
 export function citySvg(language:CityLang){
- const t=msg(language);
- return '<svg viewBox="-17 -15 164 128" class="at-sheet" role="img" aria-label="'+t('План Оперы и кадастровая карта 9-го округа Парижа','The Opera plan over the cadastre of the 9th arrondissement of Paris')+'" xmlns="http://www.w3.org/2000/svg">'+
+ return '<svg viewBox="-17 -15 164 128" class="at-sheet" role="img" aria-label="'+'The Opera plan over the cadastre of the 9th arrondissement of Paris'+'" xmlns="http://www.w3.org/2000/svg">'+
  '<defs><pattern id="site-grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" stroke="#92b1ae" fill="none" stroke-width=".09" opacity=".37"/></pattern>'+
  '<pattern id="site-hatch" width=".85" height=".85" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><line y2="1" stroke="#eac680" stroke-width=".27"/></pattern>'+
  '<pattern id="lane-hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-42)"><line y2="1.7" stroke="#88ffe1" stroke-width=".38" opacity=".72"/></pattern>'+
@@ -50,7 +47,7 @@ export function citySvg(language:CityLang){
  letter(33,75,'AU 106',-6,'at-lot')+letter(95,71,'PARIS IX',-6,'at-lot')+
  letter(75,101,'BOULEVARD HAUSSMANN',-6)+letter(72,-4.1,'RUE ROSSINI')+'</g>'+
  '<g class="at-past">'+opera()+'<g class="at-old-name">'+letter(61,52.9,'COUR LATÉRALE',0,'at-caption')+'</g>'+
- letter(30,6.6,t('ЗАЛ','HOUSE'),0,'at-caption')+letter(60,9.8,t('СЦЕНА','STAGE'),0,'at-caption')+
+ letter(30,6.6,'HOUSE',0,'at-caption')+letter(60,9.8,'STAGE',0,'at-caption')+
  letter(107.5,27.1,'COUR',0,'at-caption')+'</g>'+
  '<g class="at-crossing"><path d="'+paris.road+'" fill="#31b9ae" fill-opacity=".27" stroke="#80edcd" stroke-width=".4" stroke-dasharray="2 .84"/>'+
  '<path d="'+paris.road+'" clip-path="url(#stage-area)" fill="url(#lane-hatch)"/></g>'+
@@ -60,5 +57,5 @@ export function citySvg(language:CityLang){
  '<g class="at-halo"><circle r="9" stroke-width=".22" stroke="#ffdf9e" stroke-dasharray="1 .8" fill="#f2af43" fill-opacity=".09"/><circle r="4.9" fill="none" stroke="#ffe4a2" stroke-width=".24"/></g>'+
  stops.map((p,i)=>'<g class="at-pin" data-site-point="'+i+'" transform="translate('+p.x+' '+p.y+')"><circle r="5.85" fill="transparent"/><circle class="at-dot" r="3.03" stroke-width=".39"/><text x="0" y="1.04" text-anchor="middle">'+(i+1)+'</text></g>').join('')+
  '<g transform="translate(136 90) rotate(-'+paris.angle+')"><path d="M0-8L2.3 2 0 .3-2.3 2Z" fill="#f2cf8e"/>'+letter(0,-9.1,'N',0,'at-caption')+'</g>'+
- '<g transform="translate(-7 104)" fill="#e7dac7"><path d="M0-1V1H20V-1M10 1V-1" fill="none" stroke="#d3c9b7" stroke-width=".26"/><path d="M0 0H10V1H0Z"/>'+letter(0,-1.9,'0',0,'at-metre')+letter(20,-1.9,t('20 м','20 m'),0,'at-metre')+'</g></svg>'
+ '<g transform="translate(-7 104)" fill="#e7dac7"><path d="M0-1V1H20V-1M10 1V-1" fill="none" stroke="#d3c9b7" stroke-width=".26"/><path d="M0 0H10V1H0Z"/>'+letter(0,-1.9,'0',0,'at-metre')+letter(20,-1.9,'20 m',0,'at-metre')+'</g></svg>'
 }

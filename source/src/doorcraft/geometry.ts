@@ -107,10 +107,10 @@ function buildPortal(
     for (const side of [-1, 1] as const) {
       const nRos = isRear ? 2 : 1;
       for (let i = 0; i < nRos; i++) {
-        const ru = side * (half * 0.46 + i * 0.30);
-        if (Math.abs(ru) > half + 0.12) continue;
+        const sideOffset = side * (half * 0.46 + i * 0.30);
+        if (Math.abs(sideOffset) > half + 0.12) continue;
         gilt.lathe(
-          portalPoint(door, ru, H + 0.072, -0.297),
+          portalPoint(door, sideOffset, H + 0.072, -0.297),
           portalDir(door, 0, 0, -1),
           [
             [0.0, 0.026],

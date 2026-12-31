@@ -29,10 +29,10 @@ test('Local tongues before sustained ignition survive as a reversible, side-spec
  p.angle='foyer';p.rate=.5;p.split=.42;
  p.seek(1481);
  assert.equal(galleryAt(p.choice,'foyer',LAST_TICK).ignited,null);
- assert.match(localStatus(p.choice,p.tick,'foyer'),/Язычки огня|Small flames/);
+ assert.match(localStatus(p.choice,p.tick,'foyer'),/Small flames/);
  assert.equal(p.recallFlame('b'),false);
  p.seek(1570);
- assert.match(localStatus(p.choice,p.tick,'foyer'),/Здесь был огонь|Flames earlier/);
+ assert.match(localStatus(p.choice,p.tick,'foyer'),/Flames earlier/);
  assert.deepEqual(p.earlierFlame('a'),{tick:1340,back:false});
  assert.deepEqual(p.earlierFlame('b'),{tick:1481,back:false});
  for(const [side,t] of [['a',1340],['b',1481]] as const){
@@ -57,8 +57,8 @@ test('The roof support is gone after the foyer has flamed, even where current fi
  const a=galleryAt(r,'foyer',roof);
  assert.ok(a.ignited!==null&&a.ignited<roof);assert.equal(a.lost,null);
  assert.equal(roomFireVisible(a),false);
- assert.match(localStatus(r,roof,'foyer'),/Здесь был огонь|Flames earlier/);
- assert.match(localStatus(r,roof,'street'),/В фойе был огонь|Earlier fire in foyer/);
- assert.match(localStatus(r,roof,'bird'),/Крыша зала|Hall roof/);
- assert.match(localStatus(r,0,'foyer'),/ниже порога|Below smoke threshold/)
+ assert.match(localStatus(r,roof,'foyer'),/Flames earlier/);
+ assert.match(localStatus(r,roof,'street'),/Earlier fire in foyer/);
+ assert.match(localStatus(r,roof,'bird'),/Hall roof/);
+ assert.match(localStatus(r,0,'foyer'),/Below smoke threshold/)
 });

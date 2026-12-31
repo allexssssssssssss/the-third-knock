@@ -13,7 +13,6 @@ import {streetCut,outsideLens} from '../director/streetTime';
 import {type Run,EMPTY_VIEW,LAST_TICK,SITE,focusOf,isGallery,isStreet,locationOf} from '../contracts';
 import {galleryCut,portalShot} from '../director/galleryStage';
 import {ease,clamp,pulse} from '../director/math';
-import {l} from './print';
 import {sightingLens} from '../app/sighting';
 import {paintSighting} from './sighting';
 import {drawAirRoute} from './airRoute';
@@ -247,8 +246,8 @@ function survey(stage:Stage,ctx:CanvasRenderingContext2D,w:number,h:number,t:num
  }
  for(let i=0;i<10;i++)stroke([[-1-2.4*i,-7.41],[-1-2.4*i,-8.32]],1.6);
  if(w>560){
-  label(l('Три трюма','Three cellar levels'),-12,-5.46);
-  label(l('Колосники','Fly loft'),-12,22.57)
+  label('Three cellar levels',-12,-5.46);
+  label('Fly loft',-12,22.57)
  }
  stroke([[0,14.3],[2.7,16.5],[6.1,17.8],[10.3,18.25],[14,18],[18,16.7],[22,14],[22,-1],[0,-1],[0,0]]);
  stroke([[10.3,18.25],[10.3,12.15],[9,10.45],[10.3,9.45],[11.6,10.45],[10.3,12.15]]);
@@ -269,15 +268,15 @@ function survey(stage:Stage,ctx:CanvasRenderingContext2D,w:number,h:number,t:num
  if(t>=98){
   const ink='#9ff4e9';
   drawAirRoute(ctx,k,t-98);
-  label(l('Гипотеза · путь воздуха','Hypothesis · airflow'),-8.1,14,ink);
-  if(w>620)label(l('Вытяжка ↑','Exhaust ↑'),14.85,20.76,ink)
+  label('Hypothesis · airflow',-8.1,14,ink);
+  if(w>620)label('Exhaust ↑',14.85,20.76,ink)
  }else{
   ctx.setLineDash([4/k,4/k]);stroke([[-2.7,-lift/k],[2.7,-lift/k]],2,'#91f5ec');
   stroke([[-.001,-1-lift/k],[0,2.65-lift/k]],2,'#91f5ec');ctx.setLineDash([]);
-  label(l('Разрез по оси сцены','Centre section'),-11,11.6)
+  label('Centre section',-11,11.6)
  }
- label(l('Сцена','Stage'),-13.4,3.2);
- label(l('Зал','House'),10.4,3.2);
+ label('Stage',-13.4,3.2);
+ label('House',10.4,3.2);
  ctx.restore()
 }
 function stepMark(stage:Stage,ctx:CanvasRenderingContext2D,w:number,h:number,time:number){

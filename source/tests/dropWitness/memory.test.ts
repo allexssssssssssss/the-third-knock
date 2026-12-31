@@ -99,7 +99,7 @@ test('terminal array index alone does not prove a stop, and near-by valid stops 
 });
 test('actual studio edits, timed release, departure, manual seek, pull, interrupted test, rewind and new visit',()=>{
   const heard:string[]=[];
-  const g=new Game({quick:true,replay:false,premiere:true},{lang:'ru',quality:'low',audio:false,stable:true},e=>heard.push(e));
+  const g=new Game({quick:true,replay:false,premiere:true},{lang:'en',quality:'low',audio:false,stable:true},e=>heard.push(e));
   g.unlocked=true;g.begin();g.station='joint';
   const d=g.test;
   function edit(a:string,b:string){

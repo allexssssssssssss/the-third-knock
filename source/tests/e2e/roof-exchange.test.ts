@@ -20,7 +20,7 @@ function fingerprint(r:Run){
 }
 
 test('ttk3 keeps the original numerical trajectories on both sides through save, rewind and reload',()=>{
- const g=new Game({quick:false,replay:false},{lang:'ru',quality:'low',stable:true,audio:false},()=>{},()=>{},true);
+ const g=new Game({quick:false,replay:false},{lang:'en',quality:'low',stable:true,audio:false},()=>{},()=>{},true);
  for(const code of [oldCode,currentCode,oldCode]){
   assert.ok(replayBookmark(g,code));
   const {base,choice}=g.pair;

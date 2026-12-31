@@ -23,11 +23,10 @@ test('RMS uses the original samples with no transducer gain or per-view scaling'
     const part=arr.slice(from,from+960);
     const {rms}=examine(arr,ms);
     assert.equal(rms,Math.sqrt(part.reduce((sum,v)=>sum+v*v,0)/960));
-    assert.ok(rms>0);assert.ok(parseFloat(reading(rms,false))>0);
+    assert.ok(rms>0);assert.ok(parseFloat(reading(rms))>0);
   }
-  assert.equal(reading(0,true),'0 · тишина');
-  assert.equal(reading(0,false),'0 · silent');
-  assert.ok(parseFloat(reading(1e-14,false))>0);
+  assert.equal(reading(0),'0 · silent');
+  assert.ok(parseFloat(reading(1e-14))>0);
 });
 test('both positions have distinct responses, except for the isolated strike',()=>{
   for(const lining of ['timber','velvet'] as const){
@@ -74,12 +73,13 @@ test('a common monotone signed curve, no offset or artificial tail',()=>{
   }
   assert.ok(etching(new Float32Array(57600)).y.every(y=>y===.5));
 });
-test('RU/EN markup does not depend on the DOM, alter Game or start audio',()=>{
-  for(const lang of ['ru','en'] as const){
+test('English markup does not depend on the DOM, alter Game or start audio',()=>{
+  {
+   const lang='en' as const;
     const g=new Game({quick:false,replay:false},{quality:'high',audio:false,lang,stable:true},()=>assert.fail());
     const before=JSON.stringify(g),html=phonautograph(g);
     assert.equal(JSON.stringify(g),before);
-    assert.match(html,lang==='ru'?/Фоноавтограф/:/Phonautograph/);
+    assert.match(html,/Phonautograph/);
     assert.deepEqual([...html.matchAll(/data-act="([^"]+)"/g)].map(m=>m[1]),
       ['sound','hear:box','hear:rose','lining:timber','lining:velvet','lining:relic','strike:0','strike:1']);
     assert.doesNotMatch(html,/autoplay|<audio|data-act="close"/);

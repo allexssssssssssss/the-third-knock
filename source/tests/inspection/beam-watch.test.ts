@@ -45,7 +45,7 @@ test('All six drops retain the same tick through projection and drag, including 
  let n=0,error=0,short=Infinity;
  for(const work of ['hire','accept'] as Inputs['work'][])for(const care of ['inspect','neglect','repair'] as Inputs['care'][]){
   const r=simulate({...NIGHT,work,care}),s=beamTravel(r)!;
-  const c=new TraceReplay('beam',r,base,false,'ru',false,traceMoment('beam',r,'ru')!);
+  const c=new TraceReplay('beam',r,base,false,'en',false,traceMoment('beam',r,'en')!);
   const a=s.heights[s.top],b=s.heights[s.stop];
   for(const [w,h] of dims){
    lens.set(c.shot(rest,w,h),w,h);

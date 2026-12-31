@@ -68,7 +68,7 @@ function landing(bed:Bench,high:boolean){
   }
   bed.block([10.82,tieY,-1.80],.12,.14,1.32,wallTimber);
 
-  // 2. Masonry wall ledger, corbels, and dowels (нагели) anchored into x=11.0.
+  // 2. Masonry wall ledger, corbels, and dowels anchored into x=11.0.
   bed.block([10.915,4.07,-1.80],.17,.24,1.80,wallTimber);
   for(const pz of girderZs){
     bed.block([10.91,3.81,pz],.18,.28,.20,corbelWood);
@@ -100,7 +100,7 @@ function landing(bed:Bench,high:boolean){
   bed.block([6.97,4.07,-.96],.16,.20,.28,wallTimber);
   bed.block([6.93,4.07,-.866],.18,.14,.20,iron);
 
-  // 4. Six loaded diagonal timber knee braces (подкосы).
+  // 4. Six loaded diagonal timber knee braces.
   const inAng=-Math.atan2(.90,1.60),wallAng=-Math.atan2(1.08,.82);
   for(const pz of girderZs){
     bed.block([8.66,3.51,pz],1.84,.14,.14,0x824724,inAng);

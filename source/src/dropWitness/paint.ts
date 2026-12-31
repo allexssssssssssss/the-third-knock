@@ -3,7 +3,7 @@
  * Contract version: le-peletier/1.
  *
  * Renders the two-mark chalk-ruler comparison in CSS pixels (no DPR rescaling):
- * - translucent dashed previous-edge witness line with dark-backed label ("Было / Was"),
+ * - translucent dashed previous-edge witness line with dark-backed label ("Was"),
  * - distinct solid amber (improved) or dashed vermilion (regression) travel bracket with
  *   redundant shape coding (filled down triangle vs hollow up triangle),
  * - live current-edge line split cleanly around the center lifting ring,
@@ -38,10 +38,10 @@ function clamp(v: number, lo: number, hi: number): number {
   return lo > hi ? lo : v < lo ? lo : v > hi ? hi : v;
 }
 
-function fmtMetres(n: number, lang: 'en' | 'ru'): string {
+function fmtMetres(n: number, lang: 'en'): string {
   const safe = Math.max(0, Math.abs(n));
-  const s = safe.toFixed(2).replace('.', lang === 'ru' ? ',' : '.');
-  return lang === 'ru' ? `${s} м` : `${s} m`;
+  const s = safe.toFixed(2);
+  return `${s} m`;
 }
 
 function roundRectPath(
@@ -178,8 +178,8 @@ export function paintWitness(ctx: CanvasRenderingContext2D, args: WitnessPaint):
     ctx.setLineDash([]);
     // Chalk is painted by the caller at a slightly different depth. Leave
     // extra vertical room for that parallax instead of using it as a datum.
-    const chalkEnd = left + Math.max(lang === 'ru' ? 26 : 35,
-      measure(ctx, lang === 'ru' ? 'Мел' : 'Chalk', width < 520 || height < 440 ? 11 : 13)) + 3;
+    const chalkEnd = left + Math.max(35,
+      measure(ctx, 'Chalk', width < 520 || height < 440 ? 11 : 13)) + 3;
     const caption = {x:left, y:chalk-22, w:chalkEnd-left, h:28};
     blocks.push(caption);
     const hitsChalk = (a:number,b:number) => b >= caption.y-3 && a <= chalk+9;
@@ -279,8 +279,8 @@ export function paintWitness(ctx: CanvasRenderingContext2D, args: WitnessPaint):
       drawPill(ctx,best.box,best.text,color,border,font);
     }
     const value = fmtMetres(gap,lang);
-    const currentText = closed ? (lang==='ru'?'Закрыто · ':'Closed · ')+value :
-      (lang==='ru'?'Зазор ':'Gap ')+value;
+    const currentText = closed ? ('Closed · ')+value :
+      ('Gap ')+value;
     // A short remaining gap touches the bottom vignette. Put its number
     // above the edge where both the value and the floor tick remain clear.
     const yGap = gapBottom-now >= Math.max(pillH+11,span*.16) ?
@@ -289,7 +289,7 @@ export function paintWitness(ctx: CanvasRenderingContext2D, args: WitnessPaint):
       closed ? COLOR_SEAL : COLOR_TEXT,closed ? COLOR_BG_SEAL_BORDER : COLOR_BG_BORDER);
     if(visibleOld && previous!==undefined){
       const amount=fmtMetres(previous,lang);
-      const was=(lang==='ru'?'Было ':'Was ')+amount;
+      const was=('Was ')+amount;
       label([was,was.slice(0,-2),amount,amount.slice(0,-2)],true,xTravel+9,y0-pillH-5,
         '#f3d9ac','rgba(247,224,180,.46)');
     }

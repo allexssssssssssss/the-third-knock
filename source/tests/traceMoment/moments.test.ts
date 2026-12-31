@@ -36,35 +36,34 @@ function moment(run:Run,id:string){
  return cue
 }
 
-test('All twelve fire traces on four Night trials have stable bilingual, in-range windows',()=>{
+test('All twelve fire traces on four Night trials have stable in-range windows',()=>{
  const runs=inputs.map(simulate);
  assert.deepEqual(runs.map(r=>r.estimate.cost),[10,40,58,62]);
  // Interleave rooms, languages and runs, including two distinct jammed gates.
  const records=runs.map((r,j)=>(j%2?ids.slice().reverse():ids).map(id=>{
   if(id==='library-volume'){
-   assert.equal(traceMoment(id,r,'ru'),null);
+   assert.equal(traceMoment(id,r,'en'),null);
    assert.equal(traceMoment(id,r,'en'),null);
    return null
   }
-  const en=moment(r,id),ru=traceMoment(id,r,'ru');
-  assert.ok(ru,id);
+  const en=moment(r,id);
+  assert.ok(en,id);
   const {tick,start,end}=en;
   assert.ok([tick,start,end].every(Number.isInteger),id);
   assert.ok(0<=start&&start<tick&&tick<end&&end<=LAST_TICK,id);
   assert.ok(end-start>=5*FPS&&end-start<=10*FPS,id);
-  assert.deepEqual([ru.start,ru.tick,ru.end],[start,tick,end],id);
-  assert.match(ru.title,/[А-Яа-яЁё]/);
+
   assert.match(en.title,/^[A-Za-z]/);
-  for(const cue of [ru,en]){
+  for(const cue of [en]){
    assert.ok(cue.title.trim().split(/\s+/).length<=5,id);
    assert.ok(Object.isFrozen(cue),id)
   }
-  return {r,id,ru,en}
+  return {r,id,en}
  }));
  for(const entry of records.flat().reverse()){
   if(!entry)continue;
-  const {r,id,ru,en}=entry;
-  assert.equal(traceMoment(id,r,'ru'),ru);
+  const {r,id,en}=entry;
+  assert.equal(traceMoment(id,r,'en'),en);
   assert.equal(traceMoment(id,r,'en'),en)
  }
 });
@@ -143,13 +142,13 @@ for(const input of inputs){
 test('No invented cue when a reading is absent or the beam stayed raised',()=>{
  const quiet=simulate({...NIGHT,work:'delay',care:'repair',fabric:'treated'});
  assert.equal(quiet.smokeTick,null);
- assert.equal(traceMoment('notch',quiet,'ru'),null);
+ assert.equal(traceMoment('notch',quiet,'en'),null);
  assert.equal(traceMoment('unknown',quiet,'en'),null);
  assert.equal(traceMoment('beam',openStageFire(),'en'),null);
  const legacy=simulate(BASELINE);
  for(const {id} of annex){
   assert.equal(traceMoment(id,legacy,'en'),null);
-  assert.equal(traceMoment(id,{...quiet},'ru'),null)
+  assert.equal(traceMoment(id,{...quiet},'en'),null)
  }
  assert.equal(traceMoment('soot',{...quiet},'en'),null)
 });

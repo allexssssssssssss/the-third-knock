@@ -168,9 +168,9 @@ test('exact exported API signature and zero side effects on caller context', () 
     height: number,
     run: Run,
     tick: number,
-    lang: 'ru' | 'en',
+    lang: 'en',
   ) => void = drawSection;
-  const ro: (run: Run, tick: number, lang: 'ru' | 'en') => string = sectionReadout;
+  const ro: (run: Run, tick: number, lang: 'en') => string = sectionReadout;
   assert.equal(typeof fn, 'function');
   assert.equal(typeof ro, 'function');
 
@@ -197,7 +197,7 @@ test('deterministic seek rendering 0->600->90->240->0->600 and safe tick clampin
   const run = simulate(REPRESENTATIVE_SCENARIOS.intermediate!);
   const capture = (tick: number) => {
     const m = createMockCanvasContext();
-    drawSection(m.ctx, 620, 300, run, tick, 'ru');
+    drawSection(m.ctx, 620, 300, run, tick, 'en');
     return JSON.stringify(m.ops);
   };
 
@@ -233,7 +233,7 @@ test('phone (310x175) and desktop (620x300) layouts stay inside bounds without t
     [310, 175],
     [620, 300],
   ];
-  const langs: readonly ('ru' | 'en')[] = ['ru', 'en'];
+  const langs: readonly ('en')[] = ['en'];
   const ticks = [0, 347, 494, 600, 1200, 1800];
   const scenarioKeys = ['original', 'extra', 'repairedOrdinary', 'preservedHire', 'tieCase'] as const;
 
@@ -276,25 +276,17 @@ test('sectionReadout produces localized accessible descriptions distinguishing d
   const orig = simulate(REPRESENTATIVE_SCENARIOS.original!);
   const preserved = simulate(REPRESENTATIVE_SCENARIOS.preservedHire!);
 
-  const ruOrig = sectionReadout(orig, 900, 'ru');
   const enOrig = sectionReadout(orig, 900, 'en');
-  assert.match(ruOrig, /наблюдение в ложе.*лаг/i);
-  assert.match(ruOrig, /452/);
   assert.match(enOrig, /delayed box probe/i);
   assert.match(enOrig, /452/);
-  assert.doesNotMatch(ruOrig + enOrig, /NaN|undefined/);
+  assert.doesNotMatch(enOrig, /NaN|undefined/);
 
   // Under P4's conservative containment rule, preservedHire reaches sustained containment at tick 838.
-  const ruPres600 = sectionReadout(preserved, 600, 'ru');
   const enPres600 = sectionReadout(preserved, 600, 'en');
-  assert.match(ruPres600, /порог не достигнут/i);
-  assert.match(ruPres600, /не удержан/i);
   assert.match(enPres600, /unreached/i);
   assert.match(enPres600, /uncontained/i);
 
-  const ruPres900 = sectionReadout(preserved, 900, 'ru');
   const enPres900 = sectionReadout(preserved, 900, 'en');
-  assert.match(ruPres900, /удержан/i);
   assert.match(enPres900, /contained/i);
 });
 

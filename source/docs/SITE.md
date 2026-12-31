@@ -29,4 +29,4 @@ A difference between two point estimates does not establish a precise historic p
 
 We tested fitting the north frontage between the projected streets, using the printed metric scale in both directions, and an approximate four-corner interpolation using the early estate. These methods share the architectural drawing. They are sensitivity tests, not independent surveys. Rings around the marks indicate uncertainty rather than a statistical confidence interval. Pin 3 sits in the backstage band, beyond the rear wall. Its precise position is illustrative. The map shows a real street in the contemporary overlay only. The dated drawing is not a plan of the present boulevard.
 
-The [diagram geometry](../src/atlas/paris.ts) is included. The diagram and both languages work offline. Opening an external source requires a connection.
+The [diagram geometry](../src/atlas/paris.ts) is included. The annotated diagram works offline. Opening an external source requires a connection.

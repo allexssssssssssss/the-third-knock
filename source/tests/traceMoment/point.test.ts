@@ -24,7 +24,7 @@ const point=(id:string,r:Run,t:number)=>{
  return new T.Vector3(p.x,p.y,p.z)
 };
 const cold=(r:Run)=>JSON.stringify([hall.traces.map(t=>[hall.positionTrace(t,r),hall.readTrace(t.id,r,'en')]),
- wing.traces.map(t=>[wing.positionTrace(t,r),wing.readTrace(t.id,r,'ru')]),r.input,r.events,r.at(LAST_TICK)]);
+ wing.traces.map(t=>[wing.positionTrace(t,r),wing.readTrace(t.id,r,'en')]),r.input,r.events,r.at(LAST_TICK)]);
 
 test('Only three tracked surfaces. Every seek is absolute and leaves the cold plate intact',()=>{
  assert.deepEqual([lost.estimate.cost,saved.estimate.cost],[10,62]);

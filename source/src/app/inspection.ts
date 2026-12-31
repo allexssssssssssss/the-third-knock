@@ -34,7 +34,7 @@ const samplePlace={x:10.64,z:secondSpot.z};
 // fixed line of sight makes a small change of angle easy to compare.
 export const benchStand={x:-4.52,z:-18.48};
 export const benchSight={x:-4.73,y:1.61,z:-17.6};
-const values=new WeakMap<Run,Map<Find,{point:Point;en?:string;ru?:string}>>();
+const values=new WeakMap<Run,Map<Find,{point:Point;en?:string}>>();
 function record(f:Find,run:Run){
  let group=values.get(run);
  if(!group)values.set(run,group=new Map());
@@ -47,7 +47,7 @@ function record(f:Find,run:Run){
  return data
 }
 export const atFind=(find:Find,run:Run)=>record(find,run).point;
-export function readFind(f:Find,run:Run,lang:'ru'|'en'){
+export function readFind(f:Find,run:Run,lang:'en'){
  const data=record(f,run);
  return data[lang]??=(f.room==='house'||f.room==='box'||f.room==='backstage'?
   hall.readTrace(f.id,run,lang):wing.readTrace(f.id,run,lang))
@@ -164,7 +164,7 @@ export class Inspection {
   if(next==='notch')this.arrival='notch';
   return true
  }
- note(f:Find,lang:'ru'|'en'){
+ note(f:Find,lang:'en'){
   if(this.arrival&&this.layer==='after'&&f.id===this.arrival){
    const paired=pairedNote(this.arrival,this.original,this.own,lang);
    if(paired)return paired
@@ -298,11 +298,11 @@ export class Inspection {
  get before(){return this.layer==='before'}
  get comparison(){return this.origin==='finish'}
  get id(){return this.layer+'-'+this.version+'-'+(this.replay?.id??'')}
- moment(lang:'en'|'ru'){
+ moment(lang:'en'){
   const f=this.reading;
   return f&&!this.before&&f.room!=='library'?traceMoment(f.id,this.run,lang):null
  }
- rewind(w:Walk,lang:'en'|'ru',steady=false){
+ rewind(w:Walk,lang:'en',steady=false){
   const cue=this.moment(lang);
   if(this.replay||this.plumb||!cue||!this.reading)return;
   w.stop();this.swab.finish();this.replay=new TraceReplay(this.reading.id,this.own,this.original,this.layer==='base',lang,steady,cue);

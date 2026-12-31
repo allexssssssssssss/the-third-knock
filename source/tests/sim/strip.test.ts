@@ -126,7 +126,7 @@ test('drawStrip exact API signature, zero caller side effects, and transparent c
     base: Run,
     choice: Run,
     tick: number,
-    lang: 'ru' | 'en',
+    lang: 'en',
   ) => void = drawStrip;
 
   const base = simulate(REPRESENTATIVE_SCENARIOS.original!);
@@ -152,7 +152,7 @@ test('drawStrip deterministic scrub 0->600->90->240->0->600 and safe edge clampi
   const choice = simulate(REPRESENTATIVE_SCENARIOS.preservedHire!);
   const grab = (t: number) => {
     const m = createStripMock();
-    drawStrip(m.ctx, 600, 250, base, choice, t, 'ru');
+    drawStrip(m.ctx, 600, 250, base, choice, t, 'en');
     return JSON.stringify(m.ops);
   };
 
@@ -184,7 +184,8 @@ test('drawStrip phone (310x180) and desktop (600x250) layouts stay bounded with 
   for (const [w, h] of [[310, 180], [600, 250]] as const) {
     const layout = computeStripLayout(w, h);
     assert.equal(layout.tracks.length, 3);
-    for (const lang of ['ru', 'en'] as const) {
+    {
+     const lang='en' as const;
       for (const [name, b, c] of pairs) {
         const m = createStripMock();
         drawStrip(m.ctx, w, h, b, c, name === 'tie' ? 494 : 600, lang);
@@ -209,21 +210,18 @@ test('drawStrip phone (310x180) and desktop (600x250) layouts stay bounded with 
         }
 
         if (name === 'identical') {
-          assert.ok(m.textBoxes.some((tb) => /IDENTICAL|СОВПАДАЮТ/.test(tb.text)));
+          assert.ok(m.textBoxes.some((tb) => /IDENTICAL/.test(tb.text)));
         }
       }
     }
   }
 });
 
-test('stripReadout localized RU/EN descriptions have no NaN or undefined', () => {
+test('stripReadout localized English descriptions have no NaN or undefined', () => {
   const base = simulate(REPRESENTATIVE_SCENARIOS.original!);
   const choice = simulate(REPRESENTATIVE_SCENARIOS.repairedOrdinary!);
-  const ru = stripReadout(base, choice, 900, 'ru');
   const en = stripReadout(base, choice, 900, 'en');
-  assert.match(ru, /Синхронная лента/);
-  assert.match(ru, /прогар/);
   assert.match(en, /Twin strip chart/);
   assert.match(en, /breach/);
-  assert.doesNotMatch(ru + en, /NaN|undefined/);
+  assert.doesNotMatch(en, /NaN|undefined/);
 });

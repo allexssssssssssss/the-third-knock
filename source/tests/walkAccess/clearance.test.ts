@@ -8,7 +8,7 @@ import {Game} from '../../src/app/session';
 import {routes} from '../../tools/afterFloor/routes';
 import {inspect,lead,step} from '../../tools/walkAccess/clearance';
 
-const game=new Game({quick:true,replay:false,premiere:true},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+const game=new Game({quick:true,replay:false,premiere:true},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
 game.pair.input={...NIGHT,work:'hire',fabric:'treated'};
 game.pair.run('smoke-first');game.pair.seek(LAST_TICK);
 const runs=[game.pair.base,game.pair.choice] as const;

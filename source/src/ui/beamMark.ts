@@ -3,10 +3,9 @@ import type {TraceReplay} from '../app/traceReplay';
 import {beamTravel,beamTick,beamX} from '../beamTravel';
 import {markAt,type StaveLine} from '../firePost/chalk';
 import {registerMark,forgetMark} from './timeMark';
-import {l} from './print';
 
 export function beamHandle(){
- const label=l('Перемотка пожара по брусу занавеса','Replay the fire by moving the curtain beam');
+ const label='Replay the fire by moving the curtain beam';
  return '<div class="edge-time" hidden>'+
  '<svg class="edge-ink" aria-hidden="true"><path class="edge-halo"/><path class="edge-cut"/><path class="edge-echo"/></svg>'+
  '<button class="edge-other" type="button" data-act="traceSwap" aria-keyshortcuts="B" hidden></button>'+
@@ -88,11 +87,11 @@ export function updateBeamMark(page:HTMLElement,clip:TraceReplay|null,compare:bo
  if(op&&Math.abs(op.y-at.y)>40&&op.y>min+22&&op.y<b.top-22&&op.x<width-95&&op.x>20){
   echo.setAttribute('d',ink(clip.counterpart,op,h));
   reference.style.left=fixed(op.x)+'px';reference.style.top=fixed(op.y)+'px';
-  const label=clip.base?l('У вас','Yours'):l('База','Base');
+  const label=clip.base?'Yours':'Base';
   if(reference.textContent!==label){
    reference.textContent=label;
-   reference.title=clip.base?l('Ваш пожар в тот же момент · B','Your fire at this instant · B'):
-    l('Базовый пожар в тот же момент · B','Base fire at this instant · B');
+   reference.title=clip.base?'Your fire at this instant · B':
+    'Base fire at this instant · B';
    reference.setAttribute('aria-label',reference.title)
   }
   reference.hidden=false

@@ -199,7 +199,7 @@ function addFiremanPike(
   };
   metalParts.push(tx(makeCyl(0.025, 0.023, 0.14, 8, 0, 2.39, 0, IRON_DARK)));
   metalParts.push(tx(makeCyl(0.006, 0.020, 0.24, 6, 0, 2.57, 0, IRON_GUN)));
-  // Curved forged iron hook spur (багор)
+  // Curved forged iron hook spur
   metalParts.push(
     tx(
       makeTube(
@@ -259,7 +259,7 @@ export function buildWater(mats: ProtectionMaterials, quality: Quality): WaterBu
   addLeatherBucket(watchWood, watchMetal, -0.22, 0.0, -0.44, bSeg);
   addLeatherBucket(watchWood, watchMetal, -0.26, 0.0, -0.02, bSeg);
   addLeatherBucket(watchWood, watchMetal, -0.16, 0.0, 0.38, bSeg);
-  // Leaning fireman's pike/hook (багор) seated in notched rack cradle
+  // Leaning fireman's pike/hook seated in notched rack cradle
   watchWood.push(makeBox(0.14, 0.06, 0.16, 0.22, 1.19, -0.70, OAK_LIGHT));
   addFiremanPike(watchWood, watchMetal, 0.26, -0.70, 0.06, 0.05);
 
@@ -347,7 +347,7 @@ export function buildWater(mats: ProtectionMaterials, quality: Quality): WaterBu
   const cylSegs = high ? 16 : 10;
   for (const side of [-1, 1] as const) {
     const cx = side * PUMP_HALF_SPAN_A;
-    // Brass lower flange + cylinder barrel + upper packing gland collar (втулка)
+    // Brass lower flange + cylinder barrel + upper packing gland collar
     rigBrass.push(makeCyl(0.096, 0.102, 0.034, cylSegs, cx, 0.405, 0, BRASS_AGED));
     rigBrass.push(makeCyl(0.074, 0.074, 0.18, cylSegs, cx, 0.495, 0, BRASS_BRIGHT));
     rigBrass.push(makeCyl(0.088, 0.088, 0.038, cylSegs, cx, PUMP_GLAND_TOP_Y - 0.01, 0, BRASS_AGED));
@@ -360,7 +360,7 @@ export function buildWater(mats: ProtectionMaterials, quality: Quality): WaterBu
     }
   }
 
-  // Central domed copper/brass air vessel (воздушный колпак)
+  // Central domed copper/brass air vessel
   rigBrass.push(
     makeLathe(
       [

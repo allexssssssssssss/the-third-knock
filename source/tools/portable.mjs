@@ -14,15 +14,15 @@ export async function notices(){
  }));
  return lines.join('\n\n'+'–'.repeat(40)+'\n\n')+'\n'
 }
-export async function portable(dest,premiere=false,vision=false,russian=false,explore='',landmark='',contest=false){
+export async function portable(dest,premiere=false,vision=false,explore='',landmark='',contest=false){
  const root=resolve(contest?'dist-contest':'dist');
  const template=await readFile(resolve(root,'index.html'),'utf8');
- if(contest)assert.ok(template.includes('name="ttk-contest"')&&!premiere&&!vision&&!russian&&!explore&&!landmark);
+ if(contest)assert.ok(template.includes('name="ttk-contest"')&&!premiere&&!vision&&!explore&&!landmark);
  const source=template.replace('</head>',(premiere?'<meta name="ttk-premiere" content="1">':'')+
   (explore==='before'||explore==='after'?'<meta name="ttk-explore" content="'+explore+'">':'')+
   (['steps','hall','street','seats','aisle','landing','mask','bust','lamp'].includes(landmark)?'<meta name="ttk-landmark" content="'+landmark+'">':'')+
   (vision?'<meta name="ttk-vision" content="1">':'')+
-  (russian?'<meta name="ttk-ru" content="1">':vision?'<meta name="ttk-en" content="1">':'')+'</head>');
+  (vision?'<meta name="ttk-en" content="1">':'')+'</head>');
  if(premiere)assert.ok(source!==template,'Premiere marker is missing');
  const js=source.match(/<script type="module"[^>]* src="\.\/assets\/([^"/]+\.js)"><\/script>/);
  const css=source.match(/<link rel="stylesheet"[^>]* href="\.\/assets\/([^"/]+\.css)">/);
@@ -55,4 +55,4 @@ export async function portable(dest,premiere=false,vision=false,russian=false,ex
  console.log('Portable HTML verified sources:',files.length,'file bytes:',(await stat(path)).size)
 }
 const escapeTextPlaceholder='__THIRD_KNOCK_LICENSE_TEXT__';
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await portable(process.argv[2]||'output/The-Third-Knock.html',process.argv[3]==='premiere',process.argv[4]==='vision',process.argv[5]==='ru',process.argv[6],process.argv[7],process.argv[3]==='contest');
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await portable(process.argv[2]||'output/The-Third-Knock.html',process.argv[3]==='premiere',process.argv[4]==='vision',process.argv[5],process.argv[6],process.argv[3]==='contest');

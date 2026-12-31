@@ -5,7 +5,7 @@ import {etching,tip,type Etching} from '../phonautograph/measurement';
 type Hit = 1 | 2;
 type Pen = CanvasRenderingContext2D;
 const left=18, top=12, travel=40, pivot=8, reach=11;
-const labels={en:['II · Auditorium','III · Ruins'],ru:['II · Зал','III · Руины']};
+const labels={en:['II · Auditorium','III · Ruins']};
 const records: (Etching|undefined)[]=[];
 const solid: number[]=[];
 
@@ -160,7 +160,7 @@ export const TRACE_FADE_END=3.85;
 
 /** CSS-pixel bounds and seconds relative to the second or third blow. */
 export function paintTrace(ctx:CanvasRenderingContext2D,x:number,y:number,width:number,height:number,
-  hit:1|2,age:number,lang:'ru'|'en'):void {
+  hit:1|2,age:number,lang:'en'):void {
   const opacity=pulse(-.6,-.23,3.08,TRACE_FADE_END,age);
   if(!opacity||!(width>0&&height>0))return;
   const scale=height/80,w=width/scale;

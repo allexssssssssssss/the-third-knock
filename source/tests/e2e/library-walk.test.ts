@@ -113,7 +113,7 @@ function captions(lang:Lang){
   assert.match(html,/value="backstage\/curtain"/);
   assert.match(html,/value="foyer\/east"/);
   assert.match(html,/rue Drouot/);
-  assert.match(html,lang==='ru'?/Реконструкция.*Этаж и обстановка неизвестны/:/Reconstruction.*floor and furnishings are unknown/);
+  assert.match(html,/Reconstruction.*floor and furnishings are unknown/);
   const draw=()=>updateWalk(dialog,w,undefined as never);
   const notes=new Set<string>();
   for(const {id} of libraryViews){
@@ -121,26 +121,26 @@ function captions(lang:Lang){
    assert.equal(get('#walk-point').value,'library/'+id);
    assert.ok(get('.walk-trial').hidden&&get('.walk-observe').hidden&&get('.walk-column').hidden);
    assert.ok(!get('.walk-next').hidden&&!get('.walk-wing').hidden&&!get('.walk-quote').hidden);
-   assert.match(get('.walk-quote small').textContent,lang==='ru'?/Автор реконструкции/:/Reconstruction designer/);
+   assert.match(get('.walk-quote small').textContent,/Reconstruction designer/);
    notes.add(get('.walk-quote q').textContent);
    assert.equal(get('.walk-next').dataset.route,'night');
    w.changeLight();draw();
    assert.equal(get('.walk-next').dataset.route,'morning');
-   assert.match(get('.walk-door label span').textContent,lang==='ru'?/Ночь/:/Night/);
+   assert.match(get('.walk-door label span').textContent,/Night/);
    w.changeLight()
   }
   assert.equal(notes.size,3);
-  assert.match([...notes].join(' '),lang==='ru'?/книжные.*перо.*каталоге.*Архивы.*заранее/:/bookcases.*quill.*catalogue.*archives.*moved out/);
+  assert.match([...notes].join(' '),/bookcases.*quill.*catalogue.*archives.*moved out/);
   w.visit('foyer');draw();
   assert.ok(get('.walk-wing').hidden&&!get('.walk-next').hidden&&!get('.walk-observe').hidden);
   assert.equal(get('.walk-next').dataset.route,'staircase/upper');
-  assert.match(get('.walk-quote small').textContent,lang==='ru'?/Машинист/:/stagehand/);
+  assert.match(get('.walk-quote small').textContent,/stagehand/);
   w.visit('house');draw();assert.ok(get('.walk-next').hidden);
  }finally{
-  setLang('ru');
+  setLang('en');
   if(prior)Object.defineProperty(globalThis,'document',prior);else Reflect.deleteProperty(globalThis,'document')
  }
 }
-test('RU and EN identify the reconstruction, the three notes and the day/night control',()=>{
- captions('ru');captions('en')
+test('English labels identify the reconstruction, the three notes and the day/night control',()=>{
+ captions('en')
 });

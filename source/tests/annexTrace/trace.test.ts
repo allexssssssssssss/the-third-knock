@@ -15,10 +15,10 @@ const crew=simulate({...NIGHT,work:'hire'}), both=simulate({...NIGHT,work:'hire'
 const trials=[night,lining,crew,both];
 const trace=(room:Trace['room'])=>traces.find(t=>t.room===room)!;
 const snapshot=(run:Run)=>JSON.stringify(traces.map(t=>[
-  positionTrace(t,run),readTrace(t.id,run,'ru'),readTrace(t.id,run,'en')
+  positionTrace(t,run),readTrace(t.id,run,'en')
 ]));
 
-test('One short bilingual observation per real room, stable across comparisons and seeks',()=>{
+test('One short observation per real room, stable across comparisons and seeks',()=>{
   assert.equal(traces.length,5);
   assert.equal(new Set(traces.map(t=>t.id)).size,5);
   assert.equal(new Set(traces.map(t=>t.room)).size,5);
@@ -31,7 +31,8 @@ test('One short bilingual observation per real room, stable across comparisons a
       const p=positionTrace(t,run);
       assert.ok([p.x,p.y,p.z,t.radius].every(Number.isFinite)&&t.radius>0);
       assert.equal(positionTrace(t,run),p);
-      for(const lang of ['ru','en'] as const){
+      {
+       const lang='en' as const;
         const body=readTrace(t.id,run,lang);
         assert.ok(t[lang].length>0&&t[lang].split(/\s+/).length<=3);
         assert.ok(body.length>0&&body.length<=86,body);
@@ -58,9 +59,9 @@ test('Local losses are distinct from the final verdict and from visible flame',(
     assert.ok(Math.abs(p.y-(onFloor?.127:5.95))<1e-8);
     assert.ok(Math.abs(m.z-(broken?-3.778:-3.8))<1e-8);
     assert.equal(/parquet/.test(readTrace(slab.id,run,'en')),onFloor);
-    assert.equal(/паркете/.test(readTrace(slab.id,run,'ru')),onFloor);
+    assert.equal(/parquet/.test(readTrace(slab.id,run,'en')),onFloor);
     assert.equal(/lost its silvering/.test(readTrace(mirror.id,run,'en')),broken);
-    assert.equal(/осыпалось/.test(readTrace(mirror.id,run,'ru')),broken);
+    assert.equal(/lost its silvering/.test(readTrace(mirror.id,run,'en')),broken);
   }
   assert.equal(positionTrace(slab,crew),slab);
   assert.notEqual(positionTrace(mirror,crew),mirror);
@@ -78,11 +79,12 @@ test('Lobby events match the trial clock. Lamp indices match the final shader sa
     const lintel=trace('vestibule').id;
     const body=readTrace(lintel,run,'en');
     assert.ok(body.includes(seconds+' s into the trial'));
-    assert.ok(readTrace(lintel,run,'ru').includes(seconds.replace('.',',')));
+    assert.ok(readTrace(lintel,run,'en').includes(seconds));
     assert.equal(body.includes('brightest'),room.brightestTick!==null);
     const field=sampleStack(run,LAST_TICK,stairField());
     const indices=[9.03,9.03-3.2*(1+2.04/2.85)].map(y=>Math.round(stairLevel(field,y,2)*100)+'/100');
-    for(const lang of ['ru','en'] as const){
+    {
+     const lang='en' as const;
       const recorded=readTrace(trace('staircase').id,run,lang).match(/\d+\/100/g);
       assert.deepEqual(recorded,indices);
     }
@@ -96,7 +98,8 @@ test('The collection survives independently of the trial. Legacy rooms give no i
       assert.match(readTrace(t.id,legacy,'en'),/no readings/);
       assert.equal(positionTrace(t,legacy),t);
     }else{
-      for(const lang of ['ru','en'] as const)for(const run of trials)
+      const lang='en' as const;
+      for(const run of trials)
         assert.equal(readTrace(t.id,legacy,lang),readTrace(t.id,run,lang));
       assert.match(readTrace(t.id,legacy,'en'),/collection.*rue Drouot/);
     }

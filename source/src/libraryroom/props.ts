@@ -268,7 +268,7 @@ function addHeroFolio(
     makeBox(0.010, 0.007, Math.max(0.010, pageT * 0.92), ...rotPt(depth * 0.5 - 0.008, pageH * 0.5 + 0.002, 0), COL_HEADBAND, leanRad, 0, 0),
   );
 
-  // Double raised binding cords (двойные бинты) & blind-tooled / gilt fillets seated on spine curve
+  // Double raised binding cords & blind-tooled / gilt fillets seated on spine curve
   const cordFracs = giltLevel >= 2 ? [0.16, 0.36, 0.64, 0.84] : [0.22, 0.78];
   for (const f of cordFracs) {
     const dy = (f - 0.5) * height;
@@ -372,7 +372,7 @@ function addTiedParcel(
   blotterParts.push(makeBox(0.018, h + 0.008, d + 0.008, x, yBase + h * 0.5, z, COL_TWINE, 0, ry, 0));
 }
 
-/** Build a capped concave boat-shaped brass pen tray (`ложемент`) with rolled outer rim lip & dished floor. */
+/** Build a capped concave boat-shaped brass pen tray with rolled outer rim lip & dished floor. */
 function makeConcavePenTray(cx: number, yBase: number, cz: number, length: number, width: number, yaw: number): BufferGeometry {
   const segZ = 16;
   const prof: [number, number][] = [
@@ -537,7 +537,7 @@ function buildGooseQuill(qX: number, yTrayBase: number, qZ: number, yaw: number,
   shaftGeo.dispose();
   parts.push(shaftNon);
 
-  // Organic asymmetric lanceolate feather vane (`опахало`): gentle S-twist, 5-vertex arched
+  // Organic asymmetric lanceolate feather vane: gentle S-twist, 5-vertex arched
   // cross-section, razor-thin outer edges, micro-wave margin & 2 rare tight barb separations!
   const vSegs = high ? 32 : 18;
   const vPosTop: number[] = [];
@@ -1106,7 +1106,7 @@ export function buildLibraryProps(parts: RoomParts, quality: Quality): PropsBuil
 
         // ── DELIBERATE EMPTY SALVAGE GAP: clear across z in [-0.39, -0.05] ──
 
-        // South side: large calfskin folio laid FLAT (плашмя) on shelf + smaller olive volume on top!
+        // South side: large calfskin folio laid FLAT on shelf + smaller olive volume on top!
         addFlatFolio(bookParts, paperParts, brassParts, wFrontX - 0.195, sy, 0.145, 0.30, 0.056, 0.32, BOOK_PALETTE[4], 0.02);
         addFlatFolio(bookParts, paperParts, brassParts, wFrontX - 0.205, sy + 0.056, 0.155, 0.26, 0.044, 0.27, BOOK_PALETTE[2], -0.09);
 
@@ -1347,13 +1347,13 @@ export function buildLibraryProps(parts: RoomParts, quality: Quality): PropsBuil
   bookParts.push(makeCyl(0.022, 0.022, 0.002, 12, iX - 0.006, DESK_H + 0.0175, iZ + 0.008, COL_QUILL_TIP));
   addAOPad(aoParts, iX, DESK_H + 0.0038, iZ, 0.14, 0.14);
 
-  // (e) Perforated brass pounce pot (`песочница`)
+  // (e) Perforated brass pounce pot
   const pX = 0.64;
   const pZ = -0.72;
   brassParts.push(makeLathe(POUNCE_PROFILE, high ? 14 : 8, pX, DESK_H + 0.003, pZ, COL_BRASS));
   addAOPad(aoParts, pX, DESK_H + 0.0038, pZ, 0.09, 0.09);
 
-  // (f) Open dovetailed wooden card-file box (`картотека`) w/ rim-hinged lid
+  // (f) Open dovetailed wooden card-file box w/ rim-hinged lid
   const cfX = 0.88;
   const cfZ = -0.70;
   deskParts.push(makeBox(0.18, 0.014, 0.24, cfX, DESK_H + 0.010, cfZ, COL_WALNUT_DARK));

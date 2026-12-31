@@ -1,9 +1,9 @@
 /**
- * P37 · Разреженные очаги на кромках лож, чтение BoxFronts.field (только R и
- * приглушённый G; B/A игнорируются) и детерминированная безсостоянческая баллистика
- * с тяжестью, сопротивлением воздуха, кувырком, холодным хвостом и мелкой пылью.
+ * P37 · Sparse fire pockets along box rails. Sample red and a reduced share of green
+ * from BoxFronts.field, ignoring blue and alpha. Stateless trajectories account
+ * for gravity, drag, tumbling, cool trails and fine ash.
  *
- * Нулевые аллокации в горячем цикле `populateInstances`.
+ * The populateInstances loop allocates no objects.
  */
 import { LINE_CELLS, LINE_FAR, LINE_NEAR } from '../fireline/index';
 import { TIER_COUNT } from '../tierheat/index';
@@ -22,7 +22,7 @@ const STRIDE = LINE_CELLS * 4;
 const GRAVITY = 9.81;
 const INV_CELL_SPAN = LINE_CELLS / (LINE_FAR - LINE_NEAR);
 
-/** Виды инстансов (передаются в шейдер в `aMeta.x`). */
+/** Instance types passed to the shader in aMeta.x. */
 export const KIND_BRAND = 0;
 export const KIND_TAIL = 1;
 export const KIND_DUST = 2;
@@ -40,7 +40,7 @@ export interface PocketSpec {
   readonly tx: number;
   readonly tz: number;
   readonly cellU: number;
-  /** Порог активации (ниже у сцены и слева — раньше вспыхивает). */
+  /** Ignition threshold. Lower values near the stage and on the left let these areas ignite earlier. */
   readonly threshold: number;
   readonly burstPeriod: number;
   readonly burstDuty: number;
@@ -56,7 +56,7 @@ export interface PocketDrive {
   gEff: number;
 }
 
-/** Детерминированный целочисленный хэш → [0, 1). */
+/** Map an integer deterministically to [0, 1). */
 export function hash01(a: number, b = 0, c = 0): number {
   let h = Math.imul(a | 0, 374761393);
   h = (h + Math.imul(b | 0, 668265263)) | 0;
@@ -77,9 +77,9 @@ function smoothstep(e0: number, e1: number, x: number): number {
 }
 
 /**
- * Единая композиция из 56 разреженных очагов для обоих уровней детализации:
- *   - ярусы 1..4: по 6 очагов на борт (в обход hero_notch справа на ярусе 1)
- *   - ярус 0:     по 4 очага на борт (полностью в обход west-pit / east-pit [4.50, 6.76])
+ * Both detail levels share the same layout of 56 fire pockets.
+ *   - Tiers 1–4 have six per side, avoiding hero_notch on the right of tier 1.
+ *   - Tier 0 has four per side, clear of the west-pit and east-pit doors in [4.50, 6.76].
  */
 export function buildPockets(): readonly PocketSpec[] {
   const list: PocketSpec[] = [];
@@ -96,11 +96,11 @@ export function buildPockets(): readonly PocketSpec[] {
         const s2 = hash01(tier * 59 + side * 29 + idx * 19, 307, 41);
 
         let z = zs[idx]! + (s0 - 0.5) * (tier === 0 ? 0.24 : 0.36);
-        // Дополнительный безопасный отвод от hero_notch [7.22, 4.05, 5.30]
+        // Keep extra clearance around hero_notch [7.22, 4.05, 5.30].
         if (side === 1 && tier === 1 && Math.abs(z - 5.30) < 0.36) {
           z = z < 5.30 ? 4.86 : 5.74;
         }
-        // На ярусе 0 строго обходим вырезы проёмов west-pit / east-pit
+        // On tier 0, keep the west-pit and east-pit openings completely clear.
         if (tier === 0 && z >= 4.48 && z <= 6.78) {
           z = z < 5.63 ? 4.12 : 7.30;
         }
@@ -109,11 +109,11 @@ export function buildPockets(): readonly PocketSpec[] {
         const edge = sampleParapetEdge(side, tier, z);
         const cellU = Math.max(0, Math.min(LINE_CELLS - 1, (z - LINE_NEAR) * INV_CELL_SPAN - 0.5));
         const zNorm = clamp01((z - 3.6) / (15.2 - 3.6));
-        // С одной стороны (side = 0, ближе к очагу сцены X=-2.4) и ближе к сцене (малое z) — раньше.
+        // Side 0 is closer to the stage fire at X = -2.4. It lights sooner, as do boxes at smaller z.
         const threshold = 0.028 + 0.032 * zNorm + (side === 1 ? 0.018 : 0.0) + 0.012 * s1;
         const burstPeriod = 4.6 + s1 * 2.6;
         const burstDuty = 0.44 + s2 * 0.20;
-        // Фаза сдвинута раньше для левого борта и передних лож.
+        // Advance the phase for the left and front boxes.
         const burstPhase = (side === 0 ? 0.0 : 0.35) + zNorm * 0.65 + s0 * 1.9;
 
         list.push({
@@ -141,9 +141,9 @@ export function buildPockets(): readonly PocketSpec[] {
   return Object.freeze(list);
 }
 
-/** Читает только текущий кадр `BoxFronts.field` для конкретного очага.
- *  Используется локальный R; только для тлеющих поверхностей допустим приглушённый G.
- *  B и A полностью игнорируются. */
+/** Read the current frame of BoxFronts.field at this pocket.
+ *  Use local red. Allow a small green contribution for smouldering surfaces.
+ *  Ignore blue and alpha. */
 export function samplePocketDrive(
   field: Float32Array,
   pocket: PocketSpec,
@@ -180,7 +180,7 @@ export function samplePocketDrive(
   const g = Number.isFinite(g0) && Number.isFinite(g1) ? clamp01(g0 + (g1 - g0) * f) : 0;
 
   const rEff = r * s * uMask;
-  // Приглушённый вклад тлеющих поверхностей из G (при R=0 и G>0.08 — редкие тусклые угли).
+  // Green alone produces occasional dim embers when R = 0 and G > 0.08.
   const gEff = smoothstep(0.08, 0.55, g) * g * s * uMask * 0.30;
   const drive = rEff > gEff ? rEff : gEff;
 
@@ -194,7 +194,7 @@ export function samplePocketDrive(
   return out;
 }
 
-/** Оценка вертикальной позиции щепки с линейным сопротивлением воздуха. */
+/** Estimate the vertical position under linear drag. */
 function ballisticsY(y0: number, vY0: number, drag: number, tau: number): number {
   const vTerm = GRAVITY / drag;
   return y0 - vTerm * tau + ((vY0 + vTerm) / drag) * (1 - Math.exp(-drag * tau));
@@ -205,7 +205,7 @@ function ballisticsVY(vY0: number, drag: number, tau: number): number {
   return -vTerm + (vY0 + vTerm) * Math.exp(-drag * tau);
 }
 
-/** Кватернион из углов Эйлера (ZYX) напрямую в `out[o..o+3]`, без аллокаций. */
+/** Write a quaternion from ZYX Euler angles to out[o..o+3] without allocating. */
 function writeEulerQuat(
   out: Float32Array,
   o: number,
@@ -225,7 +225,7 @@ function writeEulerQuat(
   out[o + 3] = cx * cy * cz + sx * sy * sz;
 }
 
-/** Кватернион, выравнивающий локальную ось +X вдоль направления `(dx, dy, dz)`. */
+/** Rotate the local +X axis into the direction (dx, dy, dz). */
 function writeDirQuat(out: Float32Array, o: number, dx: number, dy: number, dz: number): void {
   const len = Math.hypot(dx, dy, dz);
   if (len < 1e-6) {
@@ -238,7 +238,7 @@ function writeDirQuat(out: Float32Array, o: number, dx: number, dy: number, dz: 
   const vx = dx / len;
   const vy = dy / len;
   const vz = dz / len;
-  // Поворот вектора (1, 0, 0) в (vx, vy, vz)
+  // Rotate (1, 0, 0) to (vx, vy, vz).
   const dot = vx;
   if (dot < -0.9995) {
     out[o] = 0;
@@ -262,7 +262,7 @@ export interface InstanceBuffers {
   readonly scale: Float32Array;
   readonly state: Float32Array;
   readonly meta: Float32Array;
-  /** Отладочная/тестовая запись идентификатора очага и яруса (опциональна, 0 аллокаций). */
+  /** Optionally record pocket and tier IDs for tests without allocating. */
   readonly pocketIds?: Int16Array;
 }
 
@@ -276,10 +276,10 @@ export interface PopulateStats {
 const SCRATCH_DRIVE: PocketDrive = { active: false, drive: 0, flameRatio: 0, rEff: 0, gEff: 0 };
 
 /**
- * Заполняет переиспользуемые буферы инстансов исключительно по текущему кадру
- * `(field, seconds, scale, upper)`. Полностью детерминирована при любом направлении времени.
+ * Fill the reusable instance buffers from only the current frame
+ * (field, seconds, scale, upper). The result is identical in both time directions.
  *
- * Возвращает точное число живых инстансов (всегда ≤ MAX_INSTANCES_HIGH / LOW).
+ * Return the exact live count, bounded by MAX_INSTANCES_HIGH or MAX_INSTANCES_LOW.
  */
 export function populateInstances(
   quality: Quality,
@@ -318,18 +318,18 @@ export function populateInstances(
   const meta = buf.meta;
   const pocketIds = buf.pocketIds;
 
-  // Первый проход: считаем активные очаги и выбираем разреженные слоты единой композиции.
+  // First pass counts active pockets and selects sparse slots from the shared layout.
   for (let p = 0; p < pockets.length && count < maxInstances; p++) {
     const pk = pockets[p]!;
     const d = samplePocketDrive(field, pk, scale, upper, SCRATCH_DRIVE);
     if (!d.active) continue;
 
-    // Разреженные всплески с паузами — зависят только от `seconds` (идентично при перемотке).
+    // Bursts and pauses depend only on seconds, so rewinding reproduces them.
     const normDrive = clamp01((d.drive - pk.threshold) / Math.max(0.18, 0.58 - pk.threshold));
     const duty = Math.min(0.92, pk.burstDuty + normDrive * 0.24);
     const activeSlots = normDrive > 0.52 ? maxBrandsPerPocket : normDrive > 0.22 ? Math.min(2, maxBrandsPerPocket) : 1;
 
-    // Сохраняем параметры ведущей щепки очага для привязки холодного хвоста.
+    // Keep the lead splinter parameters to position the cooler trail.
     let leadActive = false;
     let leadTau = 0;
     let leadLife = 0;
@@ -347,7 +347,7 @@ export function populateInstances(
     let leadYFloor = 0;
 
     for (let slot = 0; slot < activeSlots && count < maxInstances; slot++) {
-      // На слабых тлеющих участках (R=0, только G) отключаем дополнительные слоты.
+      // Weak smouldering surfaces (R = 0, green alone) get no extra slots.
       if (d.flameRatio < 0.12 && slot > 0) continue;
 
       const cycleLen = 2.05 + hash01(pk.id, slot, 17) * 1.65;
@@ -356,13 +356,13 @@ export function populateInstances(
       const cycleIdx = Math.floor(rel);
       const tau = (rel - cycleIdx) * cycleLen;
 
-      // Окно паузы очага проверяется по моменту отрыва (tLaunch = time - tau).
+      // Test the pocket pause at detachment time (tLaunch = time - tau).
       const tLaunch = time - tau;
       const bPhase = (tLaunch + pk.burstPhase) / pk.burstPeriod;
       const bFrac = bPhase - Math.floor(bPhase);
       if (bFrac > duty && !(slot === 0 && normDrive > 0.72)) continue;
 
-      // На низком G рождаем только редкие циклы.
+      // Emit only on occasional cycles at low green values.
       const cycleRand = hash01(pk.id, slot, cycleIdx * 13 + 7);
       if (d.flameRatio < 0.12 && cycleRand > 0.48) continue;
 
@@ -372,32 +372,32 @@ export function populateInstances(
       const r4 = hash01(pk.id, slot * 3 + 4, cycleIdx * 37 + 23);
       const r5 = hash01(pk.id, slot * 3 + 5, cycleIdx * 41 + 31);
 
-      // Габариты выразительной тонкой щепки (длина X, толщина Y, ширина Z).
-      // Достаточно крупные, чтобы тёмная корка и оранжевое ребро уверенно читались из зала.
+      // A thin splinter extends along X, with thickness on Y and width on Z.
+      // Keep the dark crust and orange edge distinguishable from the seats.
       const length = 0.21 + r1 * 0.14;
       const thick = 0.020 + r2 * 0.014;
       const width = 0.072 + r3 * 0.048;
       const halfDiag = 0.5 * Math.hypot(length, thick, width) + 0.025;
 
-      // Начальная точка — строго на внутренней деревянной кромке ложи с достаточным отступом внутрь зала,
-      // чтобы вращающаяся щепка (halfDiag) никогда не задевала собственный парапет.
+      // Start at the inner wood edge, far enough into the hall for the rotating
+      // splinter to clear its own parapet by half its diagonal (halfDiag).
       const tanOffset = (r4 - 0.5) * 0.24;
       const startX0 = pk.xLip + pk.tx * tanOffset;
       const startZ0 = pk.zLip + pk.tz * tanOffset;
       const y0 = pk.yRail + 0.04 + r5 * 0.09;
 
-      // Баллистика с тяжестью и сопротивлением воздуха.
+      // Motion under gravity and drag.
       const drag = 2.65 + r2 * 1.40;
       const dragH = 1.65 + r3 * 0.90;
-      // Преимущественно вниз: небольшой начальный толчок или сразу падение.
+      // Mostly down, with a small initial kick or an immediate drop.
       const vY0 = -0.15 + r1 * 0.85;
-      const vIn = 0.58 + r4 * 0.68; // уверенный отрыв внутрь зрительного зала
-      const vTan = 0.06 + r5 * 0.18; // лёгкий снос тягой вдоль +Z от сцены
+      const vIn = 0.58 + r4 * 0.68; // Separate cleanly from the rail into the hall.
+      const vTan = 0.06 + r5 * 0.18; // A slight draught along +Z carries it away from the stage.
       const flutterFreq = 3.2 + r3 * 3.8;
       const flutterAmp = 0.028 + r4 * 0.026;
       const nominalLife = 1.35 + r5 * 1.05;
 
-      // Консервативный расчёт безопасной высоты над нижним парапетом / партером.
+      // Conservative clearance above the next rail or the stalls.
       const endIn = halfDiag + 0.055 + (vIn / dragH) * (1 - Math.exp(-dragH * nominalLife));
       const endX = startX0 + pk.nx * endIn + pk.tx * (vTan * nominalLife);
       const endZ = startZ0 + pk.nz * endIn + pk.tz * (vTan * nominalLife);
@@ -409,7 +409,7 @@ export function populateInstances(
       let life = nominalLife;
       if (y0 <= yFloor) continue;
       if (ballisticsY(y0, vY0, drag, nominalLife) < yFloor) {
-        // 10 итераций бисекции (0 аллокаций) для точного времени достижения безопасной отметки.
+        // Ten bisection steps find when the particle reaches that height, without allocations.
         let lo = 0.0;
         let hi = nominalLife;
         for (let iter = 0; iter < 10; iter++) {
@@ -423,7 +423,7 @@ export function populateInstances(
       if (life < 0.25 || tau < 0 || tau >= life) continue;
 
       const ageNorm = tau / life;
-      // Горизонтальный вылет строго ≥ halfDiag + 0.035 м внутрь зала — ни одна вершина не задевает свой парапет.
+      // Keep horizontal travel at least halfDiag + 0.035 m into the hall so all vertices clear the rail.
       const minInClear = halfDiag + 0.035;
       const decayH = 1 - Math.exp(-dragH * tau);
       const inDist = Math.max(
@@ -436,7 +436,7 @@ export function populateInstances(
       const wy = Math.max(yFloor, ballisticsY(y0, vY0, drag, tau));
       const wz = startZ0 + pk.nz * inDist + pk.tz * tanDrift;
 
-      // Энергичный 3D-кувырок в воздухе (угловые скорости 3.5..9.5 рад/с).
+      // Tumble in three dimensions at 3.5–9.5 rad/s.
       const spinX = (r1 > 0.5 ? 1 : -1) * (3.6 + r2 * 4.8);
       const spinY = (r3 > 0.5 ? 1 : -1) * (2.4 + r4 * 4.1);
       const spinZ = (r5 > 0.5 ? 1 : -1) * (4.2 + r1 * 5.2);
@@ -444,7 +444,7 @@ export function populateInstances(
       const ay = r2 * 6.283 + spinY * tau;
       const az = r3 * 6.283 + spinZ * tau;
 
-      // Появление у кромки, затем охлаждение и полное растворение до нижнего парапета/партера.
+      // Appear at the edge, cool and fade completely before the lower rail or seats.
       const fadeIn = smoothstep(0.0, 0.05, ageNorm);
       const fadeOut = 1 - smoothstep(0.74, 1.0, ageNorm);
       const alpha = fadeIn * fadeOut;
@@ -493,7 +493,7 @@ export function populateInstances(
       }
     }
 
-    // Холодный хвост за ведущей падающей щепкой очага (строго выше самой щепки).
+    // The cool trail always stays above the falling lead splinter.
     const wantTail = high || (pk.id & 1) === 0;
     if (wantTail && leadActive && count < maxInstances && leadTau > 0.085 && leadTau < leadLife * 0.86) {
       const tauTail = leadTau - 0.080;
@@ -511,7 +511,7 @@ export function populateInstances(
       const tyPos = Math.max(leadYFloor + 0.04, ballisticsY(leadY0, leadVY0, leadDrag, tauTail));
       const tzPos = pk.zLip + pk.nz * inDist + pk.tz * tanDrift;
 
-      // Ориентация вдоль мгновенного вектора скорости
+      // Align with the instantaneous velocity.
       const vx = pk.nx * leadVIn * Math.exp(-leadDragH * tauTail) + pk.tx * leadVTan * Math.exp(-1.3 * tauTail);
       const vy = ballisticsVY(leadVY0, leadDrag, tauTail);
       const vz = pk.nz * leadVIn * Math.exp(-leadDragH * tauTail) + pk.tz * leadVTan * Math.exp(-1.3 * tauTail);
@@ -542,8 +542,8 @@ export function populateInstances(
       }
     }
 
-    // Мелкая конвективная пыль: единый выбор очагов `pk.id % 4 === 1` на обоих качествах,
-    // и на high дополнительно `pk.id % 4 === 3` (low ⊆ high).
+    // Rising ash uses pockets with pk.id % 4 === 1 at both detail levels.
+    // High detail also includes pk.id % 4 === 3, keeping all low-detail pockets.
     const wantDust = (pk.id & 3) === 1 || (high && (pk.id & 3) === 3);
     if (wantDust && d.flameRatio > 0.20 && count < maxInstances) {
       const dCycle = 1.45 + hash01(pk.id, 91, 3) * 0.95;
@@ -595,7 +595,7 @@ export function populateInstances(
   return count;
 }
 
-/** Применяет кватернион `q` и масштаб `(sx, sy, sz)` к локальной вершине `(lx, ly, lz)`. */
+/** Apply quaternion q and scale (sx, sy, sz) to local vertex (lx, ly, lz). */
 export function transformLocalVertex(
   lx: number,
   ly: number,

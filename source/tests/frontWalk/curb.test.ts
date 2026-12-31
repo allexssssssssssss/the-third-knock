@@ -9,7 +9,7 @@ import {walkTarget} from '../../src/walkTarget';
 import {footRoute} from '../../src/footRoute';
 import {frontEntries,frontStrip,openKnots,frontKnots,frontTread,canStroll} from '../../src/frontWalk';
 
-const game=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:false},()=>{});
+const game=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:false},()=>{});
 game.pair.input={...NIGHT,work:'hire',fabric:'treated'};
 assert.ok(game.pair.run('smoke-first'));
 game.pair.seek(LAST_TICK);

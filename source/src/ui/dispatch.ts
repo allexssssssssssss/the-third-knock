@@ -4,20 +4,19 @@ import {measureCost} from '../contracts';
 import {TearOff} from '../app/dispatch';
 import type {Game} from '../app/session';
 import type {Stage} from '../director/stage';
-import {l} from './print';
 
 export function orderSlip(sent:boolean,site:'store'|'attic'='store'){
  const loft=site==='attic';
- const label=loft?sent?l('Отменить кладку стены','Undo the masonry wall'):l('Поднимите шнур или нажмите, чтобы возвести стену','Raise the line or press to build the wall'):sent?l('Вернуть запас на сцену','Bring the spares back'):
-  l('Потяните бирку вниз или нажмите, чтобы вывезти запас на склад','Pull the tag down or press to move the spares into storage');
+ const label=loft?sent?'Undo the masonry wall':'Raise the line or press to build the wall':sent?'Bring the spares back':
+  'Pull the tag down or press to move the spares into storage';
  const price=measureCost[site];
- const action=sent?l('Вернуть · +'+price,'Undo · +'+price):loft?l('Стена · '+price+' монет','Wall · '+price+' coins'):l('На склад · '+price+' монет','Send · '+price+' coins');
- return '<button id="dispatch" data-order="'+site+'" type="button" class="'+(sent?'sent':'intact')+'" title="'+label+'" aria-label="'+label+' · '+price+l(' монет',' coins')+'">'+
+ const action=sent?('Undo · +'+price):loft?('Wall · '+price+' coins'):('Send · '+price+' coins');
+ return '<button id="dispatch" data-order="'+site+'" type="button" class="'+(sent?'sent':'intact')+'" title="'+label+'" aria-label="'+label+' · '+price+' coins'+'">'+
   '<svg viewBox="0 0 34 32" width="34" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
    (sent?'<path d="M11 8l-5 5 5 5m-4-5h12a6 6 0 0 1 0 12h-2"/>':
     '<path d="M17 5v19m-7-7 7 7 7-7"/>')+'</svg>'+
    (loft&&!sent?'<i class="course-mark" aria-hidden="true"></i>':'')+
-  '<span aria-hidden="true"><b>'+action+'</b><strong><u class="pin-coin"></u>'+price+'</strong><i>'+(loft?l('Тяните вверх','Pull up'):l('Тяните вниз','Pull down'))+'</i><em>'+l('Отпустите','Release')+'</em></span>'+
+  '<span aria-hidden="true"><b>'+action+'</b><strong><u class="pin-coin"></u>'+price+'</strong><i>'+(loft?'Pull up':'Pull down')+'</i><em>'+'Release'+'</em></span>'+
   '</button>'
 }
 
@@ -64,7 +63,7 @@ export function showOrder(stage:Stage,g:Game,w:number,h:number){
    target.hidden=remaining<27;
    if(g.dispatchPull!==null){
     const label=button.querySelector<HTMLElement>('span i')!;
-    const progress=l('Вверх · ','Pull up · ')+Math.min(99,Math.floor(100*(1-remaining/span)))+'%';
+    const progress='Pull up · '+Math.min(99,Math.floor(100*(1-remaining/span)))+'%';
     if(label.textContent!==progress)label.textContent=progress
    }
   }
@@ -124,8 +123,7 @@ export function bindOrder(root:HTMLElement,g:Game,draw:()=>void,command:(key:str
   else{
    draw();
    if(!o.sent&&o.input===g.pair.input&&available(o.button)&&site()==='attic'&&!o.drag.tap)
-    message(l('Стена не построена. Монеты на месте. Тяните прямо вверх или нажмите на кольцо.',
-     'Wall not built. No coins spent. Pull straight up or tap the ring.'))
+    message('Wall not built. No coins spent. Pull straight up or tap the ring.')
   }
  });
  for(const type of ['pointercancel','lostpointercapture'] as const)root.addEventListener(type,e=>{

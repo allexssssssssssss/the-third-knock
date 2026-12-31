@@ -25,12 +25,12 @@ export function examine(samples:Float32Array,millis:number){
 }
 
 // Milli-units of the model. Only numerical zero may be printed as silence.
-export function reading(rms:number,ru:boolean){
-  if(rms===0)return ru?'0 · тишина':'0 · silent';
+export function reading(rms:number){
+  if(rms===0)return '0 · silent';
   const n=rms*1000;
   const digits=Math.max(0,2-Math.floor(Math.log10(n)));
   const text=digits>8?n.toExponential(2):n.toFixed(digits);
-  return ru?text.replace('.',','):text;
+  return text;
 }
 
 // Signed, strictly increasing and shared by both materials and both views.

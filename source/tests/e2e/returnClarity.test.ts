@@ -10,18 +10,18 @@ import {finish,resultLabel} from '../../src/ui/pair';
 import {setLang,type Lang} from '../../src/ui/print';
 
 function result(input:Partial<Inputs>){
- const g=new Game({quick:true,premiere:true,replay:false},{lang:'ru',quality:'low',audio:false,stable:true},()=>{},()=>{},true);
+ const g=new Game({quick:true,premiere:true,replay:false},{lang:'en',quality:'low',audio:false,stable:true},()=>{},()=>{},true);
  g.pair.input={...NIGHT,...input};g.begin();g.pair.guess='smoke-first';assert.ok(g.run());
  g.pair.seek(end);g.end();g.step(4.45);assert.equal(g.overlay,'finish');
  return g
 }
-function bilingual(read:(lang:Lang)=>void){
+function checkDocument(read:(lang:Lang)=>void){
  const before=Object.getOwnPropertyDescriptor(globalThis,'document');
  Object.defineProperty(globalThis,'document',{configurable:true,value:{documentElement:{}}});
  try{
-  for(const lang of ['ru','en'] as const){setLang(lang);read(lang)}
+  setLang('en');read('en')
  }finally{
-  setLang('ru');
+  setLang('en');
   if(before)Object.defineProperty(globalThis,'document',before);
   else Reflect.deleteProperty(globalThis,'document')
  }
@@ -32,7 +32,7 @@ function page(g:Game,lang:Lang){
  assert.ok(above.length<html.length);
  assert.match(above,/data-act="survey"/);
  assert.equal(above.includes('data-act="encore"'),g.pair.choice.saved);
- assert.doesNotMatch(above,/Reopening uncertain|Исход под вопросом|undefined|NaN/);
+ assert.doesNotMatch(above,/Reopening uncertain|undefined|NaN/);
  return above
 }
 
@@ -45,15 +45,14 @@ test('An intact hall and roof cannot hide a hole in the lowered curtain on the s
  assert.equal(Math.round(1000*getRunTelemetry(r)!.breach[end]),226);
  const other=result({work:'delay',care:'repair',water:'pump'});
  assert.equal(other.pair.choice.estimate.cost,40);
- bilingual(lang=>{
-  const en=lang==='en',body=page(g,lang);
-  assert.match(body,en?/<h2>Fire curtain burned through<\/h2>.*floor.*22\.6%.*wasn’t contained.*can’t return/:
-   /<h2>Противопожарный занавес прогорел<\/h2>.*пола.*22,6%.*не локализован.*не вернётся/);
-  assert.match(body,en?/miss the 16 August premiere.*6 September, 21 days late/:/16 августа не состоялась бы.*6 сентября.*21 дн/);
-  assert.doesNotMatch(body,/over budget|превышен бюджет|roof heat|нагрев кровли/i);
-  assert.match(page(other,lang),en?/23\.5%/:/23,5%/);
-  assert.match(companyOutcome(r,g.pair.base),en?/left can be repaired/:/Слева здание можно отремонтировать/);
-  assert.match(companyOutcome(r,r),en?/both fire curtains/:/оба занавеса/);
+ checkDocument(lang=>{
+  const body=page(g,lang);
+  assert.match(body,/<h2>Fire curtain burned through<\/h2>.*floor.*22\.6%.*wasn’t contained.*can’t return/);
+  assert.match(body,/miss the 16 August premiere.*6 September, 21 days late/);
+  assert.doesNotMatch(body,/over budget|roof heat/i);
+  assert.match(page(other,lang),/23\.5%/);
+  assert.match(companyOutcome(r,g.pair.base),/left can be repaired/);
+  assert.match(companyOutcome(r,r),/both fire curtains/);
   assert.equal(page(g,lang),body)
  });
  assert.equal(g.pair.choice,r);assert.equal(g.pair.tick,end)
@@ -65,31 +64,29 @@ test('Keeping the venue and meeting the opening date are independent, including 
  assert.deepEqual([onTime,late,same,short].map(g=>g.pair.choice.estimate.cost),[62,32,10,10]);
  assert.ok(onTime.pair.choice.saved&&late.pair.choice.saved);
  assert.equal(same.pair.verdict,'nothing');assert.equal(short.pair.verdict,'nothing');
- bilingual(lang=>{
-  const en=lang==='en';
+ checkDocument(lang=>{
   assert.match(page(onTime,lang),/data-goal="won"/);
-  assert.doesNotMatch(page(onTime,lang),/6 September|6 сентября|days late|Новая дата/);
-  assert.match(page(late,lang),en?/after repairs.*miss the 16 August premiere.*6 September/:/ремонта.*16 августа.*6 сентября/);
+  assert.doesNotMatch(page(onTime,lang),/6 September|days late/);
+  assert.match(page(late,lang),/after repairs.*miss the 16 August premiere.*6 September/);
   assert.match(page(late,lang),/data-goal="missed"/);
-  assert.match(page(same,lang),en?/both designs.*Stage lost/:/в обоих проектах.*Сцена утрачена/);
-  assert.match(page(short,lang),en?/Same fire, later opening.*23 August, 7 days late/:/Тот же пожар, премьера позже.*23 августа.*7 дн/);
+  assert.match(page(same,lang),/both designs.*Stage lost/);
+  assert.match(page(short,lang),/Same fire, later opening.*23 August, 7 days late/);
   assert.equal(missedOpening(onTime.pair.choice),'');
-  short.mode='salvage';assert.doesNotMatch(finish(short),/23 August|23 августа|class="outcomes"/);short.mode='pair'
+  short.mode='salvage';assert.doesNotMatch(finish(short),/23 August|class="outcomes"/);short.mode='pair'
  })
 });
 
 test('A delay belongs to its own column even for reversed or identical designs',()=>{
  const late=simulate({...NIGHT,work:'delay',fabric:'treated'}),due=simulate({...NIGHT,fabric:'treated'});
  assert.equal(late.estimate.cost,due.estimate.cost);
- bilingual(lang=>{
-  const en=lang==='en';
-  assert.match(planDates(late,false),en?/6 September.*21 days late/:/6 сентября.*21 дн/);
-  assert.match(planDates(due,true),en?/16 August.*on time/:/16 августа.*в срок/);
+ checkDocument(lang=>{
+  assert.match(planDates(late,false),/6 September.*21 days late/);
+  assert.match(planDates(due,true),/16 August.*on time/);
   assert.equal(planDates(due,false),'');
-  assert.match(companyOutcome(due,late),en?/right is 21 days later/:/справа на 21 дн/);
-  assert.match(companyOutcome(late,due),en?/left is 21 days later/:/слева на 21 дн/);
-  assert.match(companyOutcome(late,late),en?/Both plans miss/:/Обе премьеры/);
-  assert.doesNotMatch(companyOutcome(due,due),/miss|позже|отложены/)
+  assert.match(companyOutcome(due,late),/right is 21 days later/);
+  assert.match(companyOutcome(late,due),/left is 21 days later/);
+  assert.match(companyOutcome(late,late),/Both plans miss/);
+  assert.doesNotMatch(companyOutcome(due,due),/miss/)
  })
 });
 
@@ -97,12 +94,12 @@ test('Each fallback names the actual final blocker without manufacturing a hole'
  // Named edge cases are isolated copies. Only the three real outcomes above
  // are expected with the standard affordable opening-night inputs.
  const g=result({work:'hire',fabric:'treated'}),r=g.pair.choice,f=r.at(end),raw=getRunTelemetry(r)!;
- const names:Record<ReturnState,[string,string]>={
-  return:['Пожар локализован','Fire contained'],stage:['Сцена утрачена','Stage lost'],
-  hall:['Зал утрачен','Hall lost'],roof:['Крыша утрачена','Roof lost'],
-  breach:['Противопожарный занавес прогорел','Fire curtain burned through'],fire:['Огонь ещё силён','Fire still too strong'],
-  hotHall:['В зале слишком жарко','Hall still too hot'],hotRoof:['Крыша перегрета','Roof still too hot'],
-  waiting:['Локализация ещё не подтверждена','Containment unconfirmed']
+ const names:Record<ReturnState,string>={
+  return:'Fire contained',stage:'Stage lost',
+  hall:'Hall lost',roof:'Roof lost',
+  breach:'Fire curtain burned through',fire:'Fire still too strong',
+  hotHall:'Hall still too hot',hotRoof:'Roof still too hot',
+  waiting:'Containment unconfirmed'
  };
  for(const why of Object.keys(names) as ReturnState[]){
   const zones=structuredClone(f.zones);
@@ -115,15 +112,15 @@ test('Each fallback names the actual final blocker without manufacturing a hole'
   if(why==='breach')breach[end]=.00001;
   registerRunTelemetry(trial,{...raw,fire,breach});
   g.pair.choice=trial;assert.equal(returnState(trial),why);
-  bilingual(lang=>{
-   const name=names[why][lang==='en'?1:0];
+  checkDocument(lang=>{
+   const name=names[why];
    assert.equal(reasonForReturn(trial),name);
    if(g.pair.verdict==='smoulder'){
     assert.equal(resultLabel(g),name);
     const detail=containmentDetail(trial);
-    if(why==='breach')assert.match(detail,/less than 0\.1%|менее 0,1%/);
-    else assert.doesNotMatch(detail,/прогорел|burned through|%/);
-    if(why==='waiting')assert.match(detail,/2 seconds|2 с подряд/)
+    if(why==='breach')assert.match(detail,/less than 0\.1%/);
+    else assert.doesNotMatch(detail,/burned through|%/);
+    if(why==='waiting')assert.match(detail,/2 seconds/)
    }
   })
  }

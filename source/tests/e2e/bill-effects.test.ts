@@ -71,10 +71,10 @@ test('Custom joints have their own live reference and do not inherit an apparent
 
 test('A paid measured gap is attributed only after two observed stops with work as the only edit',()=>{
  const d=new DropTest();d.configure({...NIGHT});
- assert.match(dropLead(d),/вниз/);d.go();assert.doesNotMatch(dropLead(d),/вниз/);
- d.advance(10);assert.match(dropLead(d),/поднимите/);assert.equal(d.carpenterCost,null);
+ assert.match(dropLead(d),/down/);d.go();assert.doesNotMatch(dropLead(d),/down/);
+ d.advance(10);assert.match(dropLead(d),/Raise/);assert.equal(d.carpenterCost,null);
  d.configure({...NIGHT,work:'hire'});assert.equal(d.carpenterCost,null);d.pull(1);
- assert.equal(d.carpenterCost,30);assert.match(stopReport(d)[1],/30.*1,52/);
+ assert.equal(d.carpenterCost,30);assert.match(stopReport(d)[1],/30.*1\.52/);
  d.configure({...NIGHT,work:'delay'});assert.equal(d.carpenterCost,null);
  d.configure({...win});assert.equal(d.carpenterCost,null);
  d.configure({...NIGHT},true);d.pull(1);d.configure({...win});d.pull(1);assert.equal(d.carpenterCost,null);

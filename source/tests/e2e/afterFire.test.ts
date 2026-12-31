@@ -8,7 +8,7 @@ import {impulse} from '../../src/audio/impulse';
 import {examine,bounds} from '../../src/phonautograph/measurement';
 import {thirdEcho} from '../../src/thirdEcho';
 
-function completed(change:Partial<Inputs>={},lang:'en'|'ru'='en'){
+function completed(change:Partial<Inputs>={},lang:'en'='en'){
  const g=new Game({quick:true,replay:false,premiere:true},{lang,quality:'low',audio:false,stable:true},()=>assert.fail());
  g.pair.input={...NIGHT,...change};
  assert.ok(g.pair.run('smoke-first'));
@@ -69,12 +69,13 @@ test('lab and trial are undisturbed, even when A displayed history before the en
 });
 
 test('the non-audio comparison names both outcomes without asserting a win',()=>{
- for(const lang of ['en','ru'] as const){
+ {
+  const lang='en' as const;
   const g=completed({attic:'partition'},lang);
   const before=JSON.stringify(g),markup=phonautograph(g);
   assert.match(markup,/ph-replies/);
-  assert.match(markup,lang==='ru'?/отзвук от крыши/:/faint roof echo/);
-  assert.match(markup,lang==='ru'?/Удар без эха/:/No echo/);
+  assert.match(markup,/faint roof echo/);
+  assert.match(markup,/No echo/);
   assert.doesNotMatch(markup,/lining:relic|1857|autoplay|<audio/);
   assert.equal(markup.match(/<b>A \+ B<\/b>/g)?.length,2);
   assert.equal(JSON.stringify(g),before)

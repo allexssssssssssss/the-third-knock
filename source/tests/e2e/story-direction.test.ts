@@ -8,7 +8,7 @@ import {NIGHT} from '../../src/contracts';
 
 const theatre=(quick=false,events:SoundEvent[]=[])=>new Game(
  {quick,cinema:!quick,replay:false,premiere:quick},
- {quality:'low',lang:'ru',audio:false,stable:true},id=>events.push(id));
+ {quality:'low',lang:'en',audio:false,stable:true},id=>events.push(id));
 
 test('Opening / forward and reverse frames are arrested at the last position above the seats',()=>{
  for(const t of [1.8,2,2.4,2.8,3.06,3.4,3.54])assert.equal(heldFall(t),LAMP_HOLD);
