@@ -1,0 +1,77 @@
+THE THIRD KNOCK
+What if we had built it differently?
+
+Help me create an original 12 Days of Astra entry with Astra 6.3. Design a first-person 3D investigation for the browser, set inside the lost Salle Le Peletier, home of the Paris Opera. It was built to be temporary. It opened in 1821 and burned on the night of 28–29 October 1873. Fifty-two years separate a carpenter’s decision from the fire.
+
+Let me see two fates of one theatre from the same seat. One is history. I build the other with my hands. First let me fall in love with the room. Then let me lose it. Only then can I change the past.
+
+On this first turn, act as my game director and technical lead. Check available evidence, challenge weak ideas, propose a plan and stop for discussion. Do not write project code, install tools, start agents or publish anything yet. If files or internet access are missing, work from this brief and say what still needs checking.
+
+THE FIRST PASS
+
+Open the game with six to eight seconds of catastrophe that read on mute. A chandelier falls through smoke. It stops a hand’s breadth above the floor. Dust keeps moving. With my first step the wall of boxes becomes my floor. Chains still hang towards the stalls. Close on a nick in charred wood. As my finger runs across the nick, the wood beneath it becomes fresh timber in 1821. No logo.
+
+Stretch the traditional three knocks that open a French theatre performance across the story. A wooden staff, a family work ledger and a carpenter’s mark pass through human hands. Let me recognise the person by their hands and the work by the traces it leaves. The family, this particular staff, the walk on the wall and the frozen disaster are inventions.
+
+1. The carpenter, 1821. I snap a chalk line at the boundary between stage and house. I nick the unfinished handrail of the nearest box. The first knock lifts sawdust. As I run my hand over the drawing, the auditorium grows around that rail. Gilding dulls, crimson velvet wears thin. Glimpses of life hang in time. A silhouette in the wings, a hand on the rail, a spectator’s shadow just before curtain up.
+
+2. The working theatre, then 1873. The same hand has aged. It passes the staff to a stagehand of the next generation. The second knock leaves a trace on soot-blackened paper. There is no audience on the night of the fire. I control time, follow a hemp rope up the boxes and walk under the dome. My footing turns while gravity keeps its direction. I align an archival section with the room and mark where I think smoke could enter the house.
+
+In 1860, architect Émile Trélat described hearing the prompter at the rosette over the chandelier so clearly that it interfered with the singing. He also imagined colouring the air to see it pass from the stage over the audience towards the shaft. Let me test the two ideas separately. The voice tells me where to look. Airflow, smoke movement and structural loss each need their own evidence.
+
+Bring me back to the stalls. A witness quoted in L’Illustration reported reaching the orchestra around half past midnight through thick smoke. Let me remember that view and release time. The chandelier drops, the roof gives way and dawn reveals the ruins of the room I knew. The fall of the chandelier is staged. The precise cause of ignition remains uncertain. The library was saved and the archives had already moved. Even in history, different parts of the theatre met different fates.
+
+3. The investigator, a descendant. From the same viewpoint I find the nick and strike the surviving fragment. I see the contact. The familiar long reply is gone. Now I can move my chalk line on the drawing. Until this moment I could investigate, predict and scrub through events, but my first pass always ended in the historical loss of the house. After the third knock never make me repeat the prologue.
+
+HISTORY IN THE INTERFACE
+
+Use the family ledger for historical notes. When I notice a detail, show one short dated line. At the stage opening in 1855 I read Castil-Blaze’s warning, “Beware of fire! It would be terrible.” Eighteen years to go. This is a contemporary opinion. At the chandelier reveal Trélat’s account. Near the orchestra give me the eyewitness report. After the third knock I open the same leaf with the warning. This time I can draw a different line on it.
+
+If I open a leaf, freeze both timelines. Show a short original excerpt, translation, author, date, page or issue, source link and one sentence on the limits of the evidence. Label testimony, analogy, calculation and invention distinctly. Close without changing time, view or choices. Collect the notes in the final dossier. No compulsory pop-ups, history quizzes or spoilers.
+
+CHANGING THE PAST
+
+Give me a budget and an opening date. The hall actually opened on 16 August 1821, seven months late. I can open even later, pay another craftsperson or accept a specific unfinished job. Show it in the joinery. In my first experiment, I decide whether the crew finishes fitting a guide for a protective screen at the stage opening. Extra hands change the amount of work completed. Once the job is done another worker changes nothing. Construction sets the possibilities. Over decades the mechanism can be inspected, repaired or neglected. On the night of the fire I can see which mark it reaches. This particular screen is a proposed alternative for Le Peletier. Check what is known about the actual opening.
+
+Let me make a falsifiable prediction. Will the screen reach my chalk mark before smoke first reaches the box? What is happening on the stage at that instant? Consider other choices such as scenery fabric, the finish inside the house or access for maintenance. Check when each was plausible. Start with one legible experiment. Allow later combinations.
+
+One time handle moves both runs. Same vantage point, same instant, same scale. Let me wipe between versions, hold time still and find the first divergence. Vary one input first. Hold the assumed ignition scenario, camera, exposure, other inputs and random sequence constant. Replays must be reproducible. Let a change have no effect when appropriate.
+
+Compute the state of the mechanism, tracer transport and a separate estimate of heat exposure by building zone. Use model events to trigger authored destruction sequences. Explain assumptions, damage criteria and sensitivity to uncertain inputs. Clear air in one box cannot establish that the roof held. In the comparison, run both versions through the same model. Check the baseline against known milestones and show discrepancies with the historical record.
+
+Make victory possible. Under a stated scenario the fire may be contained locally and both stage and house retained for performances after repairs. Test whether that outcome is reachable. Label a speculative ending as fiction where evidence runs out. Never claim to have proved how the real theatre could have been saved.
+
+Give me partial outcomes. I bought time but still lost the house. The stage was lost but the boxes survived. The building stands but sounds different. Or the temporary theatre was dismantled in time and I find neatly numbered beams where ashes once lay. Dismantling is a decision before the fire. Let the present day appear only for three to five seconds in the happy ending. Someone puts away a phone before the performance. Under their fingertips on the rail is my nick.
+
+SEEING SOUND
+
+Design for silent viewing on a phone. Borrow the idea of the 1857 phonautograph. A stylus draws a pale trace in soot. The hand has already lifted. The line is still trembling. Compare original and altered rooms on two strips at the same scale, with the same strike, receiver position and stage opening in performance configuration. Let me move the receiver from a box to the rosette and repeat. In the ruins the direct strike remains while the familiar pattern of reflections disappears. No glowing waves. The instrument here is an artistic device. Distinguish the audible response, its visual trace and any judgement of acoustic quality. When sound is enabled the same model must work in mono.
+
+Give me one two-sided keepsake. On the front, an image of my theatre in the style of an old photograph, permanently marked as an alternative history. On the back, my decisions, cost, schedule, first divergence, what survived, uncertainty and sources. Keep the historical comparison available.
+
+YOUR FIRST REPLY
+
+Describe the first five seconds, the first meaningful action and the last shot. Plan a three-to-four-minute journey to the first comparison and a thirty-second fast route in the same build. Even the short route must pass through the historical loss and the third knock.
+
+Design the smallest useful test with one stage opening, one box, one mechanism and two synchronised histories. Explain how paying for work leads to a visible difference. Include identical and intermediate settings, a rewind test and a silent phone test. Show one historical note collapsed and expanded. Name the three biggest risks and what to cut first.
+
+If a workstation is available, check CPU, RAM, GPU, VRAM, disk, Node.js, npm, Git, Blender, compression tools, FFmpeg, browser testing and access to the competition rules, all read-only. Propose a division of labour and two independent reviews in Antigravity if available. One tests reproducibility, the other watches the opening on a muted phone. Keep art direction on demand. Capture the film from the working build. Keep the prompts actually used, Astra’s contribution, sources and a failed approach with its correction. End with the few decisions that need my input.
+
+STARTING REFERENCES
+
+Paris Opera, history of the Salle Le Peletier
+https://www.operadeparis.fr/apropos/histoire/salle-le-peletier
+Debret’s design, longitudinal section, plate 19
+https://commons.wikimedia.org/wiki/File:Salle_Le_Peletier_-_elevation_and_long_section_-_CC_Meade_1991_p51.jpg
+Castil-Blaze, L’Académie impériale de musique, 1855, vol. II, p. 172
+https://archive.org/download/lacadmieimpr02cast/lacadmieimpr02cast.pdf#page=180
+Émile Trélat, Le Théâtre et l’architecte, 1860, printed pp. 52–54 and 60–61
+https://archive.org/download/lethatreetlarch00trgoog/lethatreetlarch00trgoog.pdf#page=67
+L’Illustration, 8 November 1873, testimony of Lanet
+https://readingroo.ms/4/7/6/8/47680/47680-h/47680-h.htm
+Revue et Gazette musicale de Paris, 2 November 1873
+https://artlyrique.fr/dicos/Opera%20Le%20Peletier.html
+Fire curtain and natural smoke vent area on a different theatre stage, 2018
+https://kifsejournal.or.kr/upload/pdf/KIFSE-2018-32-6-007.pdf#page=1
+Scott de Martinville’s phonautograph
+https://www.napoleon.org/histoire-des-2-empires/objets/phonautographe-dedouard-leon-scott-de-martinville/

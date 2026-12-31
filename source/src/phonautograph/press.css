@@ -1,0 +1,221 @@
+.spread.acoustic:has(.phonautograph){
+  width:min(1090px,96vw);max-height:95dvh;
+  --ph-gutter:clamp(16px,2.5vw,35px);
+  --ph-red:#7c291c;--ph-line:#9863388c;
+}
+.spread.acoustic:has(.phonautograph) .dismiss{top:9px;right:10px;width:42px;height:42px}
+.spread.acoustic:has(.phonautograph) .pages{
+  padding:15px var(--ph-gutter) 12px;margin-top:61px;min-height:0;
+  border-top:1px solid var(--ph-line);scroll-padding:8px;
+}
+.phonautograph{
+  --lane:clamp(88px,13.5vh,138px);--axis:34px;
+  color:#382415;font:500 15px/1.38 var(--sans);font-variant-numeric:tabular-nums;
+}
+.phonautograph .ph-title{
+  position:absolute;inset:0 65px auto var(--ph-gutter);height:60px;
+  display:flex;align-items:center;gap:16px;
+}
+.phonautograph h2{font:600 39px/1 var(--serif);margin:0;letter-spacing:-.025em}
+.phonautograph .ph-title>span{color:var(--ph-red);letter-spacing:.18em;font-weight:700;border-inline:1px solid var(--ph-line);padding-inline:12px}
+.phonautograph button{min-height:44px;font:700 15px/1.2 var(--sans);padding:6px 15px;color:#552819}
+.phonautograph button:hover:not(:disabled){background-color:#b58a593d}
+.phonautograph button:focus-visible,.phonautograph summary:focus-visible,
+.phonautograph .ph-slide:focus-visible,.spread.acoustic:has(.phonautograph) .dismiss:focus-visible{outline:3px solid #125272;outline-offset:3px;z-index:4}
+.phonautograph .ph-slide:focus-visible{outline-color:#ffd69b}
+.phonautograph [data-act=sound]{margin-left:auto;border:1px solid var(--ph-line);color:var(--ph-red)}
+.phonautograph .ph-options,.phonautograph .ph-options>div{display:flex;align-items:stretch}
+.phonautograph .ph-options{gap:16px;justify-content:space-between}
+.phonautograph .ph-options>div{gap:0;align-items:center}
+.phonautograph .ph-options b{font:600 25px/1 var(--serif);color:var(--ph-red);padding-right:14px;white-space:nowrap}
+.phonautograph .ph-options button{border:1px solid var(--ph-line);margin-left:-1px;min-width:94px}
+.phonautograph .ph-options button[aria-pressed=true]{background:#7c291c;color:#fff4dc}
+.phonautograph .ph-options button[aria-pressed=true]:hover{background:#642014}
+.phonautograph .ph-condition{margin:10px 0 13px;color:#543c28}
+.phonautograph .ph-case{
+  display:grid;grid-template-columns:141px minmax(0,1fr);gap:13px;
+  background:repeating-linear-gradient(2deg,#eabe8510 0 1px,transparent 1px 5px),
+    linear-gradient(102deg,#382010,#693821 17%,#442414 48%,#542719 83%,#361d12);
+  padding:15px 19px 15px 15px;border:2px solid #321909;border-radius:5px;
+  box-shadow:inset 0 0 0 2px #ab7847,inset 0 0 0 5px #4a2917,inset 0 0 0 6px #b79058,0 3px 6px #49210e57;
+}
+.phonautograph .ph-keys{display:grid;grid-template-rows:var(--lane) var(--lane);gap:var(--axis);align-items:center}
+.phonautograph .ph-keys button{
+  flex-direction:column;gap:3px;min-height:70px;position:relative;color:#29180a;
+  background:linear-gradient(115deg,#b78a51,#f7dd9f 36%,#d6ac6b 69%,#b88644);
+  border:1px solid #290f04;border-radius:4px;
+  box-shadow:inset 0 0 0 2px #ecce90,inset 0 0 0 3px #795023,0 3px 0 #2b1108;
+}
+.phonautograph .ph-keys button:before,.phonautograph .ph-keys button:after{
+  content:"";position:absolute;left:6px;top:calc(50% - 3px);width:6px;height:6px;
+  background:linear-gradient(55deg,#7d5529,#edd292 39%,#321b0b 41% 54%,#f6db97 58%,#774726);
+  border-radius:50%;box-shadow:0 0 0 1px #7e5224;
+}
+.phonautograph .ph-keys button:after{left:auto;right:6px;transform:rotate(70deg)}
+.phonautograph .ph-keys button:focus-visible{outline-color:#ffe7aa}
+.phonautograph .ph-keys button:hover{filter:brightness(1.12)}
+.phonautograph .ph-keys button:active{transform:translateY(2px);box-shadow:inset 0 1px 7px #542810}
+.phonautograph .ph-keys strong{font:600 26px/1 var(--serif);color:#6f2211}
+.phonautograph .ph-keys small{font-size:14px}
+.phonautograph .ph-bed{
+  min-width:0;background:#1a1916;padding:0 14px;
+  box-shadow:0 0 0 2px #af8044,0 0 0 4px #2b160d,inset 0 0 14px #0d0b09;
+}
+.phonautograph .ph-slide{
+  position:relative;cursor:ew-resize;touch-action:pan-y;user-select:none;
+}
+.phonautograph .ph-lane{
+  position:relative;height:var(--lane);
+  background:
+    linear-gradient(90deg,#ddc69624 1px,transparent 1px) 0 0/25% 100%,
+    linear-gradient(90deg,#ddc6960d 1px,transparent 1px) 0 0/calc(100% / 24) 100%,
+    repeating-linear-gradient(0deg,#efd59906 0 1px,transparent 1px 4px),
+    linear-gradient(#121416,#242322 33%,#2d2b27 58%,#191919);
+  box-shadow:inset 1px 0 #bbaa824d,inset -1px 0 #bbaa824d;
+}
+.phonautograph .ph-lane canvas{
+  display:block;width:100%;height:100%;clip-path:inset(0 calc(100% - var(--ph-progress,100%)) 0 0);
+}
+.phonautograph .ph-ruler{
+  position:relative;height:var(--axis);color:#38220e;
+  background:repeating-linear-gradient(90deg,#624321 0 1px,transparent 1px calc(100% / 48)) top/100% 5px no-repeat,
+    repeating-linear-gradient(90deg,#6c4520 0 1px,transparent 1px calc(100% / 24)) bottom/100% 5px no-repeat,
+    linear-gradient(#c39253,#f2d297 42%,#d7ad6f);
+  box-shadow:14px 0 #ba8d53,-14px 0 #ba8d53;
+}
+.phonautograph .ph-ruler span{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  font:700 13px/1 var(--sans);white-space:nowrap;
+}
+.phonautograph .ph-ruler span:last-child{transform:translate(-70%,-50%)}
+.phonautograph .ph-stylus{
+  position:absolute;top:0;left:var(--ph-progress,100%);height:var(--ph-tip,50%);width:0;
+  pointer-events:none;z-index:2;
+}
+.phonautograph .ph-stylus:before{
+  content:"";position:absolute;left:-4px;bottom:0;width:8px;height:100%;
+  background:linear-gradient(90deg,#60544a,#b6b2a5 20%,#fffce9 45%,#928572 70%,#5d5143);
+  clip-path:polygon(0 0,100% 0,80% 72%,50% 100%,20% 72%);transform:skewX(calc(-15deg + 30deg * var(--ph-bias)));transform-origin:bottom;
+}
+.phonautograph .ph-stylus:after{
+  content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:5px;height:5px;
+  background:#fff7cd;border-radius:50%;box-shadow:0 0 0 1px #b5772b;
+}
+.phonautograph .ph-stylus i{
+  position:absolute;top:-5px;left:calc(-48px * var(--ph-bias));height:15px;width:48px;
+  background:linear-gradient(#795124,#f0cf8d 30%,#c6944f 60%,#754723);
+  border:1px solid #3b2211;border-radius:3px 10px 10px 3px;box-shadow:0 2px 2px #08050396;
+}
+.phonautograph .ph-stylus i:before{
+  content:"";position:absolute;left:calc(2px + 23px * var(--ph-bias));z-index:1;top:-3px;width:17px;height:17px;border:1px solid #422811;border-radius:50%;
+  background:linear-gradient(44deg,#825331,#e9c688 42%,#48270e 44% 52%,#f8de9a 55%,#885e28);
+}
+.phonautograph .ph-stylus i:after{content:"";position:absolute;inset:2px 6px;background:repeating-linear-gradient(90deg,#643f21 0 1px,transparent 1px 3px)}
+
+.phonautograph .ph-letter{display:none}
+.phonautograph .ph-field,.phonautograph .ph-hair{position:absolute;inset-block:0;pointer-events:none}
+.phonautograph .ph-field{left:var(--ph-left);width:var(--ph-width);background:#ffe1a226;border-inline:1px solid #f4cd804d}
+.phonautograph .ph-hair{
+  left:var(--ph-x);width:2px;transform:translateX(-1px);
+  background:linear-gradient(#ebba65 0 var(--lane),transparent var(--lane) calc(var(--lane) + var(--axis)),#ebba65 0);
+}
+.phonautograph .ph-hair:before,.phonautograph .ph-hair:after{
+  content:"";width:12px;height:12px;background:#f0c57f;position:absolute;left:-5px;top:-5px;
+  transform:rotate(45deg);border:1px solid #643a11;box-sizing:border-box;
+}
+.phonautograph .ph-hair:after{bottom:-5px;top:auto}
+.phonautograph .ph-tools{display:flex;align-items:center;gap:16px;margin:12px 0 8px}
+.phonautograph .ph-time{min-width:158px;font:600 23px/1.1 var(--serif);color:var(--ph-red)}
+.phonautograph .ph-tools button{border:1px solid var(--ph-line);margin-left:-1px}
+.phonautograph .ph-hint{font-size:14px}
+.phonautograph .ph-readings{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.phonautograph .ph-window{display:grid;grid-template-columns:22px minmax(0,1fr) 102px;gap:8px;align-items:center}
+.phonautograph .ph-window b{color:var(--ph-red);font:600 25px var(--serif)}
+.phonautograph .ph-window span{text-align:right;font-weight:700}
+.phonautograph .ph-window canvas{
+  width:100%;height:clamp(54px,8vh,76px);display:block;border-block:1px solid var(--ph-line);
+  background:linear-gradient(#67402352,#67402352) center/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,#8c5d292c 0 1px,transparent 1px 12.5%),#f9edd0;
+}
+.phonautograph .ph-result{font-size:14px;margin:8px 0 0;color:#58331d}
+.phonautograph details{padding:4px 0;margin:2px 0 0;font-size:14px;border:0}
+.phonautograph summary{width:fit-content;padding:8px 0;color:var(--ph-red)}
+.phonautograph details p{max-width:78ch}
+.phonautograph.ph-writing .ph-slide{cursor:default;touch-action:auto}
+.phonautograph.ph-writing :is(.ph-hair,.ph-field,.ph-window){visibility:hidden}
+.phonautograph.ph-writing .ph-readings{position:relative}
+.phonautograph.ph-writing .ph-readings:before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 48%,#79562a75 49% 51%,transparent 52%) center/100% 100% no-repeat;
+}
+.phonautograph.ph-writing .ph-readings:after{
+  content:"";position:absolute;top:50%;left:50%;width:17px;height:17px;
+  transform:translate(-50%,-50%) rotate(45deg);border:1px solid #986338;
+  background:#852f1d;box-shadow:inset 0 0 0 4px #f3e3c0,0 0 0 4px #f3e3c0;
+}
+@media(min-width:701px) and (max-height:460px){
+  .spread.acoustic:has(.phonautograph) .pages{padding-top:8px}
+  .phonautograph{--lane:64px;--axis:30px}
+  .phonautograph .ph-condition{margin:6px 0 8px;font-size:14px}
+  .phonautograph .ph-keys button{min-height:60px;gap:1px;padding:4px 10px}
+  .phonautograph .ph-case{padding-block:12px}
+}
+@media(max-width:880px){
+  .phonautograph .ph-options button{padding-inline:10px;min-width:0}
+  .phonautograph .ph-keys small{font-size:13px}
+  .phonautograph .ph-case{grid-template-columns:104px minmax(0,1fr)}
+  .phonautograph .ph-tools{flex-wrap:wrap;gap:8px}
+  .phonautograph .ph-window{grid-template-columns:17px minmax(0,1fr) 90px;gap:4px}
+  .phonautograph .ph-readings{gap:12px}
+}
+@media(max-width:700px){
+  .spread.acoustic:has(.phonautograph) .pages{padding-top:10px;margin-top:55px}
+  .spread.acoustic:has(.phonautograph) .dismiss{top:6px;right:6px}
+  .phonautograph{--lane:81px;--axis:31px;font-size:14px}
+  .phonautograph .ph-title{height:54px;inset-inline:13px 55px;gap:6px}
+  .phonautograph h2{font-size:clamp(24px,6vw,31px)}
+  .phonautograph .ph-title>span{font-size:12px;letter-spacing:.02em;padding:0 6px}
+  .phonautograph [data-act=sound]{padding:0;width:44px}
+  .phonautograph [data-act=sound] span{display:none}
+  .phonautograph .ph-options{display:grid;gap:5px}
+  .phonautograph .ph-options>div{display:grid;grid-template-columns:44px 1fr 1fr}
+  .phonautograph .ph-options>div+div{grid-template-columns:44px 1fr 1.4fr 1fr}
+  .phonautograph .ph-options b{font-size:17px;padding:0}
+  .phonautograph .ph-options button{font-size:13px;padding:5px 3px;width:100%;height:100%}
+  .phonautograph .ph-case{display:block;padding:12px}
+  .phonautograph .ph-keys{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:8px;margin-bottom:12px}
+  .phonautograph .ph-keys button{font-size:13px;padding:5px;min-height:54px}
+  .phonautograph .ph-keys strong{font-size:18px}
+  .phonautograph .ph-letter{display:block;position:absolute;left:-12px;top:4px;font-size:12px;color:#fce9c4}
+  .phonautograph .ph-ruler span{font-size:12px}
+  .phonautograph .ph-tools{justify-content:space-between;margin-top:10px}
+  .phonautograph .ph-tools button{font-size:13px;padding:6px 8px}
+  .phonautograph .ph-time{min-width:0;font-size:20px}
+  .phonautograph .ph-hint{width:100%;font-size:13px}
+  .phonautograph .ph-readings{grid-template-columns:minmax(0,1fr);gap:6px}
+  .phonautograph .ph-window canvas{height:48px}
+  .phonautograph .ph-window span{font-size:14px}
+  .phonautograph .ph-condition{font-size:13px;margin-block:7px}
+}
+
+.phonautograph .ph-replies{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;
+  font-size:15px;line-height:1.15;color:#492b1e;margin:0 0 11px
+}
+.ph-replies div{display:flex;align-items:center;gap:8px}
+.ph-replies b{font:600 24px/1 var(--serif);color:var(--ph-red)}
+.finding.with-map:has([data-act=echo]){gap:9px}
+.with-map:has([data-act=echo]) .study{gap:7px;line-height:1.18}
+.with-map:has([data-act=echo]) .study+.study{padding-left:10px}
+@media(max-width:700px){
+ .phonautograph .ph-options>div.ph-shared{grid-template-columns:44px 1fr 1fr}
+ .phonautograph .ph-replies{font-size:13px;gap:9px;margin-bottom:8px}
+ .ph-replies b{font-size:19px}
+ .ph-replies div{gap:4px}
+ .with-map:has([data-act=echo]) .study{gap:4px;padding-block:4px}
+ .with-map:has([data-act=echo]) .study svg:last-child{display:none}
+}
+@media(max-width:440px){
+ .with-map:has([data-act=echo]) .study{flex-direction:column;justify-content:center;text-align:center;min-width:0}
+ .with-map:has([data-act=echo]) .study svg{max-height:17px}
+}

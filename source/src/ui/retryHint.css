@@ -1,0 +1,13 @@
+.retry-hint{margin:2px 0 8px;color:#532c1d}
+.retry-hint summary,.retry-hint button{display:inline-flex;align-items:center;gap:7px;min-height:36px;font:700 clamp(13px,1.04vw,16px)/1.27 var(--sans);cursor:pointer}
+.retry-hint summary{list-style:none}
+.retry-hint summary::-webkit-details-marker{display:none}
+.retry-hint summary:after{content:"+";font-size:1.15em;color:#8e552d}
+.retry-hint[open] summary:after{content:"−"}
+.retry-hint svg{width:17px;height:17px;flex:none}
+.retry-hint :is(summary,button):hover{text-decoration:underline;text-underline-offset:3px}
+.retry-hint :is(summary,button):focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.retry-hint [role=status]{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;background:#ac7f3c16;border-left:2px solid #95653c;padding:7px 13px;font:500 clamp(13px,1vw,15px)/1.45 var(--sans)}
+.retry-hint p{margin:0;flex:1 0 min(220px,100%)}
+.retry-hint .hint-link{color:var(--red);padding:0;text-align:left}
+@media(max-height:750px){.finish:has(.retry-hint) .fine{margin-bottom:3px}.retry-hint{margin:0 0 5px}}

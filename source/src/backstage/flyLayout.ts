@@ -1,0 +1,30 @@
+// Dimensions in metres, shared by the rendered hardware and the release calculation.
+export const RIG_Z = -9.30;
+export const RIG_Z_B = -9.245;
+export const PIECE_CX = 0.55;
+export const PIECE_W = 3.60;
+export const PIECE_H = 2.05;
+export const PIECE_BOT_MIN = 1.40;
+export const PIECE_BOT_MAX = 6.20;
+export const RIG_TRAVEL = PIECE_BOT_MAX - PIECE_BOT_MIN; // 4.80 m
+export const RIG_EYE_A_X = -0.80;
+export const RIG_EYE_B_X = 1.90;
+export const RIG_SHEAVE_R = 0.16;
+export const RIG_SHEAVE_Y = 11.15;
+export const RIG_HEAD_X = 8.54;
+export const RIG_ARBOR_X = RIG_HEAD_X + RIG_SHEAVE_R; // 8.70
+export const RIG_ARBOR_H = 1.15;
+export const RIG_ARBOR_TOP_AT_ZERO = 7.45;
+export const RIG_RETURN_Y = 0.72;
+export const RIG_PINRAIL_X = 8.42;
+export const RIG_PINRAIL_Y = 1.48;
+export const RIG_PINRAIL_Z_A = RIG_Z + 0.18;
+export const RIG_PINRAIL_Z_B = RIG_Z - 0.18;
+
+export const Z_MID = (RIG_Z + RIG_Z_B) / 2;
+export const EYE_HEIGHT = PIECE_H + 0.04;
+export const RETURN_HEIGHT = 0.44;
+export const ARBOR_STOP = RIG_RETURN_Y + RETURN_HEIGHT / 2 + RIG_ARBOR_H;
+export const RAIL_DEPTH = 0.055;
+export const RAIL_Z = -0.028;
+export const HEEL_Z = RAIL_Z - RAIL_DEPTH / 2;

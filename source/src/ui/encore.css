@@ -1,0 +1,50 @@
+/* A short scene lives in the same modal as the signed result. */
+body:has(dialog[open] .encore) #ui{visibility:hidden}
+dialog:has(.encore)::backdrop{background:transparent;backdrop-filter:none}
+.encore{width:100vw;height:100dvh;color:var(--ivory);position:relative;overflow:hidden;background:linear-gradient(180deg,#100b09aa,transparent 23%,transparent 79%,#0a080779);user-select:none;touch-action:pinch-zoom}
+.encore-caption,.encore-knocks{pointer-events:none}
+.encore-caption{position:absolute;top:clamp(16px,5vh,58px);left:var(--edge);text-shadow:0 2px 6px #090400;max-width:57%}
+.encore-caption span{color:var(--amber);text-transform:uppercase;letter-spacing:.16em;font-size:clamp(11px,.88vw,16px);font-weight:700}
+.encore-caption strong{display:block;font:600 clamp(25px,2.65vw,54px)/1.04 var(--serif);margin-top:.18em}
+.encore-tools{display:flex;align-items:center;gap:7px;position:absolute;top:clamp(14px,4.7vh,46px);right:var(--edge)}
+.encore-tools :is(.mini,.tool){color:var(--ivory);border:1px solid #d5bb805e;background:#160f0ad9;min-height:40px}
+.encore-tools .mini{min-width:40px}
+.encore-tools button:hover,.encore-tools button:focus-visible{background:#513424}
+.encore-invite,.encore-knocks{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;justify-content:center;align-items:center}
+.encore-invite{bottom:clamp(49px,10vh,135px);gap:12px}
+.encore [hidden]{display:none}
+.encore-alt{color:var(--ivory);background:#160f0acd;border:1px solid #d5bb805e;min-height:44px;line-height:1.18;padding:9px 15px;font-size:clamp(13px,1vw,17px)}
+.encore-alt:hover,.encore-alt:focus-visible{background:#513424}
+.encore[data-phase=end] .encore-tools{top:auto;bottom:max(7vh,22px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);gap:12px;white-space:nowrap}
+.encore[data-phase=end] .tool{border-color:#dfb16e;background:#24140de8;color:#ffe4ac;min-height:46px;padding:10px 18px;font-size:clamp(13px,1vw,17px)}
+.encore[data-phase=end] .tool:is(:hover,:focus-visible){background:#563321}
+.encore-move{background:#24140de8;color:#ffe4ac;min-height:48px;padding:10px 24px;font:700 clamp(13px,1vw,17px) var(--sans);border:1px solid #dfb16e;box-shadow:0 4px 15px #10090561;border-radius:4px;gap:8px}
+.encore-move:hover,.encore-move:focus-visible{background:#563321;color:#fff4df}
+.encore-move svg{width:20px;height:20px}
+.encore-knocks{bottom:clamp(19px,5.6vh,70px);gap:10px;height:18px}
+.encore-knocks i{display:block;width:4px;height:15px;transform:skewX(-11deg);background:#130c09aa;border:1px solid #ffe4adc2;box-shadow:0 1px 5px #130a03}
+.encore-knocks i.said{border-color:#ffe8b5;background:var(--amber)}
+.encore-knocks i.said:not(:has(+i.said)){box-shadow:0 0 calc(4px + 18px*var(--pulse)) #ffce7e;transform:skewX(-11deg) scaleY(calc(1 + .6*var(--pulse)))}
+.finish .survey-head:has([data-act=encore]){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.finish .survey-head [data-act=encore],.finish .survey-head:has([data-act=encore]) .survey-start{min-height:43px;padding:9px 12px;font-size:clamp(14px,1vw,17px);line-height:1.18;max-width:230px;text-align:center;white-space:normal}
+.finish .survey-head [data-act=encore] svg{flex:none}
+@media(max-width:810px){
+ .finish .survey-head:has([data-act=encore]){grid-template-columns:1fr 1fr;gap:6px;align-items:stretch}
+ .finish .survey-head:has([data-act=encore]) h2{grid-column:1/-1}
+ .finish .survey-head [data-act=encore],.finish .survey-head:has([data-act=encore]) .survey-start{max-width:none;padding:7px 6px;font-size:13px;gap:5px}
+}
+@media(min-width:770px){.finish:has([data-act=encore]){width:min(812px,94vw)}}
+@media(max-width:620px){
+ .encore-caption{top:clamp(76px,10vh,114px);max-width:90%}
+ .encore-tools :is(.tool,.mini){min-height:42px}
+ .encore-invite{bottom:14vh;gap:8px}
+ .encore-move{padding-inline:14px}
+ .encore-alt{padding-inline:10px}
+}
+@media(max-width:360px){
+ .encore-move{padding-inline:10px;gap:5px}
+ .encore-alt{padding-inline:8px}
+ .encore[data-phase=end] .encore-tools{gap:8px}
+ .encore[data-phase=end] .tool{padding-inline:10px}
+}
+@media(max-height:460px){.encore-caption{top:17px;font-size:13px;max-width:52%}.encore-caption strong{font-size:21px}.encore-invite{bottom:42px}.encore-move{min-height:40px}}

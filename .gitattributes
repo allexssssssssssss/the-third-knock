@@ -1,0 +1,6 @@
+* -text
+*.js -diff linguist-generated
+assets/** linguist-generated
+source/assets/**/*.mp3 binary
+source/**/masterCast.ts linguist-generated
+source/**/apprenticeCast.ts linguist-generated

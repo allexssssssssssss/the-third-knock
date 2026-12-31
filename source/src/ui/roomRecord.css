@@ -1,0 +1,25 @@
+.room-record{margin:.48rem 0 .65rem;border-block:1px solid #98784760;color:#3d291b;font:500 14px/1.35 var(--sans)}
+.room-record summary{cursor:pointer;list-style:none;padding:.68em 0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--red);font-weight:700}
+.room-record summary::-webkit-details-marker{display:none}
+.room-record summary span{display:flex;gap:.65em;align-items:center}
+.room-record summary svg{width:18px;height:18px;flex-shrink:0}
+.room-record summary:after{content:'+';font-size:20px;line-height:1}
+.room-record[open] summary:after{content:'−'}
+.room-record summary:focus-visible,.room-record .rr-time:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.room-record summary:hover{color:#36211b}
+.room-record p{margin:0 0 10px;color:#604c37;font-size:.95em}
+.room-record table{border-spacing:0;width:100%;table-layout:fixed;text-align:left;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.room-record th,.room-record td{padding:1px 5px;text-align:left;overflow-wrap:anywhere}
+.room-record thead th{padding-block:.42em}
+.room-record tr>:first-child{padding-left:0;width:35%}
+.room-record th[scope=rowgroup]{padding:.58em .02em .36em;font-weight:700;color:#73471e;border-top:1px dotted #99744588;letter-spacing:.04em}
+.room-record tbody th[scope=row]{font-weight:500;color:#553b25}
+.room-record .rr-time{padding:4px 0;min-height:32px;min-width:55px;display:inline-flex;justify-content:flex-start;font-weight:700;color:#852d1f;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.room-record .rr-time:hover{color:#341e0d;background:#70401112}
+.room-record .rr-none{color:#665241;font-weight:500;font-size:.95em}
+.room-record tfoot :is(th,td){padding-block:10px;border-top:1px solid #98784770}
+@media(max-width:480px){
+ .room-record{font-size:13px}
+ .room-record th,.room-record td{padding-inline:3px}
+ .room-record .rr-time{min-height:40px}
+}

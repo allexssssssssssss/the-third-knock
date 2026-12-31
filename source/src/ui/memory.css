@@ -1,0 +1,26 @@
+.last-question,.memory-last{position:absolute;bottom:16%;left:var(--edge);right:var(--edge);text-align:center;color:var(--ivory);z-index:2;text-shadow:0 2px 10px #050407,0 3px 19px #080606}
+.last-question:before{content:'';position:absolute;inset:-22vh -7vw -18vh;background:linear-gradient(#09060700,#0b0707a1 38%,#0b0707b8 82%,transparent);z-index:-1}
+.last-question>span,.memory-tally{display:block;text-transform:uppercase;letter-spacing:.24em;font-weight:700;font-size:clamp(11px,.94vw,16px);color:#f4cd91}
+.last-question h1,.memory-last h1{font:600 clamp(38px,4.96vw,108px)/1 var(--serif);margin:.23em auto .54em;letter-spacing:-.017em;text-wrap:balance}
+.last-question>div,.memory-last>div:last-child{display:flex;justify-content:center;align-items:center;gap:13px}
+.last-question button,.memory-last button{height:auto;min-height:51px;white-space:normal;text-shadow:none;font-size:clamp(14px,1.1vw,21px);padding:12px 23px}
+.memory-smoke{position:absolute;inset:0;background:linear-gradient(#120f0fc7,transparent 26%,#100d0ca1 67%,#080608eb)}
+.memory-last{bottom:8.2%;max-width:915px;margin:auto}
+.memory-last h1{font-size:clamp(41px,5.8vw,122px);margin-bottom:0}
+.memory-last p{font:600 clamp(22px,2vw,36px)/1.16 var(--serif);margin:7px auto .98em}
+.memory-last small{display:block;font-size:clamp(13px,1.05vw,19px);line-height:1.55;max-width:51ch;margin:0 auto 1.9em;color:#f0ddc4;text-wrap:pretty}
+@media(max-width:600px){
+ .last-question{bottom:14%}
+ .last-question>div,.memory-last>div:last-child{gap:8px}
+ .last-question button,.memory-last button{min-height:55px;padding:6px 12px;line-height:1.22;font-size:13px;flex:1}
+ .last-question h1{max-width:13em}
+ .memory-last small{font-size:12px}
+}
+@media(max-height:490px){
+ .last-question h1,.memory-last h1{font-size:33px;margin:.17em 0 .39em}
+ .last-question{bottom:19%}
+ .last-question button,.memory-last button{min-height:38px;padding:7px 13px;font-size:12px}
+ .memory-last p{font-size:19px;margin:0 0 9px}
+ .memory-last small{font-size:12px;margin-bottom:12px}
+ .memory-last{bottom:4%}
+}

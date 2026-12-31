@@ -1,0 +1,84 @@
+/* The same camera and instant on either side. The modal leaves the WebGL
+   stage visible while the previous experiment's controls are inert. */
+dialog:has(.one-change){width:100vw;height:100%;overflow:hidden}
+dialog:has(.one-change)::backdrop{background:transparent;backdrop-filter:none}
+body:has(#folio[open] .one-change) :is(#ui,#overlay){visibility:hidden}
+.one-change{
+ --split:50%;--rule:1px solid #e9bf785e;--rim:clamp(14px,2.3vw,42px);
+ position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(28px,1fr) auto;
+ user-select:none;overflow:hidden;color:var(--ivory);font-size:clamp(12px,1vw,16px);
+ background:linear-gradient(#0e0b09ee,transparent 34%,transparent 64%,#0e0907eb)
+}
+.one-change button,.one-change select{min-height:39px;font-weight:700}
+.one-change button:hover,.one-change button:focus-visible{color:#ffe2ab;background:#8a58345c}
+.oc-top,.oc-switch,.oc-top label,.oc-controls,.oc-track,.oc-labels{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.oc-top{border-bottom:var(--rule);background:#120e0bcd;padding:8px var(--rim)}
+.oc-top button{color:#f6cf92;gap:7px}
+.oc-top label span,.oc-tell{font:600 clamp(22px,1.72vw,32px)/1.07 var(--serif)}
+#oc-item{font:700 1em var(--sans);color:#ffdda8;border:var(--rule);background:#2a1d14;padding:5px 12px;cursor:pointer;max-width:44vw;border-radius:0;text-overflow:ellipsis}
+#oc-item:focus-visible{outline:2px solid #f8c17e}
+.oc-labels{align-items:flex-start;padding:clamp(12px,2vh,28px) var(--rim) 10px;background:linear-gradient(#100c09b8,transparent);text-shadow:0 1px 5px #000}
+.oc-side{display:grid;gap:3px;max-width:49%;line-height:1.3;font-variant-numeric:tabular-nums}
+.oc-side:last-child{text-align:right}
+.oc-side small,.oc-track small{color:var(--amber);font-size:.84em;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.oc-side strong{font-size:1.18em}
+.oc-side span{font-weight:700;color:#fce0b8}
+.oc-why{justify-self:start;max-width:100%;padding:3px 8px 4px;border-inline-start:2px solid #da9067;background:#240f09de;color:#ffe5d1;font-size:.97em;text-wrap:balance}
+.oc-why[data-ready=true]{color:#fff3ce;border-color:#f4d295;background:#352b19eb}
+.oc-side:last-child .oc-why{justify-self:end;border-inline-start:none;border-inline-end:2px solid #da9067}
+.oc-side:last-child .oc-why[data-ready=true]{border-color:#f4d295}
+.oc-slide{position:relative;min-height:0}
+.oc-blade{position:absolute;left:var(--split);top:-120px;bottom:-60px;width:1px;background:linear-gradient(transparent,#fff1c6ac 22% 80%,transparent);pointer-events:none}
+.oc-blade>div{position:absolute;display:grid;place-items:center;width:43px;height:43px;left:0;top:calc(50% + 30px);translate:-50% -50%;border-radius:50%;border:1px solid #f3d099;background:#27170eeb;box-shadow:0 2px 24px #120c09c9;pointer-events:none}
+#oc-split{position:absolute;inset:0 -19px;width:calc(100% + 38px);padding:0;height:100%;opacity:0;touch-action:none}
+#oc-split::-webkit-slider-thumb{width:38px;height:38px;rotate:none}
+#oc-split::-moz-range-thumb{width:38px;height:38px;border:0;rotate:none}
+.oc-slide:has(:focus-visible) .oc-blade>div{outline:3px solid #fbc275;outline-offset:3px}
+.oc-foot{position:relative;display:grid;justify-items:center;padding:10px var(--rim) 12px;gap:7px;background:linear-gradient(transparent,#100c0ae3 32%,#100b09)}
+.oc-tell{margin:0 0 6px;max-width:44em;color:#fff2d6;text-align:center;text-wrap:balance;text-shadow:0 1px 6px #000}
+.oc-controls,.oc-track{width:min(100%,850px)}
+.oc-switch{background:#241811b3;border:var(--rule);gap:0}
+.oc-switch button{min-width:64px;padding:5px 1.12em}
+.oc-switch button+button{border-left:var(--rule)}
+.oc-switch .oc-jump{color:#ffd28d;font-variant-numeric:tabular-nums}
+.oc-switch [aria-pressed=true],.oc-switch [aria-pressed=true]:hover{color:#2f1b10;background:#f5d09b}
+.oc-track{justify-content:flex-start;gap:10px}
+.oc-track .oc-play{border:var(--rule);width:39px;height:39px;color:#ffdb9b}
+#oc-time{min-width:4.4em;font-weight:700;font-size:1em}
+/* The rotated thumb extends 3 px past the track at the end stop. */
+#oc-tick{flex:1;height:40px;padding-inline:4px}
+@media(max-width:820px){
+ .oc-top label span{display:none}
+ .oc-top,.oc-track{gap:6px}
+ .oc-switch button{padding-inline:.85em;min-width:52px}
+}
+@media(max-width:645px){
+ .one-change{--rim:10px}
+ .oc-top button{font-size:11px;gap:3px}
+ .oc-top svg{width:16px}
+ #oc-item{font-size:11px;padding-inline:4px;max-width:42vw}
+ .oc-side{font-size:11px;gap:4px}
+ .oc-side strong{font-size:12px}
+ .oc-side small{letter-spacing:.08em}
+ .oc-tell{font-size:19px}
+ .oc-foot{gap:5px;padding-bottom:7px}
+ .oc-controls{flex-direction:column;gap:6px}
+ .oc-switch{width:min(400px,100%)}
+ .oc-switch button{flex:auto;min-width:0;padding:4px;min-height:35px;font-size:11.5px}
+}
+@media(max-width:400px){.oc-top svg{display:none}.oc-track small{letter-spacing:.05em}.oc-top button{max-width:24vw}}
+@media(max-height:500px){
+ .one-change{--rim:10px;font-size:11px}
+ .oc-top{padding-block:2px}
+ .oc-top label span{font-size:18px}
+ .oc-labels{padding-block:5px}
+ .oc-side{gap:1px}
+ .oc-tell{font-size:17px;margin:0}
+ .oc-foot{padding-block:4px;gap:4px}
+ .one-change button,.one-change select{min-height:29px}
+ .oc-track .oc-play,#oc-tick{height:30px}
+ .oc-controls{flex-direction:row;gap:4px}
+ .oc-switch button{padding-inline:6px;min-width:0}
+ .oc-blade{top:-60px;bottom:-20px}
+ .oc-blade>div{top:calc(50% + 20px);width:33px;height:33px}
+}

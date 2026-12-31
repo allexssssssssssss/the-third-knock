@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#110e0a">
+<meta name="description" content="Paris, 1821–1873. One opera house. Three knocks. Rewind an evening that never returned.">
+<title>The Third Knock · Третий удар</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2325160e'/%3E%3Cpath stroke='%23e6c18a' stroke-width='2' d='M9 11v11M16 7v18M23 11v11'/%3E%3C/svg%3E">
+</head><body>
+<div id="opening-plate" role="status" aria-live="polite">
+ <div class="lamp-print">
+  <svg viewBox="-205 0 410 252" fill="none" stroke="currentColor" aria-hidden="true">
+   <defs>
+    <g id="cut-prism"><path d="M0 0 3 8 0 15 -3 8Z M0 0v14"/><circle cy="-3" r="1.2"/></g>
+    <g id="wick"><path d="M-7 0Q0 9 7 0ZM-2 0v-13h4V0M-4-13h8"/><path fill="#fff2ba" d="M0-15Q-4-17 0-24Q4-16 0-15Z"/></g>
+    <g id="crystal-arm">
+     <path d="M2 18Q16 68 62 91T115 141M5 40Q21 103 83 127M5 49Q17 118 47 132" opacity=".7"/>
+     <path stroke-dasharray=".65 4.3" stroke-linecap="round" stroke-width="2.5" d="M5 21Q18 66 64 89T118 140M8 42Q26 104 85 125M8 52Q20 115 49 130"/>
+     <path d="M5 54Q19 100 53 113Q76 122 69 105Q65 98 61 104Q59 108 64 109M6 82Q25 118 55 120"/>
+     <path d="M4 142C20 119 35 162 58 161S83 139 79 134Q70 124 67 135Q65 142 72 141M3 151C23 131 29 174 69 168Q91 165 89 140"/>
+     <path d="M10 155C57 195 114 173 114 142M8 153C39 161 38 145 40 140Q43 127 33 132Q28 139 34 141M85 162Q104 127 105 147Q105 154 99 153"/>
+     <path d="M5 167Q62 227 109 158M4 176Q61 239 101 169" stroke-dasharray="1.5 3"/>
+     <path d="M8 170Q40 211 75 184M8 179Q34 216 58 195M44 166v10M84 164v11M112 156v6"/>
+     <use href="#wick" x="42" y="136"/><use href="#wick" x="86" y="134"/><use href="#wick" x="114" y="138"/>
+     <use href="#cut-prism" x="44" y="178"/><use href="#cut-prism" x="84" y="177"/><use href="#cut-prism" x="112" y="164"/>
+     <use href="#cut-prism" x="12" y="195"/><use href="#cut-prism" x="27" y="205"/><use href="#cut-prism" x="59" y="205"/>
+    </g>
+   </defs>
+   <g opacity=".38" stroke-width=".75">
+    <path d="M0 0v17M-133 178a143 143 0 0 1 266 0M-153 132a166 166 0 0 1 306 0" stroke-dasharray="1 4"/>
+    <path d="M-148 147a159 159 0 0 1 296 0M-137 164a150 150 0 0 1 274 0"/>
+    <path d="M-197 147h42l7-4 7 4-7 4-7-4m352 0h-42l-7-4-7 4 7 4 7-4"/>
+   </g>
+   <g stroke-width="1.03" stroke-linejoin="round"><use href="#crystal-arm"/><use href="#crystal-arm" transform="scale(-1 1)"/>
+    <path d="M0 0v25M-11 26Q0 6 11 26ZM-8 28H8M-5 29v15h10V29M0 28v194M-12 50H12M-10 57H10M-4 45Q-19 48-7 56Q2 69-8 78Q-18 88-4 93H4Q18 88 8 78Q-2 69 7 56Q19 48 4 45Z"/>
+    <path d="M-5 95V115Q-21 128-6 138H6Q21 128 5 115V95ZM-19 142Q0 135 19 142L9 147H-9ZM-12 148Q-20 173 0 186Q20 173 12 148ZM-16 155H16M-13 168H13M-7 177H7"/>
+    <path d="M0 180C-17 194-13 210 0 219C13 210 17 194 0 180ZM-13 203H13M-6 212H6"/>
+    <use href="#cut-prism" transform="translate(0 224)scale(1.48)"/>
+   </g>
+  </svg>
+  <div class="lamp-gold"></div>
+ </div>
+ <p>Paris &nbsp; · &nbsp; Salle Le Peletier</p>
+ <h1 lang="en">The Third Knock</h1><h1 lang="ru">Третий удар</h1>
+ <div class="lamp-years">1821 <i></i> <i></i> <i></i> 1873</div>
+ <noscript>Enable JavaScript and WebGL 2 to enter the theatre.</noscript>
+</div>
+<main id="playhouse" aria-label="Salle Le Peletier">
+<canvas id="stage" tabindex="0" aria-label="Salle Le Peletier · Paris"></canvas>
+<canvas id="overlay" aria-hidden="true"></canvas>
+<div id="ui"></div><div id="live" role="status" aria-live="polite"></div>
+<dialog id="folio"></dialog>
+</main>
+<script type="module" src="./src/app/main.ts"></script></body></html>

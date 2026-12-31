@@ -1,0 +1,27 @@
+/* The playbill is part of the initial document. No video or duplicate
+   renderer. The three lights stay still when reduced motion is enabled. */
+#opening-plate{
+ position:fixed;inset:0;z-index:1000;overflow:hidden;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;color:#e7bc77;isolation:isolate;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 42%,#392018 0,#1e100e 44%,#100c0d 68%,#090608 100%)
+}
+#opening-plate::before,#opening-plate::after{
+ content:"";position:absolute;inset:clamp(12px,2.8vmin,44px);pointer-events:none;border:1px solid #e8be782e;
+ background:linear-gradient(90deg,#250e1055,transparent 12% 88%,#250e1055);z-index:-1
+}
+#opening-plate::after{inset:calc(clamp(12px,2.8vmin,44px) + 5px);border-color:#ebc48116;background:none}
+#opening-plate p{font:700 clamp(9px,1.34vmin,15px) var(--sans);text-transform:uppercase;letter-spacing:.31em;margin:3.6vmin 0 1.7vmin;text-align:center}
+#opening-plate h1{font:500 clamp(36px,min(11.4vw,10.2vh),119px)/1.1 var(--serif);letter-spacing:-.042em;margin:0;color:#ffebcb}
+#opening-plate noscript{max-width:82vw;margin-top:4vmin;color:var(--ivory);font:500 clamp(12px,2vmin,18px)/1.45 var(--sans);text-align:center}
+html:lang(ru) #opening-plate [lang=en],html:lang(en) #opening-plate [lang=ru]{display:none}
+.lamp-print{width:min(78vw,51vh,620px);position:relative}
+.lamp-print svg{width:100%;height:auto;display:block;overflow:visible}
+.lamp-gold{position:absolute;inset:6% -3% 2%;border-radius:50%;mix-blend-mode:screen;opacity:.72;
+ background:radial-gradient(ellipse at 50% 48%,#ffb03c52,transparent 60%);animation:lamp-light 2.9s ease-in-out infinite alternate}
+.lamp-years{display:flex;align-items:center;gap:1.6vmin;margin-top:3.2vmin;font:500 clamp(11px,1.65vmin,19px) var(--sans);letter-spacing:.22em}
+.lamp-years:before,.lamp-years:after{content:"";height:1px;background:#bf8c5352;width:min(8vw,10vh)}
+.lamp-years i{width:.36em;height:.36em;transform:rotate(45deg);background:#ffe3a6;animation:knock-light 2.8s linear infinite}
+.lamp-years i+i{animation-delay:.47s}.lamp-years i+i+i{animation-delay:.94s}
+@keyframes lamp-light{from{opacity:.42}to{opacity:1}}
+@keyframes knock-light{0%,25%,100%{opacity:.23}7%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lamp-gold,.lamp-years i{animation:none}}

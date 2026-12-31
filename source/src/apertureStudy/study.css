@@ -1,0 +1,41 @@
+/* Side widths follow the existing split even while playback is paused. */
+.one-change .ap-study{
+ position:absolute;top:3px;container-type:inline-size;height:134px;pointer-events:none;
+ --ap-air:#8be2dc;--ap-fire:#ffb17a;
+}
+.one-change .ap-study *{pointer-events:none}
+.one-change .ap-a{left:var(--rim);width:max(0px,calc(var(--split) - var(--rim) - 24px))}
+.one-change .ap-b{right:var(--rim);width:max(0px,calc(100% - var(--split) - var(--rim) - 24px))}
+.one-change .ap-card{
+ position:absolute;top:0;left:0;display:grid;grid-template-columns:88px 1fr;
+ gap:8px 13px;width:232px;box-sizing:border-box;padding:11px 12px 9px;
+ background:linear-gradient(112deg,#100f10f7,#211917e8);border:1px solid #edcd934f;
+ color:var(--ivory);font:600 12px/1.15 var(--sans);font-variant-numeric:tabular-nums;
+}
+.one-change .ap-b .ap-card{right:0;left:auto}
+.one-change .ap-portal{
+ width:var(--ap-width);height:88px;position:relative;align-self:center;justify-self:center;
+ background:linear-gradient(#325453,#204444);outline:1px solid #c5c6b7a3
+}
+.one-change .ap-cloth{
+ position:absolute;inset:0 0 auto;height:var(--ap-edge);
+ background:repeating-linear-gradient(135deg,var(--ap-fire) 0 var(--ap-ink),transparent var(--ap-ink) 8px),#302621;
+}
+.one-change .ap-edge,.one-change .ap-peer{
+ position:absolute;left:-4px;right:-4px;top:var(--ap-edge);border-top:2px solid var(--ap-air);transform:translateY(-50%)
+}
+.one-change .ap-peer{top:var(--ap-peer);border-top:1px dashed #ffeed4ce}
+.one-change .ap-key{display:grid;align-content:space-between}
+.one-change .ap-key b{display:block;font:600 20px/1.2 var(--serif);margin-top:2px}
+.one-change .ap-lower{color:var(--ap-air)}
+.one-change .ap-loss{color:var(--ap-fire)}
+.one-change .ap-key>div:before{
+ content:"";display:inline-block;width:11px;margin-right:6px;vertical-align:2px;height:2px;background:currentColor
+}
+.one-change .ap-loss:before{
+ height:9px;vertical-align:0;background:repeating-linear-gradient(135deg,currentColor 0 1.5px,transparent 1.5px 4px)
+}
+.one-change .ap-flow{grid-column:1/-1;border-top:1px solid #eed39b45;padding-top:6px;text-align:center}
+.one-change .ap-study [hidden],.one-change .ap-study[hidden]{display:none}
+@container (max-width:233px){.one-change .ap-card{display:none}}
+@media(max-width:900px),(max-height:610px){.one-change .ap-study{display:none}}
