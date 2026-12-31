@@ -28,4 +28,4 @@ The final timed interior remains dark. The transition to dawn is a cut. Open the
 
 ## Implementation and checks
 
-[The cue table](../src/director/nightClock.ts) separates reported time from projection time and from the sampled fire trace. The non-linear projection gives important views time to read. It cannot enter the simulation. [The bilingual page](../src/ui/hours.ts) gives each reported event a separate camera landing. Neither a paused frame nor a changed language advances the fire.
+[The cue table](../src/director/nightClock.ts) separates reported time from projection time and from the sampled fire trace. The non-linear projection gives important views time to read. It cannot enter the simulation. [The chronicle](../src/ui/hours.ts) gives each reported event a separate camera landing. The fire stays still while the player reads a paused frame.

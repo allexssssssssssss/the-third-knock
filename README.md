@@ -41,6 +41,6 @@ npm test
 npm run build:contest
 ```
 
-The resulting site is in `source/dist-contest/`. [Build and offline instructions](source/README.md) · [Original brief](source/docs/THE-THIRD-KNOCK-v2.en.txt) · [Visual prompts](source/docs/ART.md) · [Sound prompts](source/docs/SOUND.md) · [Third-party notices](NOTICE.txt)
+The resulting site is in `source/dist-contest/`. [Build and offline instructions](source/README.md) · [First concept](source/docs/FIRST-CONCEPT.md) · [First brief](source/docs/THE-THIRD-KNOCK.en.txt) · [Revised brief](source/docs/THE-THIRD-KNOCK-v2.en.txt) · [Visual prompts](source/docs/ART.md) · [Sound prompts](source/docs/SOUND.md) · [Third-party notices](NOTICE.txt)
 
 Created for **12 Days of Astra**. The cover is an in-game frame with the title added for presentation.

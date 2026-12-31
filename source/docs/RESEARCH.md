@@ -4,7 +4,7 @@ In the game, hold the divider over the stage while you rewind. A tiny gap can ch
 
 ## The drawing problem
 
-Two drawings that look like symmetrical floor plans ask to be read differently. Sheet 19 in the Debret album places Le Peletier beside the earlier theatre on rue de Richelieu. We traced the Le Peletier side and used the orchestra axis to recover the other side. Donnet and Orgiazzi’s plate 20 pairs the ground floor and the level of the foyer. Mirroring its entire width would put doors on the wrong floor. See the [Debret tracing notes with plate links](DEBRET.ru.md) and [Donnet’s plate 20](https://commons.wikimedia.org/wiki/File:Salle_Le_Peletier_-_Donnet_1821_plate20_GB-Ghent_composite.jpg).
+Two drawings that look like symmetrical floor plans ask to be read differently. Sheet 19 in the Debret album places Le Peletier beside the earlier theatre on rue de Richelieu. We traced the Le Peletier side and used the orchestra axis to recover the other side. Donnet and Orgiazzi’s plate 20 pairs the ground floor and the level of the foyer. Mirroring its entire width would put doors on the wrong floor. See the [Debret tracing notes with plate links](DEBRET.md) and [Donnet’s plate 20](https://commons.wikimedia.org/wiki/File:Salle_Le_Peletier_-_Donnet_1821_plate20_GB-Ghent_composite.jpg).
 
 Lasalle gives a width of 12.60 m for the stage opening. Moynet gives 13.20 m. We preserve the disagreement in the [register](REFERENCES.md). A number used in the model selects a working scale. The original plans predate the fire by more than fifty years. They cannot locate every chair, repair or door leaf on that last night.
 

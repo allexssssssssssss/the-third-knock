@@ -1,6 +1,6 @@
 # From the drawing to the third knock
 
-The original second brief survives in [Russian](THE-THIRD-KNOCK-v2.ru.txt) and [English](THE-THIRD-KNOCK-v2.en.txt) versions. These are the starting instructions for a collaboration with repeated revisions. They contain ideas that changed during development. The [sound notes](SOUND.md) cover the original Foley and French speech. The [English prompter](SOUND-EN.md) uses the same fictional voice. See the [credits](../README.md#how-it-was-made) for the division of work.
+Read the [initial concept](FIRST-CONCEPT.md), the [first design brief](THE-THIRD-KNOCK.en.txt) and the [revised brief](THE-THIRD-KNOCK-v2.en.txt) in sequence. They show how the route, the role of the carpenter and the experiment changed during development. The [sound notes](SOUND.md) cover the original Foley and French speech. The [English prompter](SOUND-EN.md) uses the same fictional voice. See the [credits](../README.md#how-it-was-made) for the division of work.
 
 ## What the player does
 
@@ -22,6 +22,6 @@ The handrail mark, the family, the host, the concertgoers in the passage and the
 
 ## Reproducing the hosted entry
 
-Run `npm ci` once and `npm run build:contest` for the English site. Serve the contents of `dist-contest/` together. The entry point is `index.html`. The build selects the walk to the box, locks the interface to English even in a browser with a saved Russian preference, and replaces the prompter cue at build time. `node tools/portable.mjs output/PLAY-EN.html contest` makes the corresponding offline game. Run `node tools/check-hosted.mjs test-results/site dist-contest` to exercise the entry page, workshop, comparison, optional return to 2026 and restart under a subdirectory.
+Run `npm ci` once and `npm run build:contest` for the English site. Serve the contents of `dist-contest/` together. The entry point is `index.html`. The build selects the walk to the box, keeps the interface in English independently of browser settings, and replaces the prompter cue at build time. `node tools/portable.mjs output/PLAY-EN.html contest` makes the corresponding offline game. Run `node tools/check-hosted.mjs test-results/site dist-contest` to exercise the entry page, workshop, comparison, optional return to 2026 and restart under a subdirectory.
 
-The bilingual development site has its own output, `dist/`. The Russian voice edit, comparison sliders, unprocessed art and production evidence stay outside the hosted entry.
+Development builds use `dist/`. Unprocessed art and production evidence stay outside the hosted entry.

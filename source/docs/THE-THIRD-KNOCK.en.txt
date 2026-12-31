@@ -1,0 +1,55 @@
+THE THIRD KNOCK
+
+Help me create an original entry for 12 Days of Astra with Astra 6.3. Design a three-to-four-minute, first-person 3D investigation for the browser. Reconstruct the lost Salle Le Peletier, home of the Paris Opera from 1821 until the fire of 28–29 October 1873. It was built to be temporary. It lasted 52 years.
+
+I helped build this theatre. Fifty-two years later, it burns. What difference could one line on my drawing have made?
+
+For this first turn, work as my game director and technical lead. Read the brief and any available sources, challenge the design and propose a plan. Stop for discussion before writing project code, installing tools, starting other agents or publishing anything.
+
+THE CLUE
+
+In 1860, architect Émile Trélat described sitting at the open rosette above the chandelier during an act of Herculanum. He could hear the prompter so clearly that it interfered with the singing. He also imagined making the air visible to trace its passage from the stage over the audience and up the chandelier shaft.
+
+Let me test his idea. Could the opening between stage and auditorium have allowed smoke from the stage to reach the dome? The voice tells me where to look. Airflow needs its own test. The origin of the fire remains unknown.
+
+THREE KNOCKS
+
+Stretch the French theatre's three opening knocks across 52 years. Let the same wooden staff, the brigadier, pass through three pairs of hands. This is our invention.
+
+1. The carpenter, 1821. Let me draw a chalk line at the stage opening and strike the new timber. Sawdust lifts. As I move a thin cut between years, the bare frame becomes a magnificent empty auditorium. A nick in the timber stays in exactly the same place. I can recognise my work beneath fifty-two years of wear.
+
+2. The stagehand, 1873. The second knock lifts chalk dust into a shaft of gaslight. In the empty house I catch the prompter's voice from a past performance. I move the cut into the night of the fire. The chandelier freezes mid-fall, a hand's breadth above the floor. I take hold of a hemp rope and climb the fronts of the boxes onto the underside of the dome. My footing turns through 90° and 180°. Chains still hang towards the real floor. At the rosette the voice is clear. Looking back, I can see all the way to the prompter's box.
+
+3. The investigator. At the top, align an archival section with the room. Show me where the first dust cloud went. I pull my chalk line down on the drawing, lowering a hypothetical partition across the stage opening. Where will more particles go now, above the stage or up the chandelier shaft? I clip white paper to my chosen point. My third knock replays the original trial alongside the altered one. Dark traces mark the paper. I can vary the gap and test my prediction again.
+
+Let me leave the experiment and release the frozen night. The chandelier falls, the roof gives way and the reverberation cuts off. Dawn. Frame the ruins from the exact viewpoint of the first knock. The hall that once answered me is gone.
+
+WHAT MUST WORK
+
+Keep the room connected in 3D. The opening must affect the calculation. Match the source pulse, camera, exposure, seed, initial conditions and duration across trials. For each particle, count the first of the two sections it crosses, or neither. Use those fractions for both the paper stain and the readout. Equal openings must give equal results. Test an intermediate setting. If the answer is always obvious, rethink the question. Never script a winning outcome.
+
+Use a small, explainable model of air exchange and tracer transport. State its assumptions and limits. Treat a fire sequence as a staged interpretation. A ventilation trial cannot establish the exact course of the fire or whether a different theatre would have survived. Keep historical testimony, period practice, model estimates and inventions distinguishable at the point of use.
+
+Give the room weight through worn timber, pale plaster, tarnished gilding, crushed crimson velvet, frayed hemp and soot. Let the chalk, dust, paper, chain and glass carry the story on mute. No glowing trails, magical symbols or introductory logo. In the first eight seconds of the trailer, show the falling chandelier held still, one moving trace and a step onto the wall. The playable opening can begin quietly in 1821.
+
+Make the comparison available within thirty seconds through a direct link into the same build. Capture the film from that build. Keep a record of the prompts actually used, what Astra contributed, one failed approach, the resulting correction and the sources needed to reproduce the work.
+
+YOUR FIRST REPLY
+
+Describe the player's first five seconds, the prediction they can get wrong, and the final shot. Propose the smallest playable test of one stage opening, one theatre box, one shaft and two comparable runs. Explain how to verify that a new input actually changes the calculation. Challenge any mechanic that weakens the investigation. Name the three biggest risks and what to cut first.
+
+Report only local capabilities you can verify read-only. If you lack files or tools, use this brief and flag assumptions. Propose a division of work, with independent technical and silent-viewing reviews. Keep art direction on demand. End with the few decisions that need my input.
+
+STARTING REFERENCES
+
+Émile Trélat, Le Théâtre et l'architecte (1860), printed pp. 52–54 and 60–61. The PDF pages are 66–68 and 74–75.
+https://archive.org/download/lethatreetlarch00trgoog/lethatreetlarch00trgoog.pdf#page=67
+
+University of Rouen, history of theatre ventilation, paragraph 15
+https://publis-shs.univ-rouen.fr/ceredi/1561.html
+
+Paris Opera, history of the Salle Le Peletier
+https://www.operadeparis.fr/apropos/histoire/salle-le-peletier
+
+François Debret's design, longitudinal section reproduced in Donnet, plate 19
+https://commons.wikimedia.org/wiki/File:Salle_Le_Peletier_-_elevation_and_long_section_-_CC_Meade_1991_p51.jpg

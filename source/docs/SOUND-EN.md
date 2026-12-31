@@ -4,7 +4,7 @@ For the competition cut, the prompter speaks English. The prompter is a separate
 
 ## Production record
 
-Sound continued the existing fictional prompter voice from the [earlier French cue](SOUND.md). No new voice was saved. Private identifiers are omitted. The competition build selects `assets/reading/voice.mp3` in place of the French recording. The narrator track is `assets/reading/narrator.mp3`. The separate Russian review reading stays outside the competition site.
+Sound continued the existing fictional prompter voice from the [earlier French cue](SOUND.md). No new voice was saved. Private identifiers are omitted. The competition build selects `assets/reading/voice.mp3` in place of the French recording. The narrator track is `assets/reading/narrator.mp3`.
 
 The 30-second session used the language code `en` and seed `18211873`.
 

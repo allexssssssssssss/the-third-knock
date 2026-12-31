@@ -10,7 +10,7 @@
 
 **Images and geometry.** Three original ImageGen designs went through Voyager’s TRELLIS Turbo workflow. They became a mask, a bust and a reading light after further modelling and integration. Voyager also supplied original portrait studies and Tripo H3.5 meshes for the two joiners. The game uses adapted geometry and texture data with new topology and animated features. Blender Cycles supplied baked lighting for selected details. The architecture and room arrangements were developed from plans and procedural construction. [Reference prompts and production notes](ART.md)
 
-**Sound.** Sound supplied the original Foley, English narration and a fictional prompter. The three impacts and their acoustic responses are computed in the game. An earlier French cue is retained in the development sources. An independent Russian review narration made with Suno is excluded from the public package. The competition build is English only. [Foley](SOUND.md) · [English cue](SOUND-EN.md)
+**Sound.** Sound supplied the original Foley, English narration and a fictional prompter. The three impacts and their acoustic responses are computed in the game. An earlier French cue is retained in the development sources. An early narration study used Suno. Only the English performance created with Sound appears in the release. [Foley](SOUND.md) · [English cue](SOUND-EN.md)
 
 **Film.** The film uses clean captures of the English build and three matching foyer shots rendered through Voyager in Blender Cycles. The added lighting and effects are confined to those shots. FFmpeg assembled the edit. The English voice and effects come from this project.
 
