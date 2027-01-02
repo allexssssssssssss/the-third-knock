@@ -1,4 +1,8 @@
+import {FlyingCloth} from '../foyerCombustion/firebrands';
+import {FloorReturn} from '../surfaces/return';
 import * as T from 'three';
+import {Casts,type Mount} from '../surfaces/casts';
+import {LooseStudy} from '../surfaces/looseStudy';
 import {createUsherSigns,type UsherSignsHandle} from '../usherSigns';
 import {createFoyerRubble,type FoyerRubbleHandle} from '../foyerRubble';
 import {createSlabSurface} from '../slabSurface';
@@ -56,6 +60,10 @@ export class GalleryStage{
  private outlook?:FoyerOutlook;
  private edge?:ReturnType<typeof createPlasterEdge>;
  private fracture?:{apply(enabled:boolean):void;dispose():void};
+ readonly wax?:FloorReturn;
+ readonly study?:LooseStudy;
+ private casts:Casts[]=[];
+ readonly strips?:FlyingCloth;
  private haze=new T.FogExp2(0x725753,.009);
  private backdrop=new T.Color();
  private clear=new T.Color(0xd5e6fa);
@@ -66,12 +74,28 @@ export class GalleryStage{
   const {scene,model,sky,moon,lamps,flame}=this;
   const foyer=place==='foyer',dance=place==='dance';
   if(foyer){
+   if(quality==='high'){
+    const tops:Mount[]=[],feet:Mount[]=[];
+    for(let i=-3;i<=3;i++){
+     tops.push([5.2*i,4.63,-2.736,.785]);
+     if(Math.abs(i)===3)for(const s of [-1,1]){
+      tops.push([5.2*i+s*.55,2.46,-2.737,.56]);
+      tops.push([5.2*i+s*.55,.62,-2.743,.357])
+     }
+     if(Math.abs(i)<3)for(const s of [-1,1])feet.push([5.2*i+s*1.256,3.139,-2.674,.409]);
+    }
+    this.casts.push(new Casts('lyre',tops),new Casts('corbel',feet));
+    scene.add(...this.casts.map(c=>c.node))
+   }
+   this.study=new LooseStudy(model.root);scene.add(this.study.node);
+   this.strips=new FlyingCloth(quality);scene.add(this.strips.node);
    this.breach=createFoyerRubble(model.root,quality);
    createSlabSurface(model.root);
    this.fracture=createFoyerChips(model.root,quality);
    this.shade=createChipShade(model.root,quality);
    this.edge=createPlasterEdge(model.root,quality);
-   this.outlook=createFoyerOutlook(model.root,quality)
+   this.outlook=createFoyerOutlook(model.root,quality);
+   if(quality==='high')this.wax=new FloorReturn(model.root,0)
   }else if(dance)this.fracture=createMirrorEdges(model.root,quality)
   const port=model.ports.find(p=>dance||p.center[2]<0)!;
   const depth=port.center[2];
@@ -120,9 +144,12 @@ export class GalleryStage{
   // intact. The player cannot put the original fire out by walking here.
   if(source.plate)Object.assign(state,{day:1,heat:0,smoke:0,glow:0,lampPower:0,fallAge:-1});
   const {time,heat,soot,day,glow,smoke,collapse}=state;
-  this.model.apply(state);
+  const goldenVisit=this.place==='foyer'&&!source.run&&time<108;
+  const phase=this.place==='foyer'?(goldenVisit?1:-day*collapse):0;
+  gas.uniforms.foyerPhase?.value.setComponent(side==='B'?1:0,phase);
+  this.model.apply(state);this.model.sunlight(phase);
   this.signs?.apply(day,soot);
-  this.outlook?.update(day,smoke);
+  this.outlook?.update(goldenVisit?.65:day,smoke);
   this.breach?.update(!!source.plate,collapse,soot);
   this.shade?.update(collapse>=.92);
   this.edge?.update(collapse);
@@ -133,21 +160,43 @@ export class GalleryStage{
   this.haze.density=.009+smoke*.022;
   this.sky.intensity=.75+day*.85-.32*smoke;
   this.moon.intensity=.43+day*1.32;
+  if(foyer){
+   this.sky.intensity=goldenVisit?.186:.179+day*.81-.15*smoke;
+   this.moon.intensity=goldenVisit?.23:.17+day*.97;
+   this.haze.color.set(goldenVisit?0x9c7551:0x514c4b).lerp(this.clear,day*.32);
+   this.haze.density=.0069+smoke*.016;
+  }
   for(const [i,l] of this.lamps.entries()){
-   const strength=(foyer?22:17)*(state.lampPower??1)*(1-day)*(1-soot)*(1-collapse);
-   l.intensity=dance&&(i===0||i===4)?0:strength
+   const strength=(foyer?(goldenVisit?5.7:10.7):17)*(state.lampPower??1)*(1-day)*(1-soot)*(1-collapse);
+   l.intensity=dance&&(i===0||i===4)?0:strength;
+   if(foyer){
+    l.position.set((i-2)*5.2,3.53,(i%2?1.25:-.39));
+    l.color.set(i%2?0xffcc90:0xffac60);
+    if(glow>.002&&i<4){
+     // Reflection from the actual glowing cloth and the paired door leaves.
+     const fire=glow*pulse*(1.-.83*collapse);
+     l.position.set([-10.35,-5.23,-.16,2.79][i],1.03+.32*i+.36*pulse,i===0||i===2?-1.99:1.98);
+     l.color.set(i%2?0xff5c12:0xff791c);
+     l.intensity+=fire*(i%2?52:20)
+    }
+   }
   }
   this.flame.intensity=(glow*(foyer?118:78)+13*heat*heat*glow)*pulse;
   this.fire.applyLocal(camera.position,time,glow,collapse);
-  this.combustion?.(source.run??(time>=108?chronicleSource():undefined),
-   source.run?source.frame?.tick??0:nightReading(time).tick,state.door,glow,collapse);
+  const heatRun=source.run??(time>=108?chronicleSource():undefined);
+  const tick=source.run?source.frame?.tick??0:nightReading(time).tick;
+  this.combustion?.(heatRun,tick,state.door,glow,collapse);
+  for(const c of this.casts)c.update(goldenVisit?.39:.064,(soot+collapse)*.72,glow);
+  this.study?.update(collapse);
+  this.strips?.update(heatRun,tick,time,glow,collapse);
   gas.uniforms.roomBounds.value.copy(this.dimensions);
   gas.uniforms.roomOpenings.value.copy(this.openings);
   gas.uniforms['fallAge'+side].value=state.fallAge??-1;
   gas.uniforms['spill'+side].value.set(smoke,glow,time,collapse)
  }
  dispose(){
-  this.signs?.dispose();this.outlook?.dispose();this.edge?.dispose();this.shade?.dispose();this.fracture?.dispose();this.breach?.dispose();this.fire.dispose();this.model.dispose();this.scene.clear();
+  for(const c of this.casts)c.dispose();this.casts.length=0;
+  this.wax?.dispose();this.study?.dispose();this.strips?.dispose();this.signs?.dispose();this.outlook?.dispose();this.edge?.dispose();this.shade?.dispose();this.fracture?.dispose();this.breach?.dispose();this.fire.dispose();this.model.dispose();this.scene.clear();
   for(const l of [...this.lamps,this.flame,this.moon,this.sky])l.dispose()
  }
 }

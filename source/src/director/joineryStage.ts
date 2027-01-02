@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {Casts} from '../surfaces/casts';
 import {createJoiners} from '../joiners';
 import type {Quality,XYZ} from '../contracts';
 import type {Shot} from './camera';
@@ -61,6 +62,7 @@ export class JoineryStage{
  private readonly set:ReturnType<typeof buildJoinerySet>;
  private readonly light:ReturnType<typeof workshopLight>;
  private disposed=false;
+ private chest=new Casts('labour',[[1.94,.998,-.119,.51,-.17]]);
  constructor(q:Quality){
   const scene=this.scene;
   scene.name='joinery_1821';
@@ -68,7 +70,8 @@ export class JoineryStage{
   this.pair=createJoiners(q);
   this.set=buildJoinerySet(q);
   this.light=workshopLight(q);
-  scene.add(this.set.root,this.light.root,this.pair.root);
+  this.chest.update(.046,0,0);
+  scene.add(this.set.root,this.light.root,this.pair.root,this.chest.node);
   scene.traverse(o=>{o.userData.evidence='invented'})
  }
  apply(seconds:number,camera:T.Camera){
@@ -80,7 +83,7 @@ export class JoineryStage{
  dispose(){
   if(this.disposed)return;
   this.disposed=true;
-  this.set.dispose();this.light.dispose();this.pair.dispose();
+  this.chest.dispose();this.set.dispose();this.light.dispose();this.pair.dispose();
   this.scene.clear()
  }
 }

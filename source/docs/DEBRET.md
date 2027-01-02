@@ -17,7 +17,7 @@ Our tracing shows four short strips of seating alongside the musicians’ pit. B
 
 ## Seats near the stairs
 
-The carved backs and upholstery on 26 seats beside the pit and 48 immediately behind it are artistic choices. The more distant arcs remain benches. We moved the ends of the short rows 32 cm away from the side door. The roughly 77 cm between the end of the second row and the nearest projection comes from the game geometry. The plan gives no measurement for this clearance. An earlier version of the model obstructed the stair and left a cushion hanging in mid-air. Both were modelling errors.
+The carved backs and upholstery on 26 seats beside the pit and 48 immediately behind it are artistic choices. In this edition, the fourteen arcs of the stalls and four arcs of the amphitheatre still share continuous bench rails. Each section now has its own curved walnut back and a cushion. The profiles, seams and colour of the velvet are a visual interpretation. The model uses 484 sections across all the seating blocks to place people, fire and damage. This is a modelling count, independent of the historical capacity. We moved the ends of the short rows 32 cm away from the side door. The roughly 77 cm between the end of the second row and the nearest projection comes from the game geometry. The plan gives no measurement for this clearance. An earlier version of the model obstructed the stair and left a cushion hanging in mid-air. Both were modelling errors.
 
 ## Verification
 

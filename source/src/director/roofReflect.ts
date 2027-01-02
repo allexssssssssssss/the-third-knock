@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type {StreetReading} from './streetTime';
+import {bindScan,reliefGLSL} from '../surfaces/scans';
 import {clamp} from './math';
 
 type Panel=T.InstancedMesh<T.BufferGeometry,T.MeshStandardMaterial>;
@@ -85,10 +86,36 @@ export class RoofReflect{
    const gate=new T.InstancedBufferAttribute(new Uint8Array(mesh.instanceMatrix.count*4),4,true);
    gate.setUsage(T.DynamicDrawUsage);
    mesh.geometry.setAttribute('roofBreak',gate);
-   mesh.material.customProgramCacheKey=()=> 'hall-fracture-light';
+   const slateLayer=mesh===slate?bindScan(mesh.material,'slate'):null;
+   mesh.material.customProgramCacheKey=()=> slateLayer?'slate-course':'hall-fracture-light';
    mesh.material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute vec4 roofBreak;\n'+vary+shader.vertexShader.replace('#include <begin_vertex>',sample);
     shader.fragmentShader=vary+shader.fragmentShader.replace('#include <opaque_fragment>',reflect);
+    if(slateLayer){
+     // Each address lives on a rafter in the rest pose, so the seams
+     // stay attached as the roof rolls, slides and buckles.
+     shader.uniforms.slateLayer=slateLayer;
+     shader.vertexShader='varying vec2 slateUV;\n'+shader.vertexShader.replace('vBreakGate=roofBreak;',`
+      vBreakGate=roofBreak;
+      slateUV=vec2(position.z*length(instanceMatrix[2].xyz)*.47,
+                   position.x*length(instanceMatrix[0].xyz)*.49);
+     `);
+     shader.fragmentShader=reliefGLSL+'varying vec2 slateUV;uniform sampler2D slateLayer;\n'+shader.fragmentShader
+     .replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 flake=texture2D(slateLayer,slateUV).rgb;
+      float faceSlate=smoothstep(-.009,.014,vBreakLocal.y);
+      float reliefStone=fibreY(flake);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.281)+vec3(5.29,4.42,3.32)*flake,faceSlate);
+     `)
+     .replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      normal=reliefNormal(normal,-vViewPosition,reliefStone*faceSlate,.021);
+      float grazeSlate=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);
+      roughnessFactor=mix(roughnessFactor,.419+.46*reliefStone,faceSlate);
+      totalEmissiveRadiance+=vec3(.048,.065,.088)*faceSlate*grazeSlate*(.25+3.27*reliefStone);
+     `);
+    }
    };
    return gate;
   };

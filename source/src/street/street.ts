@@ -1,3 +1,4 @@
+import {apron} from '../curbRuin/drift';
 import {type Shop,type Cut,type P,at,ashlar,ochre,cream,oak,iron,dark,shade,pine,slate,brass,pi,tau,sin,cos,variation} from './kit';
 import {curbRuin} from '../curbRuin';
 export const jets=[
@@ -172,6 +173,6 @@ function response(k:Shop){
   remains.put(s=>s.build>=.68&&s.foyer.fall>=.68);
 }
 export function street(k:Shop){
-  context(k);lamps(k);construction(k);response(k);
+  context(k);lamps(k);construction(k);response(k);apron(k);
 }
 

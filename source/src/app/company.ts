@@ -1,3 +1,4 @@
+import {scanRevision} from '../surfaces/scans';
 import {approach} from '../vision';
 import {storyCamera} from '../director/camera';
 import {BLOWS,daybreakCue,libraryCue,historyView} from '../director/score';
@@ -367,7 +368,7 @@ export class Company{
   const w=innerWidth,h=innerHeight;
   const proof=g.overlay==='proof'?g.proof:null;
   const study=this.forecast.read(g,this.ui,w,h);
-  const sceneKey=[g.mode,g.encore?.pose??'',forecastViewKey(study),proof?.pose??'',g.walk?.pose??'',g.mode==='story'&&g.story.hold==='step'?Math.floor(g.tickTime*30):0,g.mode==='story'?t:g.mode==='pair'?p.tick:g.mode==='present'?g.epilogue:0,p.angle,p.sighting?.target,p.history,g.yard,g.station,g.dispatchPull,g.test.value.tick,Math.floor(g.test.mist*30),g.test.playing,roomCode(p.input),nightCode(p.input),p.input.fabric,p.input.care,g.prefs.lang,g.previewFit??p.estimate.builtFit,lens.yaw,lens.pitch,lens.zoom,g.prefs.stable,w,h,g.prefs.quality].join('/');
+  const sceneKey=[scanRevision,g.mode,g.encore?.pose??'',forecastViewKey(study),proof?.pose??'',g.walk?.pose??'',g.mode==='story'&&g.story.hold==='step'?Math.floor(g.tickTime*30):0,g.mode==='story'?t:g.mode==='pair'?p.tick:g.mode==='present'?g.epilogue:0,p.angle,p.sighting?.target,p.history,g.yard,g.station,g.dispatchPull,g.test.value.tick,Math.floor(g.test.mist*30),g.test.playing,roomCode(p.input),nightCode(p.input),p.input.fabric,p.input.care,g.prefs.lang,g.previewFit??p.estimate.builtFit,lens.yaw,lens.pitch,lens.zoom,g.prefs.stable,w,h,g.prefs.quality].join('/');
   const split=proof?.fraction??p.split;
   const poseKey=sceneKey+'/'+split;
   if(force||poseKey!==this.lastPose){

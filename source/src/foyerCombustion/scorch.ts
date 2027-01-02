@@ -2,13 +2,27 @@ import type * as T from 'three';
 import {rise,tearLine} from './field';
 
 type StageShader=Parameters<T.Material['onBeforeCompile']>[0];
-const prefix='uniform vec4 foyerBurn;\n';
+const prefix='uniform float tieLoss;uniform vec4 foyerBurn;\n';
 
 // Fold material coordinates stay attached to the unstrained dress. Let the
 // gathered waist relax first, then let the unsupported centre bow inwards.
 // No time animation on cold material, and no downward motion at the rod.
 const sag=`
   silkPart=uv;
+  // When the ceiling gives, the unburnt outer folds lose their ties.
+  // Use the actual collapse signal. Neither cold tears nor dust emit light.
+  if(uv.x>1.5&&tieLoss>.01){
+   float localX=mod(position.x+2.6,5.2)-2.6;
+   float stress=smoothstep(.04,.88,tieLoss);
+   float looseHem=1.-smoothstep(3.79,5.135,position.y);
+   float overhang=clamp((position.y-.25)/1.22,0.,1.);
+   float side=sign(localX);
+   float wind=.5+.5*sin(11.*position.x+position.y*.88);
+   transformed.z-=stress*looseHem*(.135+.244*wind);
+   transformed.y-=stress*looseHem*overhang*(.164+.213*wind);
+   transformed.x-=stress*looseHem*side*(.17+.22*wind);
+  }
+
   if(uv.x>1.5&&foyerBurn.x>uv.y){
    float age=foyerBurn.x-uv.y;
    float dx=mod(position.x+2.6,5.2)-2.6;
@@ -33,6 +47,19 @@ const textile=`
    float napFall=.35+.21*stains+.41*n;
    float heat=upper*napFall;
    diffuseColor.rgb*=vec3(1.)-heat*vec3(.70,.79,.82);
+   float ripped=smoothstep(.08,.92,tieLoss);
+   if(ripped>.0){
+    float shift=abs(mod(a.x+2.6,5.2)-2.6);
+    float split=grainA(vec2(a.x*4.4+shift*.69,a.y*.16));
+    float weave=grainA(vec2(a.x*59.+a.y*.66,a.y*4.7));
+    // A hem unravels vertically. Threads stay fast at their upper end.
+    float shredded=ripped*(.99+2.79*split+1.33*weave+1.34*stains);
+    float boundary=a.y+.24*n-shredded;
+    if(silkPart.x>2.5&&silkPart.x<3.5&&ripped>.39)discard;
+    if(boundary<.0)discard;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.021,.018,.019)*(.32+.91*weave),ripped*.77);
+    totalEmissiveRadiance*=1.-.93*ripped;
+   }
    if(age>0.){
     vec2 cutUV=vec2(a.x+.18*a.z,a.y);
     float fibre=grainA(cutUV*vec2(64.,3.));

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {combustionFront,incandescent} from '../surfaces/combustion';
 import {FACADE_VOLUME_SPECS,patchFacadeFlameShader} from '../facadeFlameStudy/patch';
 import {roomFirePower,VISIBLE_TONGUE} from '../sim/gallerySignal';
 import {SITE,type Quality} from '../contracts';
@@ -52,6 +53,11 @@ const fireShader=(doorway:boolean)=>`
    if(end<=start)discard;
    float dt=min(1.3,(end-start)/float(FIRE_STEPS));
    float offset=rnd(floor(gl_FragCoord.xy));
+   #if defined(MAIN_STAGE) || defined(BOX_FRONT)
+    // Fixed strata in world space, with a small per-pixel decorrelation.
+    float gridShift=fract(start/max(.001,dt));
+    offset=mix(.48,.5-(gridShift-.5)*.27,.74)+.228*(offset-.5);
+   #endif
    vec3 col=vec3(0.);float tr=1.;
    for(int i=0;i<FIRE_STEPS;i++){
     float depth=start+(float(i)+offset)*dt;
@@ -194,11 +200,13 @@ ${doorway?`     float zDir=lo.z+.5*span.z<0.?-1.:1.;
       energy*=mix(.82,.67,rise)+mix(.30,.49,rise)*draught;
       energy+=.50*rise*source*(draught-.34);
     #endif
+    ${combustionFront}
     energy*=boundaries*(1.-smoothstep(.82,1.,h))*smoothstep(0.,.041,height);
     float a=(1.-exp(-max(0.,energy-.09)*dt*2.05))*intensity;
     vec3 colour=mix(vec3(.34,.017,.001),vec3(1.9,.258,.009),smoothstep(.13,.55,energy));
     colour=mix(colour,vec3(4.7,1.98,.26),smoothstep(.55,.89,energy));
     colour=mix(colour,vec3(6.6,4.38,1.55),smoothstep(.89,1.24,energy));
+    ${incandescent}
     col+=tr*a*colour;tr*=1.-a;
     if(tr<.018)break;
    }

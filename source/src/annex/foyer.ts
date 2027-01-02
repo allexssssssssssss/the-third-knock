@@ -164,7 +164,24 @@ export function foyer(k:Kit){
     }
     b.frame(x,4.65,-Z+.038,2.71,.89,.08,.076,stone);
     g.cord(t=>[x+1.06*(2*t-1),4.84-.4*sin(pi*t),-Z+.12],.035,gold);
-    g.egg(x,4.64,-Z+.136,.177,.23,.069,gold);
+    if(!k.high)g.egg(x,4.64,-Z+.136,.177,.23,.069,gold);
+    // Ebonised panels above the two service cupboards at the dead ends.
+    // No handles at person height or openings suggesting a false exit.
+    if(k.high&&Math.abs(i)===3){
+      for(const j of [-1,1]){
+        const u=x+.552*j;
+        b.box(u,1.99,-Z+.033,1.096,3.98,.079,0x243334);
+        for(const [cy,h] of [[.62,.88],[2.51,2.55]]){
+          b.frame(u,cy,-Z+.091,.872,h,.049,.034,walnut);
+          g.frame(u,cy,-Z+.115,.814,h-.08,.014,.018,gold);
+          g.frame(u,cy,-Z+.115,.914,h+.024,.012,.018,honey);
+          b.box(u,cy,-Z+.085,.783,h-.115,.031,0x344344);
+        }
+        g.post(u-j*.404,1.075,-Z+.131,.018,.099,honey);
+      }
+      b.box(x,3.974,-Z+.091,2.31,.109,.23,walnut);
+      g.box(x,3.945,-Z+.188,2.317,.024,.041,honey);
+    }
   }
   for(let i=-3;i<=3;i++){
     const u=i*5.2+2.6;if(u>X-.5)continue;
@@ -173,7 +190,18 @@ export function foyer(k:Kit){
     for(const s of [-1,1])g.box(u+s*.175,2.7,-Z+.245,.027,5.33,.055,gold);
     g.box(u,2.8,-Z+.37,.084,.033,.38,gold);
     g.post(u,2.76,-Z+.564,.118,.105,gold,.075);
-    k.lit.egg(u,2.99,-Z+.564,.097,.15,.097,honey);
+    k.lit.egg(u,2.99,-Z+.564,.077,.117,.077,honey);
+    if(k.high){
+      g.cord(t=>[u,2.81-.24*sin(t*pi),-Z+.233+.331*t],.022,gold,13);
+      g.egg(u,2.78,-Z+.258,.146,.218,.052,gold);
+      g.post(u,2.777,-Z+.564,.14,.045,gold,.093);
+      for(let a=0;a<5;a++){
+        const t=tau*a/5;
+        g.rod([u+.095*cos(t),2.804,-Z+.564+.095*sin(t)],[u+.115*cos(t),3.092,-Z+.564+.115*sin(t)],.006,honey,.004,4);
+      }
+      g.post(u,3.092,-Z+.564,.128,.06,gold,.044);
+      g.post(u,3.145,-Z+.564,.033,.071,honey,.006);
+    }
   }
   for(const s of [-1,1]){
     for(const z of [-2.07,2.07])column(k,s*(X-.45),z,H-.17,.205);
@@ -188,7 +216,7 @@ export function foyer(k:Kit){
   banquette(k);
   ceiling(k);
   k.views=[
-    {pos:[-15.82,1.61,-.28],look:[-4,2.55,.11],fov:63},
+    {pos:[-17.09,1.60,-.08],look:[-4,2.41,.34],fov:57},
     {pos:[-9.74,1.70,.02],look:[-7.34,1.87,-2.04],fov:43},
     {pos:[-5.2,1.59,-2.64],look:[-3.91,3.36,2.31],fov:76}
   ];

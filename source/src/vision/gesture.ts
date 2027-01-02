@@ -2,7 +2,7 @@ import {clamp,ease} from '../director/math';
 import {DOOR_HINGE_X,DOOR_HINGE_Z,doorAngleRad} from '../boxpassage/collision';
 import type {Lens} from '../director/camera';
 import type {XYZ} from '../contracts';
-import {DOOR_TIME,THRESHOLD} from './path';
+import {BOXCUTS,DOOR_TIME,THRESHOLD} from './path';
 
 // The projection follows the actual brass handle, including its arc.
 export function knob(open:number):XYZ{
@@ -30,7 +30,7 @@ export class Glance{
   this.y=clamp(this.oy-dy*1.81/height,-.56,.63)
  }
  apply(lens:Lens,t:number){
-  const weight=1-ease(5.99,7.69,t)+ease(9.15,10.93,t)*(1-ease(11.61,13.26,t));
+  const weight=1-ease(5.99,7.69,t)+ease(9.15,10.93,t)*(1-ease(BOXCUTS[3],BOXCUTS[4],t));
   lens.yaw=weight*this.x;
   lens.pitch=weight*this.y
  }

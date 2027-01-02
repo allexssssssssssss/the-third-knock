@@ -2,6 +2,7 @@ import {BufferAttribute, InstancedMesh, Mesh, MeshStandardMaterial, Vector4, typ
 import {SITE,type Quality,type View} from '../contracts';
 import {clamp,ease} from './math';
 import {stripLoss} from './afterlight';
+import {layeredFinish,layered,chalkPrep} from '../surfaces/studio';
 import {finishMaps} from './interiorFinishMaps';
 
 const varying=`
@@ -342,18 +343,19 @@ export class InteriorFinish {
   material.color=source.color;
   material.emissive=source.emissive;
   const before=source.onBeforeCompile, key=source.customProgramCacheKey();
+  const scans=layeredFinish(material,kind);
   const stamp=kind==='velvet'?this.maps.damask:this.maps.frieze;
   material.customProgramCacheKey=()=>key+'/ttk/interior-1/'+kind+(moving?'/rest':'');
   material.onBeforeCompile=(shader,r)=>{
    before.call(source,shader,r);
    Object.assign(shader.uniforms,{
-    benchState:stage?this.stage:this.hall,benchProfile:{value:profile},dressLoss:this.loss,benchPeriod:{value:period},
+    ...scans,benchState:stage?this.stage:this.hall,benchProfile:{value:profile},dressLoss:this.loss,benchPeriod:{value:period},
     benchStock:{value:this.maps.stock},benchStamp:{value:stamp}
    });
    const rest=moving?'attribute vec4 benchRest;\n':'';
    shader.vertexShader=varying+rest+'uniform float benchPeriod;\n'+shader.vertexShader.replace('#include <begin_vertex>',vertex(moving));
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+common).replace('#include <normal_fragment_maps>',
-    '#include <normal_fragment_maps>\n'+start+treatments[kind]+'\n }\n')
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+common+chalkPrep).replace('#include <normal_fragment_maps>',
+    '#include <normal_fragment_maps>\n'+start+treatments[kind]+layered(kind)+'\n }\n')
   };
   return material
  }

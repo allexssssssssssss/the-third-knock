@@ -8,7 +8,7 @@ import {foyer} from './foyer';
 
 export type {Place,AnnexState};
 export type Annex={root:T.Group,views:readonly View[],bounds:{min:XYZ,max:XYZ},ports:readonly Port[],
-  apply(s:Readonly<AnnexState>):void,dispose():void};
+  apply(s:Readonly<AnnexState>):void,sunlight(factor:number):void,dispose():void};
 
 export function createAnnex(place:Place,quality:Quality):Annex{
   const k=new Kit(place,quality),{root,ports,uniforms}=k;
@@ -39,6 +39,7 @@ export function createAnnex(place:Place,quality:Quality):Annex{
     for(const step of k.steps)step(s);
     root.updateMatrixWorld(true);
   }
+  function sunlight(factor:number){uniforms.sunset.value=factor}
   function dispose(){
     if(done)return;
     done=true;root.removeFromParent();root.clear();
@@ -46,5 +47,5 @@ export function createAnnex(place:Place,quality:Quality):Annex{
     k.steps.length=0;k.objects.clear();k.materials.clear();
   }
   apply(clean);
-  return {root,ports,views:k.views,bounds:{min:box.min.toArray(),max:box.max.toArray()},apply,dispose};
+  return {root,ports,views:k.views,bounds:{min:box.min.toArray(),max:box.max.toArray()},apply,sunlight,dispose};
 }

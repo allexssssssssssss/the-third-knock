@@ -5,7 +5,7 @@
  *    invisible instances reach the GPU (`0` draw calls when invisible/cold; `<= 2` high / `<= 1` low otherwise).
  *  - Full-contour planar seating using true 3D surface axes (`aTanX`, `aTanZ`) and per-instance `aSole`
  *    clamped inside live crest-rail and cushion/plank rectangles across all collapse states.
- *  - Compressed upholstery (`pad`) roots track `max(padSurfaceY(lz) * (1 - 0.62 * a), 0.4125)` on `frameMat`
+ *  - Compressed upholstery (`pad`) roots track `max(surfaceHeight * (1 - 0.62 * a), 0.4125)` on `frameMat`
  *    so flames ride continuously onto the exposed wooden seat plank instead of burying underneath it.
  *  - Complete idempotent `dispose()` freeing `InstancedMesh` instance buffers, geometries, and material.
  *  - Artistic reconstruction (`evidence = 'invented'`). */
@@ -19,6 +19,7 @@ import {
   Vector3,
 } from 'three';
 import type { Quality } from '../contracts';
+import { pitContact } from '../finish/pitBack';
 import { chairContact } from '../finish/numberedChairs';
 import { benchPose, failure } from '../finish/parterre';
 import { seats, type Cell } from '../finish/survey';
@@ -38,21 +39,10 @@ import {
 const SECONDARY_MAX_SLOTS = 194; // 484 * 24 + 194 * 15 = 14,526 <= 15,000 tris
 
 // Exact real parterre geometry constants from `src/finish/parterre.ts`
-const RAIL_TOP_Y = 0.7605; // 0.744 + 0.033 / 2
-const RAIL_Z_MIN = 0.1565; // 0.184 - 0.055 / 2
-const RAIL_Z_MAX = 0.2115; // 0.184 + 0.055 / 2
-const RAIL_MARGIN_X = 0.006;
-const RAIL_MARGIN_Z = 0.0025;
-
 const PLANK_TOP_Y = 0.4125; // 0.380 + 0.065 / 2
-const PAD_Z_MIN = -0.142;
-const PAD_Z_MAX = 0.119;
-const PAD_SLOPE_Z = 0.005 / 0.261;
-const PAD_MARGIN_X = 0.008;
-const PAD_MARGIN_Z = 0.004;
 
 interface SlotDef extends ReturnType<typeof burnSite> {
-  readonly contact?: ReturnType<typeof chairContact>;
+  readonly contact: ReturnType<typeof chairContact> & { spreadX?: number; spreadZ?: number };
   readonly heightScale: number;
   readonly widthScale: number;
 }
@@ -78,11 +68,6 @@ interface LayerState {
   readonly cachedSole: Float32Array;
 }
 
-function padSurfaceY(lz: number): number {
-  // Exact linear top face of parterre cushion profile between (-0.142, 0.451) and (+0.119, 0.456)
-  return 0.451 + PAD_SLOPE_Z * (lz - PAD_Z_MIN);
-}
-
 function makeSlot(cell: Cell, secondary: boolean, high: boolean): SlotDef {
   const site = burnSite(cell, secondary);
   const h = hash01(cell.id * 53 + (secondary ? 72 : 11));
@@ -97,7 +82,7 @@ function makeSlot(cell: Cell, secondary: boolean, high: boolean): SlotDef {
     ? .048 + spread * .061
     : .046 + spread * .068 + site.core * (.065 + .106 * spread);
   const contact = cell.row.kind === 'wing' || cell.row.kind === 'stalls'
-    ? chairContact(high, site.isPad, site.lx, site.lz) : undefined;
+    ? chairContact(high, site.isPad, site.lx, site.lz) : pitContact(site.lx, site.isPad, site.lz);
   return { ...site, contact, heightScale, widthScale };
 }
 
@@ -231,30 +216,19 @@ export function createBenchFire(q: Quality): {
           // Cushion compresses inside frameMat Y by (1 - 0.62 * a); never sink below seat plank (0.4125)
           const a = failure(s.cell, lamp, hall);
           const compress = 1 - 0.62 * a;
-          const padYInFrame = (s.contact?.y ?? padSurfaceY(s.lz)) * compress;
+          const padYInFrame = s.contact.y * compress;
           const onPlank = padYInFrame < PLANK_TOP_Y;
           ly = onPlank ? PLANK_TOP_Y : padYInFrame;
-          slopeX = onPlank ? 0 : (s.contact?.sx ?? 0) * compress;
-          slopeZ = onPlank ? 0 : (s.contact?.sz ?? PAD_SLOPE_Z) * compress;
-          availLocalX = Math.max(0, s.halfX - Math.abs(s.lx) - PAD_MARGIN_X);
-          availLocalZ = Math.max(0, Math.min(PAD_Z_MAX - s.lz, s.lz - PAD_Z_MIN) - PAD_MARGIN_Z);
-          if (s.contact && !onPlank) {
-            availLocalX = .055;
-            availLocalZ = .026;
-          }
-        } else if (s.contact) {
+          slopeX = onPlank ? 0 : s.contact.sx * compress;
+          slopeZ = onPlank ? 0 : s.contact.sz * compress;
+          availLocalX = s.contact.spreadX ?? .055;
+          availLocalZ = s.contact.spreadZ ?? .026;
+        } else {
           ly = s.contact.y;
           slopeX = s.contact.sx;
           slopeZ = s.contact.sz;
-          // The crown curves away on either side. Confine the foot to its
-          // sloping fillet and let the upper flame widen above the carving.
-          availLocalX = .045;
-          availLocalZ = .0045;
-        } else {
-          ly = RAIL_TOP_Y;
-          slopeZ = 0;
-          availLocalX = Math.max(0, s.halfX - Math.abs(s.lx) - RAIL_MARGIN_X);
-          availLocalZ = Math.max(0, Math.min(RAIL_Z_MAX - s.lz, s.lz - RAIL_Z_MIN) - RAIL_MARGIN_Z);
+          availLocalX = s.contact.spreadX ?? .045;
+          availLocalZ = s.contact.spreadZ ?? .0045;
         }
 
         // Always transform through frameMat so compressed pads stay C0-continuous on top of the plank

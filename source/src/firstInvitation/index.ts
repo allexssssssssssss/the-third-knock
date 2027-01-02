@@ -1,3 +1,4 @@
+import {invitationFinish} from '../surfaces/invitation';
 import {Group} from 'three';
 import type {Quality} from '../contracts';
 import {card} from './card';
@@ -10,11 +11,13 @@ export function createFirstInvitation(quality:Quality){
  root.add(paper.mesh,...hand.parts);
  root.traverse(o=>Object.assign(o.userData,{evidence:'invented',
   basis:'Original engraved invitation and right hand for a premonition. No historic ticket reproduced.'}));
+ const shade=invitationFinish(root);
  let lastD=0,lastP=0,dead=false;
  function apply(damage:number,pressure:number){
   if(dead)return;
   const d=unit(damage),p=unit(pressure);
   if(lastP===p&&lastD===d)return;
+  shade(d);
   paper.bend(d,p);
   if(lastP!==p)hand.squeeze(p);
   lastP=p;lastD=d

@@ -15,3 +15,5 @@
 **Film.** The film uses clean captures of the English build and three matching foyer shots rendered through Voyager in Blender Cycles. The added lighting and effects are confined to those shots. FFmpeg assembled the edit. The English voice and effects come from this project.
 
 **Software and type.** The game uses TypeScript, Three.js, Vite, fflate, Cormorant Garamond and Manrope. Playwright was used for browser checks. Read the [third-party notices](../NOTICE.txt).
+
+**Visual edition.** The creator directed the revisions using the storyboard and in-game captures. Codex rebuilt the seating and camera beats, adapted the cast and furnishings, and integrated the material, light and damage systems. Voyager supplied original texture and object studies through GPT Image 2.6 Sunburst and image-conditioned meshes through Tripo H3.5. See [visual sources](VISUAL-SOURCES.md). The present comparison and the short gameplay preview use the live game renderer.

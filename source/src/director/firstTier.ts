@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {TwinCandles} from '../surfaces/accessory';
+import {PassageFinish,brokenFan,drifts} from '../surfaces/passage';
 import {lightPassage} from '../boxpassage/bounce';
 import type {Quality,Run,View} from '../contracts';
 import {createLinenProbe} from '../linenProbe';
@@ -21,6 +23,8 @@ const air=`
 #define alongRay throughHall
 ${fogShader}
 #undef alongRay
+uniform float transomLight;
+${brokenFan}
 uniform vec4 corridor[${PASSAGE_COUNT}];
 vec4 corridorAt(float z){
  float cell=clamp((z-${PASSAGE_MIN_Z})*${PASSAGE_COUNT.toFixed(1)}/${(PASSAGE_MAX_Z-PASSAGE_MIN_Z).toFixed(2)}-.5,0.,${(PASSAGE_COUNT-1).toFixed(1)});
@@ -86,6 +90,7 @@ vec3 alongRay(vec3 incoming){
  }
  // Order reverses when the observer looks back into the corridor.
  vec3 hall=throughHall(towardHall?incoming:incoming*transparency+cloud);
+ ${drifts}
  return towardHall?hall*transparency+cloud:hall;
 }`;
 
@@ -100,20 +105,25 @@ export class FirstTier{
  readonly film:ReturnType<typeof createPassageFilm>;
  readonly lamplight:ReturnType<typeof lightPassage>;
  readonly post:T.ShaderMaterial;
+ private finish:PassageFinish;
+ private tapers:TwinCandles;
  readonly field=new Float32Array(PASSAGE_COUNT*4);
  private sootStrip=new Float32Array(PASSAGE_COUNT);
  constructor(private theatre:T.Group,q:Quality,filter:T.ShaderMaterial,compose:(s:string)=>string){
   this.quality=q;this.model=createBoxPassage(q);
   this.film=createPassageFilm(this.model.root,q);
   this.lamplight=lightPassage(this.model.root);
+  this.tapers=new TwinCandles(this.model.root);
   this.chasing=createSconceChasing(this.model.root,q);
+  this.finish=new PassageFinish(this.model.root);
   this.post=new T.ShaderMaterial({
-   uniforms:{...filter.uniforms,corridor:{value:this.field}},depthTest:false,depthWrite:false,
+   uniforms:{...filter.uniforms,corridor:{value:this.field},transomLight:this.finish.shaft},depthTest:false,depthWrite:false,
    vertexShader:filter.vertexShader,fragmentShader:compose(air)
   })
  }
  show(view:View,door:number,run?:Run,tick=0,cold=false,rub?:ClothMotion,eye?:T.Vector3,vision?:PassageMoment,visitors?:readonly T.Vector4[]){
   this.lamplight.apply(visitors);
+  this.finish.apply(vision,cold,view.time);
   if(vision)(this.remnant??=mountRemnant(this.model.root)).apply(vision);
   else this.unmount();
   setBoxVisit(this.theatre,true);
@@ -127,6 +137,7 @@ export class FirstTier{
   for(let i=0;i<PASSAGE_COUNT;i++)this.sootStrip[i]=clamp(this.field[i*4+3]*1.55);
   const state={door,age:view.age,lamps,smoke:0,soot:clamp(soot*1.55),sootStrip:this.sootStrip};
   this.model.apply(state);
+  this.tapers.show(!cold&&vision==='night'&&!run,lamps,this.chasing);
   this.film.wipe(rub?.amount(0)??0,rub?.amount(1)??0);
   if(rub&&eye&&rub.side!==null&&rodPose(this.tip,this.grip,eye,rub)){
    if(!this.rod){
@@ -148,6 +159,6 @@ export class FirstTier{
   setBoxVisit(this.theatre,false)
  }
  dispose(){
-  this.hide();this.rod?.dispose();this.post.dispose();this.chasing.dispose();this.lamplight.dispose();this.film.dispose();this.model.dispose()
+  this.hide();this.rod?.dispose();this.post.dispose();this.finish.dispose();this.chasing.dispose();this.tapers.dispose();this.lamplight.dispose();this.film.dispose();this.model.dispose()
  }
 }

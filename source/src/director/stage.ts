@@ -10,6 +10,8 @@ import {StrikeStage} from './strikeStage';
 import {validLibraryData,type LibraryData} from '../libraryroom/prepare';
 import {BackgroundAsset,type CreateWorker} from './backgroundAsset';
 import {JoineryStage,joineryShot} from './joineryStage';
+import {contact} from '../surfaces/airLight';
+import {depthOfField,stock,setLens} from '../surfaces/lens';
 import * as T from 'three';
 import {createTheatre} from '../theatre';
 import {SITE,type View,type Quality,type Frame,type Theatre} from '../contracts';
@@ -28,6 +30,8 @@ import {createNotchLight,type NotchLightHandle} from '../notchLight';
 import {createNotchFinish} from '../notchFinish';
 import type {RailRepairHandle} from '../railRepair';
 import {createWorksite} from '../worksite';
+import {Aftermath} from '../surfaces/aftermath';
+import {Falsework} from '../surfaces/falsework';
 import {createYardLift} from '../yardLift';
 import {createMakerMark,markShot} from '../makerMark';
 import {setBoxWreck} from '../theatre/boxWreck';
@@ -45,6 +49,7 @@ import {createLastTicket} from '../lastTicket';
 import {InteriorFinish} from './interiorFinish';
 import {createJambFinish} from '../jambFinish';
 import {createBeamShoes} from '../beamShoes';
+import {LampTrim} from '../surfaces/lampTrim';
 import {LampWreck} from './lampWreck';
 import {ImpactFinish} from '../impactFinish';
 import {CrystalOptics} from './crystalOptics';
@@ -54,6 +59,9 @@ import type {BoxTake} from './encore';
 import {ModernHouse} from './modernHouse';
 import {createBoxSconce} from '../boxSconce';
 import {TierFall} from './tierFall';
+import {CompanyPortraits} from '../surfaces/players';
+import {GildedRanks} from '../surfaces/ranks';
+import {Ferrule} from '../surfaces/accessory';
 import {Fracture,releaseTimes} from './fracture';
 import {Cascade} from './cascade';
 import {Evening} from '../finish/evening';
@@ -86,21 +94,27 @@ const fragment=(fog:string)=>`
  varying vec2 uvq;
  uniform sampler2D sourceMap;uniform sampler2D timberMap;
  uniform vec2 stepPx;uniform float timeWipe;uniform vec2 origin;
- uniform float splitX;
+ uniform float splitX;uniform vec4 artLens;
  uniform float grainTime;uniform float mask;uniform float bloom;uniform float exposure;
  float speck(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  ${fog}
+ ${fog.includes('distanceB')?contact:'float microContact(){return 1.;}'}
+ ${fog.includes('distanceB')&&fog.includes('eyePoint')?depthOfField:'vec3 photographicFocus(vec3 x){return x;}'}
+ ${stock}
  vec3 shotColor(vec2 p){
-  if(splitX>=0. && uvq.x>=splitX)return texture2D(timberMap,p).rgb;
-  vec3 aged=texture2D(sourceMap,p).rgb;
-  if(timeWipe<=0.) return aged;
+  vec3 aged=vec3(0.);
+  if(splitX>=0. && uvq.x>=splitX)aged=texture2D(timberMap,p).rgb;
+  else aged=texture2D(sourceMap,p).rgb;
+  if(timeWipe>0.&&!(splitX>=0.&&uvq.x>=splitX)){
   vec2 v=p-origin;v.x*=stepPx.y/stepPx.x;
   v=mat2(.95,-.31,.31,.95)*v;v.x*=.44;
   float grain=.005*sin(v.y*680.+sin(v.x*71.))+.009*sin(53.*v.y+17.*v.x);
   float edge=length(v)+grain+.022*speck(floor(p*vec2(210.,320.)));
   float d=(timeWipe*timeWipe*1.12+.16*timeWipe);
   float u=1.-smoothstep(d-.018,d+.012,edge);
-  return mix(aged,texture2D(timberMap,p).rgb,u);
+   aged=mix(aged,texture2D(timberMap,p).rgb,u);
+  }
+  return aged;
  }
  vec3 glow(vec2 p){
   vec3 c=splitX>=0. && uvq.x>=splitX?texture2D(timberMap,p).rgb:texture2D(sourceMap,p).rgb;return max(c-.58,vec3(0.))*1.22;}
@@ -120,16 +134,13 @@ const fragment=(fog:string)=>`
    float a=float(i)*2.39996;vec2 dv=vec2(cos(a),sin(a))*stepPx;
    b+=glow(uvq+dv*(1.5+.36*float(i)))+glow(uvq+dv*(5.+float(i)))*.62;
   }
+  c=photographicFocus(c);
+  c*=microContact();
   c+=b*bloom*.081; c=alongRay(c); c*=exposure;
-  vec3 pos=max(vec3(0.),c-.004);
-  c=(pos*(2.16*pos+.058))/(pos*(1.98*pos+.48)+.19);
-  c=clamp(c,0.,1.);
-  float l=dot(c,vec3(.2126,.7152,.0722));
-  c=mix(vec3(l),c,1.045);
-  c+=vec3(.005,.009,.015)*pow(1.-l,3.);
+  c=plateResponse(c);
   float vig=smoothstep(.05,.58,dot(q,q)); c*=1.-.64*vig;
   c=pow(max(c,vec3(0.)),vec3(.45));
-  c+=(speck(gl_FragCoord.xy+grainTime)-.5)*.027;
+  c+=(speck(gl_FragCoord.xy+grainTime)-.5)*.015;
   c=mix(c,vec3(.014,.012,.014),mask);
   gl_FragColor=vec4(c,1.);
  }
@@ -166,6 +177,8 @@ export class Stage {
  private cutter?:ReturnType<typeof createMakerMark>;
  private hall?:ReturnType<typeof createConnectorHall>;
  private lift:ReturnType<typeof createYardLift>;
+ private staging?:Falsework;
+ private aftermath?:Aftermath;
  private library?:LibraryStage;
  private readonly libraryData=new BackgroundAsset<LibraryData>();
  libraryWorker?:CreateWorker;
@@ -177,12 +190,16 @@ export class Stage {
  private cascade:Cascade;
  private fracture:Fracture;
  private tiers:TierFall;
+ private stick:Ferrule;
+ private ranks:GildedRanks;
+ private portraits:CompanyPortraits;
  private modern:ModernHouse;
  private boxSconce:ReturnType<typeof createBoxSconce>;
  private dome:DomeFall;
  private daybreak?:Daybreak;
  private loge?:FirstTier;
  private lampWreck:LampWreck;
+ private lampTrim:LampTrim;
  private optics:CrystalOptics;
  private impact:ImpactFinish;
  private lampFilter:ReturnType<typeof createOpticalTrial>;
@@ -234,7 +251,7 @@ export class Stage {
   this.hasFloat=r.extensions.has('EXT_color_buffer_float');
   this.target=new T.WebGLRenderTarget(4,4,{type:this.hasFloat?T.HalfFloatType:T.UnsignedByteType,depthBuffer:true,depthTexture:depthMap(),samples:quality==='high'&&this.hasFloat?2:0});
   this.lampFilter=createOpticalTrial(fragment(fogShader),quality);
-  this.post=new T.ShaderMaterial({uniforms:{...this.gas.uniforms,...this.lampFilter.uniforms,sourceMap:{value:this.target.texture},timberMap:{value:this.target.texture},timeWipe:{value:0},splitX:{value:-1},origin:{value:new T.Vector2()},stepPx:{value:new T.Vector2(1,1)},grainTime:{value:0},mask:{value:0},bloom:{value:1},exposure:{value:1}},vertexShader:vertex,fragmentShader:this.lampFilter.fragmentShader,depthWrite:false,depthTest:false});
+  this.post=new T.ShaderMaterial({uniforms:{...this.gas.uniforms,...this.lampFilter.uniforms,sourceMap:{value:this.target.texture},timberMap:{value:this.target.texture},timeWipe:{value:0},splitX:{value:-1},origin:{value:new T.Vector2()},stepPx:{value:new T.Vector2(1,1)},grainTime:{value:0},reliefGain:{value:0},artLens:{value:new T.Vector4()},mask:{value:0},bloom:{value:1},exposure:{value:1}},vertexShader:vertex,fragmentShader:this.lampFilter.fragmentShader,depthWrite:false,depthTest:false});
   this.quad=new T.Mesh(new T.PlaneGeometry(2,2),this.post);this.quad.frustumCulled=false;
   this.quadScene.add(this.quad);
   this.fire=new Fire(quality);this.folds=new FoldFire(quality,this.fire.turbulence);
@@ -264,9 +281,14 @@ export class Stage {
   this.optics=new CrystalOptics(this.theatre.root,this.quality);
   this.impact=new ImpactFinish(this.theatre.root);
   this.lampBody=this.theatre.root.getObjectByName('lamp_body')!;
+  this.lampTrim=new LampTrim(this.lampBody,this.quality==='high',this.lampWreck,this.optics.light);
   this.cascade=new Cascade(this.theatre.root,this.quality);this.scene.add(this.cascade.root);
   this.fracture=new Fracture(this.theatre.root,this.quality);this.scene.add(this.fracture.root);
-  this.tiers=new TierFall(this.theatre.root,this.quality);this.scene.add(this.tiers.root);
+  
+  this.tiers = new TierFall(this.theatre.root,this.quality);this.scene.add(this.tiers.root);
+  this.ranks=new GildedRanks(this.theatre.root,this.tiers.root);
+  this.portraits=new CompanyPortraits(this.theatre.root);
+  this.stick=new Ferrule(this.cast.group);
   this.boxSconce=createBoxSconce(this.theatre.root,this.quality,this.tiers.root);
   this.modern=new ModernHouse(this.theatre.root,this.scene,this.quality);
   this.dome=new DomeFall(this.theatre.root,this.quality,this.gas.uniforms.eddy);this.scene.add(this.dome.root);
@@ -299,7 +321,7 @@ export class Stage {
   this.gallery?.dispose();this.gallery=undefined;
   this.stair?.dispose();this.stair=undefined;
   this.shop?.dispose();this.shop=undefined;
-  this.lift.dispose();this.cutter?.dispose();this.cutter=undefined;
+  this.aftermath?.dispose();this.aftermath=undefined;this.staging?.dispose();this.staging=undefined;this.lift.dispose();this.cutter?.dispose();this.cutter=undefined;
   this.hall?.dispose();this.hall=undefined;
   this.strikes.reset();
   this.libraryData.reset();this.library?.dispose();this.library=undefined;
@@ -307,7 +329,7 @@ export class Stage {
   this.wings?.dispose();this.wings=undefined;
   this.daybreak?.dispose();this.daybreak=undefined;
   this.loge?.dispose();this.loge=undefined;
-  this.impact.dispose();this.optics.dispose();this.lampWreck.dispose();this.dome.dispose();this.notchFinish.dispose();this.notchLight.dispose();this.modern.dispose();this.boxSconce.dispose();this.tiers.dispose();this.shoes.dispose();this.jamb.dispose();this.railNap.dispose();this.finish.dispose();this.thresholds.dispose();this.room.dispose();this.yard?.dispose();this.yard=undefined;this.releaseShadows();
+  this.impact.dispose();this.lampTrim.dispose();this.optics.dispose();this.lampWreck.dispose();this.dome.dispose();this.notchFinish.dispose();this.notchLight.dispose();this.modern.dispose();this.boxSconce.dispose();this.portraits.dispose();this.ranks.dispose();this.stick.dispose();this.tiers.dispose();this.shoes.dispose();this.jamb.dispose();this.railNap.dispose();this.finish.dispose();this.thresholds.dispose();this.room.dispose();this.yard?.dispose();this.yard=undefined;this.releaseShadows();
   this.scene.remove(this.bench.root);this.bench.dispose();
   this.evening.dispose();this.house.dispose();this.cascade.dispose();this.fracture.dispose();this.railRepair?.dispose();this.chalkStrike.dispose();this.worksite.dispose();this.scene.remove(this.theatre.root);this.theatre.dispose();this.quality=q;
   this.scene.remove(this.fire.group);this.folds.dispose();this.fire.dispose();this.fire=new Fire(q);
@@ -337,9 +359,13 @@ export class Stage {
   this.optics=new CrystalOptics(this.theatre.root,this.quality);
   this.impact=new ImpactFinish(this.theatre.root);
   this.lampBody=this.theatre.root.getObjectByName('lamp_body')!;
+  this.lampTrim=new LampTrim(this.lampBody,this.quality==='high',this.lampWreck,this.optics.light);
   this.cascade=new Cascade(this.theatre.root,this.quality);this.scene.add(this.cascade.root);
   this.fracture=new Fracture(this.theatre.root,this.quality);this.scene.add(this.fracture.root);
   this.tiers=new TierFall(this.theatre.root,this.quality);this.scene.add(this.tiers.root);
+  this.ranks=new GildedRanks(this.theatre.root,this.tiers.root);
+  this.portraits=new CompanyPortraits(this.theatre.root);
+  this.stick=new Ferrule(this.cast.group);
   this.boxSconce=createBoxSconce(this.theatre.root,this.quality,this.tiers.root);
   this.modern=new ModernHouse(this.theatre.root,this.scene,this.quality);
   this.dome=new DomeFall(this.theatre.root,this.quality,this.gas.uniforms.eddy);this.scene.add(this.dome.root);
@@ -360,9 +386,36 @@ export class Stage {
   this.post.uniforms.stepPx.value.set(1/x,1/y);
   Object.assign(this.stats,{w:x,h:y,ratio})
  }
+ private siteSun=false;
+ private lightSite(){
+  const shadow=this.rim.shadow,sm=this.r.shadowMap;
+  if(!this.siteSun){
+   if(this.rim.castShadow)this.releaseShadows();
+   sm.enabled=true;sm.type=T.PCFShadowMap;sm.autoUpdate=false;
+   this.rim.castShadow=true;this.siteSun=true;
+   this.rim.target.position.set(-1.44,3.31,5.59);this.rim.target.updateMatrixWorld();
+   shadow.mapSize.setScalar(this.quality==='high'?2048:1024);
+   Object.assign(shadow.camera,{near:2,far:53,left:-14.8,right:14.8,top:14.4,bottom:-14.4});
+   shadow.camera.updateProjectionMatrix();
+   shadow.bias=-.00016;shadow.normalBias=.009;shadow.radius=1.62;
+   for(const name of ['worksite_bearings','worksite_joiner','era_timber_scaffolding','proscenium_timber_frame','auditorium_orchestra_wood','stage_floor','hall_timber_ribs']){
+    const o=this.theatre.root.getObjectByName(name);
+    if(o)o.castShadow=o.receiveShadow=true
+   }
+   this.lift.root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true});
+  }
+  sm.needsUpdate=true;
+  this.rim.position.set(11.7,25.7,-8.43);this.rim.color.set(0xffead1);this.rim.intensity=8.56;
+  this.hemi.intensity=.58;this.hemi.color.set(0xc8d7ea);this.hemi.groundColor.set(0xa38465);
+  this.key.position.set(4.12,12.48,.81);this.key.color.set(0xffeddc);this.key.intensity=128;
+  this.window.position.set(-3.12,11.18,14.82);this.window.color.set(0xffdeb0);
+  this.window.intensity=13;this.sconce.intensity=0;this.flame.intensity=0;this.pit.intensity=4;
+  this.fog.density=.014;this.fog.color.set(0x889097);this.sky.set(0x919196)
+ }
  private carpentrySun=false;
  private releaseShadows(){
-  if(this.carpentrySun){
+  if(this.carpentrySun||this.siteSun){
+   this.siteSun=false;
    this.carpentrySun=false;this.rim.target.position.set(0,0,0);this.rim.target.updateMatrixWorld();
    this.rim.shadow.radius=1
   }
@@ -397,7 +450,7 @@ export class Stage {
   this.fog.density=.018;this.fog.color.set(0x9eaab4)
  }
  private visit(open:boolean){
-  if(this.carpentrySun)this.releaseShadows();
+  if(this.carpentrySun||this.siteSun)this.releaseShadows();
   if(!open){
    if(this.rim.castShadow)this.releaseShadows();
    return
@@ -439,15 +492,20 @@ export class Stage {
   if(flow)a.burn=Math.max(fronts.live[0],fronts.live[1]);
   const {day,fire,t,burn,evening,glow,smoke}=a;
   this.probe.apply(take.probe?.time??0,take.probe?.gap??0,this.target.height);
-  this.theatre.apply(v);this.thresholds.update(v);this.cinders.apply(t,q);this.finish.apply(v);this.railNap.apply(!!take.atRail);this.bench.apply(v);this.air.apply(a,v,this.target.height,!!take.story,take.dust,!!flow);
+  this.theatre.apply(v);this.portraits.apply(v);this.thresholds.update(v);this.cinders.apply(t,q);this.finish.apply(v);this.railNap.apply(!!take.atRail);this.bench.apply(v);this.air.apply(a,v,this.target.height,!!take.story,take.dust,!!flow);
   this.cast.apply(this.lens.camera,v.time,take.vision?null:take.story?'past':take.present?'present':null,v.era==='night',!!take.drawing);
   this.gripContact.apply(v.time);
-  this.heirloom.apply(v.time);
+  this.heirloom.apply(v.time);this.stick.update(v.time);
   this.legacy.apply(take.story?v.time:-1);
   this.lastTicket.apply(v.time,!!take.present);
   if(take.story&&v.time>=3&&v.time<38.44)this.evening.plan();
   this.house.apply(v);this.evening.apply(v,!!take.story);this.patina.apply(v);
   this.lift.apply(take.story&&v.era==='timber'?v.time:-1);
+  const building=!!take.story&&v.era==='timber'&&v.time>=29.82&&v.time<35;
+  if(building&&!this.staging){
+   this.staging=new Falsework(this.quality==='high');this.scene.add(this.staging.root);
+  }
+  if(this.staging)this.staging.root.visible=building;
   this.worksite.apply(v);this.chalkStrike.apply(v,!!take.story);this.railRepair?.apply(v);
   this.notchFinish.apply(take);
   this.notchLight.apply(take.story?'story':take.present||take.encore?.close?'present':'off',take.encore?.close?3.8:v.time);
@@ -459,10 +517,15 @@ export class Stage {
   this.folds.apply(linkOnly?undefined:flow,a.fire,this.room.draperyVisible);
   this.cascade.apply(v,!!take.story,this.target.height,times.lamp);
   this.lampWreck.apply(v,times.lamp);
-  this.optics.apply(v,a,q);
+  const ashes=v.era==='ruin'&&v.fall.hall>.71;
+  if(ashes&&!this.aftermath){
+   this.aftermath=new Aftermath(this.quality==='high');this.scene.add(this.aftermath.root)
+  }
+  if(this.aftermath)this.aftermath.root.visible=ashes;
+  this.optics.apply(v,a,q);this.lampTrim.apply();
   this.impact.apply(v,!!take.plate&&!!take.run&&(!!take.atRail||take.boxDoor!==undefined)&&!take.story);
   this.fracture.apply(times,this.target.height,take.run?.input.seed,take.plate);
-  this.tiers.apply(v,times);this.dome.apply(v,times,a,take.plate,!!take.story);
+  this.tiers.apply(v,times);this.ranks.apply(v);this.dome.apply(v,times,a,take.plate,!!take.story);
   if(take.daybreak!==undefined&&!this.daybreak){
    this.daybreak=new Daybreak(this.theatre.root,this.quality,this.gas.uniforms.eddy);
    this.scene.add(this.daybreak.root)
@@ -630,16 +693,32 @@ export class Stage {
    this.window.intensity=110;this.sconce.intensity=47;this.pit.intensity=66;
    this.fog.density=.024
   }
+  if(ruin){
+   this.fog.density*=.51;
+   this.hemi.intensity*=.46;
+   this.rim.intensity*=.88;
+   this.key.intensity*=.68;
+   this.window.intensity*=.53;
+   if(ashes){
+    // Light returned by the patch of open sky on wet rubble.
+    this.pit.position.set(-1.59,3.55,8.46);this.pit.color.set(0xffedd7);
+    this.pit.intensity=49.4;
+   }
+   this.sconce.color.set(0xffebcb);
+   this.sconce.position.set(6.72,4.59,5.66);
+   this.sconce.intensity=(take.story?.51:.29);
+  }
   applyBoxSurveyLight(this.sconce,take);
   if(v.era==='opera'&&take.story&&v.time>=38.44&&v.time<55){
    this.key.intensity=74;this.sconce.intensity=7.1;this.window.intensity=17.2;
    // Warm footlights below, cool lateral bounce across the silk. Keep
    // the bright part of the drape away from the centre of the picture.
-   this.pit.position.set(1.56,1.61,-1.16);this.pit.color.set(0xffdfc3);this.pit.intensity=14.2;
+   this.pit.position.set(1.56,1.61,-1.16);this.pit.color.set(0xffdfc3);this.pit.intensity=11.56;
    if(v.time<43.8){
     this.flame.position.set(-6.41,5.12,5.07);this.flame.color.set(0xffd09b);this.flame.intensity=4.56
    }else{
-    this.flame.position.set(4.62,3.47,-4.72);this.flame.color.set(0xcbd9ff);this.flame.intensity=17.6
+    this.flame.position.set(4.33,3.11,-5.24);this.flame.color.set(0xbed7ff);this.flame.intensity=22.84;
+    this.window.position.set(1.45,2.43,-6.22);this.window.color.set(0xffc17c);this.window.intensity=15.6
    }
   }
   if(v.era==='timber'){
@@ -716,7 +795,8 @@ export class Stage {
     this.hemi.intensity*=.69
    }
   }
-  if(take.story&&v.era==='timber'&&v.time>=10.45&&v.time<17.2)this.lightBench();
+  if(building)this.lightSite();
+  else if(take.story&&v.era==='timber'&&v.time>=10.45&&v.time<17.2)this.lightBench();
   else this.visit(v.era==='dismantled')
  }
  /** During the playbill, including while the two canvas textures are being
@@ -920,7 +1000,7 @@ export class Stage {
   if(a.boxDoor===undefined)this.loge?.hide();
   else this.firstTier();
   const street=gallery instanceof StreetStage?gallery:null;
-  this.quad.material=a.boxDoor!==undefined&&a.run&&!a.plate?this.loge!.post:street?street.post:gallery instanceof StairStage&&a.run?gallery.air.post:this.post;
+  this.quad.material=a.boxDoor!==undefined&&a.run&&(!a.plate||a.vision==='ashes')?this.loge!.post:street?street.post:gallery instanceof StairStage&&a.run?gallery.air.post:this.post;
   r.info.reset();this.lens.set(s,this.w,this.h);
   r.clippingPlanes=s.section?this.cut:[];
   const w=this.target.width,h=this.target.height;
@@ -941,6 +1021,7 @@ export class Stage {
    if(gallery){
     if(gallery instanceof JoineryStage)gallery.apply(shopTime,this.lens.camera);
     else if(!('ready' in gallery||gallery instanceof StairStage||gallery instanceof LibraryStage))gallery.apply(take,this.lens.camera,this.gas,side);
+    if(gallery instanceof StreetStage||gallery instanceof GalleryStage)gallery.wax?.reflect(r,gallery.scene,this.lens.camera);
     r.setScissor(from,0,to-from,h);r.setScissorTest(true);
     if(street){
      const sm=r.shadowMap,enabled=sm.enabled,update=sm.autoUpdate,again=sm.needsUpdate;
@@ -959,7 +1040,12 @@ export class Stage {
    if(s.section){this.fog.density=.0023;this.hemi.intensity=1.38;this.rim.intensity=1.6}
    r.setScissor(from,0,to-from,h);r.setScissorTest(true);
    if(!this.dropReady&&take.story&&take.view.time<2.8)this.prepareDrop();
-   r.render(this.scene,this.lens.camera)
+   r.render(this.scene,this.lens.camera);
+   if(this.siteSun&&this.rim.shadow.map){
+    this.gas.uniforms.workLight.value=1;
+    this.gas.uniforms.workProjection.value.copy(this.rim.shadow.matrix);
+    this.gas.uniforms.workShadow.value=this.rim.shadow.map.texture;
+   }
   };
   const t=a.view.time, wipe=!b&&a.story&&t>5.65&&t<7.9;
   const uniforms=this.post.uniforms;
@@ -988,13 +1074,16 @@ export class Stage {
   r.setViewport(0,0,w,h);
   this.post.uniforms.grainTime.value=Math.floor((driven?.phase??a.view.time)*18)%2107;
   this.post.uniforms.mask.value=s.mask;
+  this.post.uniforms.reliefGain.value=this.quality==='high'?(street?1.46:gallery?1.26:1.1):0;
+  setLens(uniforms.artLens.value,s,a,this.quality==='high',!!b,
+   gallery instanceof GalleryStage?gallery.place:gallery instanceof JoineryStage?'workshop':gallery&&'ready' in gallery&&this.cutter?.scene===gallery.scene?'mark':gallery?'other':'');
   const stairs=gallery instanceof StairStage;
   const readingRoom=gallery instanceof LibraryStage;
   // Only the balcony move crosses the fine brass against the lit glass.
   // Everywhere else clear the weight, including on a reverse seek.
   this.lampFilter.prepare(this.lampBody,this.lens.camera,
    !!(a.story&&this.hasFloat&&!b&&!gallery&&!a.wings&&t>=75.1&&t<85.8),this.quality);
-  this.post.uniforms.bloom.value=stairs?.21:readingRoom?.31:this.hasFloat?.69:.41;
+  this.post.uniforms.bloom.value=stairs?.21:readingRoom?.31:this.hasFloat?(gallery?.scene===this.gallery?.scene&&gallery?.scene?.name==='inspection_foyer'?.42:.53):.36;
   this.post.uniforms.exposure.value=stairs?.82:readingRoom?.96:1.05;
   r.render(this.quadScene,this.quadCam);
   this.wholePair=!!b&&this.fillPair;
@@ -1006,12 +1095,12 @@ export class Stage {
   this.gallery?.dispose();this.gallery=undefined;
   this.stair?.dispose();this.stair=undefined;
   this.shop?.dispose();this.shop=undefined;
-  this.lift.dispose();this.cutter?.dispose();this.cutter=undefined;
+  this.aftermath?.dispose();this.aftermath=undefined;this.staging?.dispose();this.staging=undefined;this.lift.dispose();this.cutter?.dispose();this.cutter=undefined;
   this.hall?.dispose();this.hall=undefined;
   this.strikes.reset();
   this.libraryData.reset();this.library?.dispose();this.library=undefined;
   this.outside?.dispose();this.outside=undefined;this.quad.material=this.post;
-  this.loge?.dispose();this.daybreak?.dispose();this.wings?.dispose();this.impact.dispose();this.optics.dispose();this.lampWreck.dispose();this.dome.dispose();this.notchFinish.dispose();this.notchLight.dispose();this.modern.dispose();this.boxSconce.dispose();this.tiers.dispose();this.shoes.dispose();this.jamb.dispose();this.railNap.dispose();this.finish.dispose();this.thresholds.dispose();this.room.dispose();this.yard?.dispose();this.releaseShadows();
+  this.loge?.dispose();this.daybreak?.dispose();this.wings?.dispose();this.impact.dispose();this.lampTrim.dispose();this.optics.dispose();this.lampWreck.dispose();this.dome.dispose();this.notchFinish.dispose();this.notchLight.dispose();this.modern.dispose();this.boxSconce.dispose();this.portraits.dispose();this.ranks.dispose();this.stick.dispose();this.tiers.dispose();this.shoes.dispose();this.jamb.dispose();this.railNap.dispose();this.finish.dispose();this.thresholds.dispose();this.room.dispose();this.yard?.dispose();this.releaseShadows();
   this.gas.dispose();this.quad.geometry.dispose();this.post.dispose();this.target.dispose();this.memory?.dispose();this.twin?.dispose();this.probe.dispose();this.chalkStrike.dispose();this.air.dispose();this.brands.dispose();this.folds.dispose();this.fire.dispose();this.lastTicket.dispose();this.legacy.dispose();this.gripContact.dispose();this.heirloom.dispose();this.cast.dispose();this.evening.dispose();this.house.dispose();this.cascade.dispose();this.fracture.dispose();this.railRepair?.dispose();this.worksite.dispose();this.theatre.dispose();this.bench.dispose();this.r.dispose()
  }
 }

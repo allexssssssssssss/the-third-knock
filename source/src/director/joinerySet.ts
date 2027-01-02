@@ -267,6 +267,16 @@ function daylightBay(f:Frame){
 export function buildJoinerySet(q:Quality){
  const f=new Frame();
  platform(f,q==='high');scaffold(f,q==='high');balconies(f);daylightBay(f);
+ // A low pegged stand for the tool chest at the vice end. Its cross
+ // members and pegged feet carry a 760 mm-high well clear of the plane.
+ for(const z of [-.278,.038]){
+  for(const x of [1.727,2.159])f.box(x,.36,z,.057,.72,.061,heart);
+  f.box(1.944,.652,z,.54,.071,.062,oak);
+  f.box(1.944,.205,z,.54,.049,.046,oak);
+  for(const x of [1.727,2.159])f.box(x,.652,z+.036,.011,.012,.02,iron,2)
+ }
+ for(const x of [1.727,2.159])f.box(x,.276,-.119,.061,.055,.34,heart);
+ f.box(1.944,.74,-.119,.616,.04,.446,sawn,0,.006);
  const root=f.mesh(q);
  return {root,dispose(){root.geometry.dispose();root.material.dispose()}}
 }

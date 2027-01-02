@@ -5,7 +5,7 @@ export const frontBounds:readonly [number,number,number,number]=[-11.7,-.66,.72,
 
 type Entry={id:'pavement'|'porch';x:number;z:number;yaw:number;pitch?:number;fov?:number};
 export const frontEntries:readonly Entry[]=[
- {id:'pavement',x:-9.55,z:7.18,yaw:.92,pitch:.125,fov:76},
+ {id:'pavement',x:-9.55,z:7.18,yaw:.846,pitch:.135,fov:72},
  {id:'porch',x:0,z:-.35,yaw:Math.PI}
 ];
 

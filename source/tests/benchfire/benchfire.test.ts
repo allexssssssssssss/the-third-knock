@@ -125,20 +125,21 @@ function evalShaderVertex(
   const hFactor = hScale * lobeH * (0.28 + 0.72 * Math.pow(burnR, 0.7));
   const wFactor = wScale * (0.48 + 0.52 * Math.sqrt(burnR));
 
-  const flare = smoothstep(0, 0.26, h);
-  const plumeWX = Math.min(Math.max(aSole.x, hFactor * 0.44), wFactor * (0.62 + (1.02 - 0.62) * fract(seed * 3.73)));
+  const flare = smoothstep(0, .344, h);
+  const plumeWX = Math.min(Math.max(aSole.x, hFactor * (.53 + .22 * fract(seed * 3.19))), wFactor * (.78 + (1.23 - .78) * fract(seed * 3.73)));
   const plumeWZ = Math.min(Math.max(aSole.y, hFactor * 0.30), wFactor * (0.40 + (0.68 - 0.40) * fract(seed * 11.13)));
   const effWX = aSole.x + (Math.max(aSole.x, plumeWX) - aSole.x) * flare;
   const effWZ = aSole.y + (Math.max(aSole.y, plumeWZ) - aSole.y) * flare;
 
-  const riseMix = smoothstep(0, 0.22, h);
+  const riseMix = .74 + .26 * smoothstep(0, 0.22, h);
   const riseDir = nSurf.clone().lerp(new THREE.Vector3(0, 1, 0), riseMix).normalize();
 
   const bend = smoothstep(0, 0.16, h) * h * h;
   const swayScale = hFactor * bend;
   const ph = seed * 37.7 + aLobe * 5.1;
   const t = uTime * (2.6 + 1.4 * seed);
-  const skewX = (seed - 0.5) * 0.26 * swayScale;
+  const puff = Math.sin(1.25*uTime - aRoot.z*.74 + aRoot.x*.48);
+  const skewX = ((seed-.5)*.44+.26*puff)*swayScale;
   const flutterX = (Math.sin(t + ph) * 0.14 + Math.sin(t * 1.93 - ph * 0.7) * 0.06) * swayScale * (0.65 + 0.65 * burnR) + skewX;
   const flutterZ = (Math.cos(t * 1.31 + ph * 1.1) * 0.09 + 0.16 * (0.55 + 0.45 * burnR)) * swayScale;
   const draft = new THREE.Vector3(0.08 * swayScale * (seed - 0.5), 0, 0.26 * swayScale * (0.55 + 0.45 * burnR));

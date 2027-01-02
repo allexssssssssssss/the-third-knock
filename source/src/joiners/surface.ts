@@ -1,3 +1,4 @@
+import {bindScan,reliefGLSL} from '../surfaces/scans';
 import {garmentShader} from './garment';
 import * as T from 'three';
 export function surface(mode:string){
@@ -19,6 +20,8 @@ export function surface(mode:string){
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:metal?.32:wood?.56:skin?.69:.849,
     metalness:metal?.63:.012,side:T.DoubleSide});
   m.name='joiners.'+mode;
+  const finish=wood||rail?'oak':mode==='cloth'?'linen':skin?'pores':null;
+  const stock=finish?bindScan(m,finish):null;
   if(eyes){m.userData.look=new T.Vector3();m.userData.other=new T.Vector3()}
   if(rail){
     m.userData.cut=new T.Vector3();
@@ -39,6 +42,7 @@ export function surface(mode:string){
     s.vertexShader='varying vec2 jEye;varying vec3 jp;\n'+s.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\njp=position;jEye=uv;');
     s.fragmentShader=`
+      ${stock?reliefGLSL+'uniform sampler2D stockJ;':''}
       varying vec2 jEye;
       uniform vec3 jLook,jOther;
       varying vec3 jp;
@@ -216,6 +220,19 @@ export function surface(mode:string){
       ${mode==='plane'?'roughnessFactor=max(.61,roughnessFactor);':''}
       ${rail?'roughnessFactor=mix(.8,.465+.069*(grain-.5),polish);':''}
     `);
+    if(stock){
+     s.uniforms.stockJ=stock;
+     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+       vec2 layoutJ=${skin?'st*14.2':wood||rail?'vec2(jp.x+.11*jp.z,jp.z*.91+jp.y*.85)*1.69':'st*8.23'};
+       vec3 stockB=texture2D(stockJ,layoutJ).rgb;
+       float tooth=fibreY(stockB);
+       diffuseColor.rgb*=${skin?'(.67+tooth*.91)*vec3(.97,1.,1.03)':wood||rail?
+        'vec3(.33,.39,.42)+stockB*vec3(1.36,1.75,2.17)':'vec3(.33+.97*tooth)'};
+       #include <roughnessmap_fragment>`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+         normal=reliefNormal(normal,-vViewPosition,tooth,${skin?'.00017':wood||rail?'.00166':'.00036'});
+      `)
+    }
     if(mode==='cloth'||mode==='skin')garmentShader(s,mode==='skin');
     if(hand)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>

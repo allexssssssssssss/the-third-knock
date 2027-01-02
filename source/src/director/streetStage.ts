@@ -1,4 +1,8 @@
+import {Yard} from '../surfaces/yard';
+import {FloorReturn} from '../surfaces/return';
 import * as T from 'three';
+import {Casts} from '../surfaces/casts';
+import {axes} from '../street/kit';
 import type {Quality,XYZ} from '../contracts';
 import {createStreet} from '../street';
 import {createLaneway,type Laneway} from '../laneway';
@@ -7,6 +11,8 @@ import {createOpeningGuests} from '../openingGuests';
 import {createThresholdLight} from '../thresholdLight';
 import {createMasonryDetail} from '../masonryDetail';
 import {createScaffold} from '../scaffold';
+import {CarvedStreet} from '../surfaces/carvedStreet';
+import {ParisDistance} from '../surfaces/paris';
 import {WeatherFront,streetFog} from './streetWeather';
 import {Neighbours} from './neighbours';
 import {createNeighbourFinish} from '../neighbours';
@@ -41,6 +47,7 @@ const crews:Lens[]=[
  {pos:[-24.07,8.32,7.35],look:[-20.86,7.75,6.58],fov:39},
  {pos:[-21.56,1.25,-9.02],look:[-23.64,1.06,-12.01],fov:37}
 ];
+const earlyMist=new T.Color(0x92a8be),wells=new T.Color(0x7e7d82),daylight=new T.Color(0xe3eaff);
 const golden=new T.Color(0xffac6c),warm=new T.Color(0xffefd2);
 const blue=new T.Color(0x9fbce4),stone=new T.Color(0xd4c5b5);
 const noon=new T.Color(0xe0ecf7),night=new T.Color(0x303852),dusk=new T.Color(0xb2694d);
@@ -55,6 +62,9 @@ const points:[number,number,number,number][]=[
  * Atmosphere uses the actual world coordinates of the published vent array. */
 export class StreetStage{
  readonly scene=new T.Scene();
+ readonly wax?:FloorReturn;
+ private lanterns?:Casts;
+ private yard?:Yard;
  readonly model:ReturnType<typeof createStreet>;
  private guests:ReturnType<typeof createOpeningGuests>;
  private threshold:ReturnType<typeof createThresholdLight>;
@@ -75,6 +85,8 @@ export class StreetStage{
  private nozzles:NozzleStage;
  private lane:Laneway;
  private power:number[]=[];
+ private relief?:CarvedStreet;
+ private distance=new ParisDistance();
  private sun=new T.DirectionalLight(0xffdfc0,2.2);
  private sky=new T.HemisphereLight(0xd3e5ff,0xc9a582,1.4);
  private mist=new T.FogExp2(0xdfe6f0,.0069);
@@ -83,6 +95,11 @@ export class StreetStage{
  });
  constructor(q:Quality,gas:Transport,filter:T.ShaderMaterial,shader:(fog:string)=>string,shapeFront=true){
   const model=this.model=createStreet(q);
+  if(q==='high'){
+   this.lanterns=new Casts('lantern',axes.map(x=>[x,3.374,.621,.726]));
+   this.relief=new CarvedStreet();
+   this.scene.add(this.lanterns.node,this.relief.root)
+  }
   this.guests=createOpeningGuests(this.scene,q);
   this.threshold=createThresholdLight(model.root,q);
   this.masonry=createMasonryDetail(model.root,q);
@@ -90,6 +107,7 @@ export class StreetStage{
   this.surroundings=new Neighbours(q);
   this.neighbourFinish=createNeighbourFinish(model.root,this.surroundings.root,q);
   this.reflected=createStreetReturn(this.surroundings.root,q);
+  if(q==='high')this.wax=new FloorReturn(model.root,.172);
   this.roof=new RoofLine(q,model.root);
   this.broken=new RoofDust(q,gas.uniforms.eddy);
   this.crown=new CrownFall(model.root,q);
@@ -115,7 +133,7 @@ export class StreetStage{
   Object.assign(shadow.camera,{left:-45,right:45,bottom:-43,top:43,near:.18,far:149});
   shadow.camera.updateProjectionMatrix();shadow.normalBias=.035;shadow.bias=-.00016;
   shadow.mapSize.setScalar(q==='high'?2048:1024);
-  this.scene.add(model.root,this.roof.root,this.crown.root,this.surroundings.root,this.air.sky,this.broken.root,this.streams.root,this.steam.root,this.fire.group,sun,sun.target,this.sky,...this.lights);
+  this.scene.add(this.distance.mesh,model.root,this.roof.root,this.crown.root,this.surroundings.root,this.air.sky,this.broken.root,this.streams.root,this.steam.root,this.fire.group,sun,sun.target,this.sky,...this.lights);
   this.post=new T.ShaderMaterial({vertexShader:filter.vertexShader,fragmentShader:shader(streetFog),
    uniforms:{...filter.uniforms,...this.air.uniforms},depthTest:false,depthWrite:false})
  }
@@ -129,11 +147,19 @@ export class StreetStage{
  }
  apply(source:StreetSource,camera:T.Camera,_gas:Transport,side:'A'|'B'){
   const s=streetAt(source),{time,day,lamps,twilight,heat,foyer,fall}=s;
-  this.model.apply(s);
+  this.model.apply(s);this.distance.apply(s);this.relief?.apply(s);
+  if(this.lanterns){
+   this.lanterns.node.visible=s.build>.813;
+   this.lanterns.update(lamps,foyer.soot*.71,foyer.heat)
+  }
   // These two inserts follow the story score, not the compressed exterior
   // lighting clock. A comparison can visit this same street in any order.
   const {time:score,era}=source.view;
   const building=!source.run&&score>=28.4&&score<37.5;
+  if(!this.yard&&!source.run&&(score>=25.06&&score<26.13||score>=32.46&&score<36.93)){
+   this.yard=new Yard(!!this.wax);this.scene.add(this.yard.root)
+  }
+  this.yard?.apply(source.run?-1:score,s.build);
   this.scaffold.update(building,s.build);
   this.masonry.update(building,s.build);
   const opening=!source.run&&era==='opera';
@@ -148,6 +174,17 @@ export class StreetStage{
   this.sky.intensity=.86+.85*day+.22*twilight;
   this.sky.color.copy(blue).lerp(noon,day);
   this.sky.groundColor.copy(stone).lerp(golden,.46+.54*twilight);
+  if(this.yard?.root.visible){
+   this.mist.density*=.79;
+   this.sun.color.setHex(0xffdcaa);this.sky.intensity*=.74;
+   this.sky.groundColor.setHex(0xb9a18b);
+  }
+  const morning=day*ease(.43,.93,foyer.fall);
+  this.mist.color.lerp(earlyMist,morning);
+  this.mist.density+=.0098*morning;
+  this.sun.color.lerp(daylight,morning);
+  this.sun.intensity*=1-.17*morning;
+  this.sky.groundColor.lerp(wells,morning);
   const pulse=.94+.082*Math.sin(16.3*time)+.06*Math.cos(21.84*time);
   const rear=heat.stage*ease(.13,.69,s.smoke.roof*.68+.87*fall.stage);
   const front=foyer.heat;
@@ -176,8 +213,8 @@ export class StreetStage{
   this.brigade.apply(s,camera);this.nozzles.apply(s,camera);this.lane.apply(s)
  }
  dispose(){
-  this.threshold.dispose();this.guests.dispose();this.scaffold.dispose();this.masonry.dispose();
-  this.post.dispose();this.crown.dispose();this.roof.dispose();this.reflected.dispose();this.neighbourFinish.dispose();this.surroundings.dispose();this.air.dispose();this.broken.dispose();this.fire.dispose();this.brigade.dispose();this.nozzles.dispose();this.lane.dispose();this.steam.dispose();this.streams.dispose();this.model.dispose();
+  this.yard?.dispose();this.lanterns?.dispose();this.wax?.dispose();this.threshold.dispose();this.guests.dispose();this.scaffold.dispose();this.masonry.dispose();
+  this.relief?.dispose();this.distance.dispose();this.post.dispose();this.crown.dispose();this.roof.dispose();this.reflected.dispose();this.neighbourFinish.dispose();this.surroundings.dispose();this.air.dispose();this.broken.dispose();this.fire.dispose();this.brigade.dispose();this.nozzles.dispose();this.lane.dispose();this.steam.dispose();this.streams.dispose();this.model.dispose();
   this.sun.dispose();this.sky.dispose();for(const light of this.lights)light.dispose();
   this.scene.clear()
  }

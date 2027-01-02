@@ -1,8 +1,8 @@
 # The Third Knock
 
-This is the buildable source for the English competition entry. A family of stagehands leaves a mark inside the Salle Le Peletier in Paris. Revisit the night of the fire and change the plans drawn fifty-two years earlier. All essential clues remain available with the sound muted.
+This visual edition builds on the original English competition entry. It revises the light, materials, seating and the walk into the box. See [visual changes and source prompts](docs/VISUAL-SOURCES.md). A family of stagehands leaves a mark inside the Salle Le Peletier in Paris. Revisit the night of the fire and change the plans drawn fifty-two years earlier. All essential clues remain available with the sound muted.
 
-## Build the English entry
+## Build the English visual edition
 
 Use Node.js 22.12 or later in the 22.x line and npm. Run the following commands from this directory.
 

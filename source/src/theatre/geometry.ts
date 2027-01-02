@@ -792,8 +792,16 @@ export function createChandelierGeometries(quality: Quality, includeLinks = true
   centerCable.translate(0, -0.5, 0);
   chainParts.push(centerCable);
 
-  const globeGeo = new SphereGeometry(0.082, quality === 'high' ? 10 : 7, quality === 'high' ? 8 : 5);
-  globeGeo.scale(1, 1.12, 1);
+  // Blown glass shades. Seat the lower neck inside the 52.5 mm burner
+  // collar. The returned lip leaves the top open, with a thin inner skin.
+  // Same mounts, centre and clearance as the earlier round globes.
+  const blown = [[.042,-.091],[.045,-.082],[.046,-.069],[.061,-.056],
+    [.077,-.031],[.0818,-.009],[.081,.012],[.074,.033],[.061,.05],
+    [.058,.065],[.064,.079],[.071,.084],[.072,.089],[.069,.091],
+    [.065,.09],[.064,.086],[.057,.078],[.054,.063],[.056,.048],
+    [.07,.029],[.078,.009],[.077,-.021],[.06,-.051],[.042,-.069],[.04,-.091]];
+  const neck = quality === 'high' ? blown : blown.filter((_,i)=>i%2===0 || i===13);
+  const globeGeo = new LatheGeometry(neck.map(([r,y])=>new Vector2(r,y)),quality==='high'?20:12);
 
   return {
     frameGeo: mergeNormalized(frameParts),

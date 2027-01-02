@@ -56,6 +56,35 @@ export function banquette(k:Kit){
     g.box(x,.451,z,2.099,.012,.757,gold);
     b.box(x,.324,z,2.09,.027,.737,oak);
     seat.box(x,.517,z,2.032,.117,.707,carmine);
+    // An upholstered crest, stitched diamonds and a scroll returning
+    // into the seat rail. Both faces move with the same burned fabric.
+    const top=(t:number)=>.993+.207*(1-Math.pow(2*t-1,6))+.048*cos(4*pi*t);
+    const arch=(t:number,v:number):Point=>[x+2.01*(t-.5),.495+v*(top(t)-.495),z-.256-.054*v+.069*Math.pow(2*t-1,4)];
+    seat.grid(k.high?48:12,k.high?16:4,(u,v)=>{
+      const pt=arch(u,v);
+      const tuck=Math.max(0,cos(pi*u*8)*cos(pi*v*4))**4,nap=Math.sin(v*pi);
+      pt[2]+=.086*nap-.033*tuck;
+      seat.vertex(pt,0x69192a,0,0,.65+.3*nap-.31*tuck);
+    });
+    g.cord(t=>arch(t,1),.036,gold,k.high?40:12,k.high?7:4);
+    if(k.high){
+      b.cord(t=>{const [u,v,w]=arch(t,1);return [u,v+.002,w-.035]},.047,walnut,38,6);
+      g.cord(t=>{const [u,v,w]=arch(t,1);return [u,v-.042,w+.01]},.008,honey,40,4);
+      for(let i=1;i<8;i++)for(let j=1;j<4;j++){
+        if((i+j)%2)continue;
+        const [u,v,w]=arch(i/8,j/4);
+        const q=w+.086*sin(j*pi/4)-.033;
+        seat.rod([u,v,q-.003],[u,v,q+.006],.014,0xaf6438,.008,7)
+      }
+      for(let t of [-1,1]){
+        const side=(u:number):Point=>[x+t*(1.005+.013*sin(2*pi*u)),.44+u*(top(0)-.44),z-.18-.061*u];
+        b.cord(side,.045,walnut,12);
+        g.cord(u=>{const [u1,v1,w1]=side(u);return [u1-.016*t,v1,w1+.039]},.013,honey,12,5);
+        g.cord(u=>[x+t*.999,.876-.19*u+.042*cos(2*pi*u),z-.208+.48*u],.027,gold,16);
+        b.cord(u=>[x+t*.999,.493+.231*u,z+.27-.036*sin(u*pi)],.029,oak,9);
+        g.egg(x+t*.999,.723,z+.27,.041,.044,.041,gold);
+      }
+    }
     const tuft=(u:number,v:number)=>{
       const i=8*u,j=3*v;
       return cos(pi*i)*cos(pi*j);

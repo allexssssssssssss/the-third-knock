@@ -107,10 +107,38 @@ export function facade(k:Shop){
   transoms.repeat([...lower,...wings],(s,i)=>s.build>.707+.009*i&&(i>=7||s.foyer.fall<.7||i%2===0));
   const gates=k.cut('panelled_doors','wood','Photographic panel grid, spacing inferred','estimate');
   leaves(gates,1.58,3.969,.495,-.357);
-  gates.repeat([...wings,lower[0],lower[6],lower[1],lower[5]],(s,i)=>s.build>.75+i*.01&&(i<4||s.foyer.fall<.72));
+  gates.repeat([...wings,lower[0],lower[6],lower[1],lower[5]],(s,i)=>s.build>.75+i*.01);
+  // The middle three doors are ajar, their leaves recessed inside the
+  // vestibule. Keep the full centre line and both treads accessible.
+  const opened=k.cut('held_open','wood','Door leaves pinned back on the three through-arches, inferred');
+  for(const s of [-1,1]){
+    const j=1.46*s,front=-.36;
+    opened.box(j,2.222,front,.167,3.445,.215,0x40271b);
+    opened.box(j-s*.026,2.3,-1.167,.129,3.41,1.475,0x462a1d);
+    opened.box(j-s*.071,2.24,front+.113,.027,3.388,.037,brass);
+    for(const a of [-1,1]){
+      opened.box(j-s*.084,2.261,-1.17+a*.579,.028,3.278,.066,0x866445);
+      opened.box(j-s*.112,2.26+a*1.65,-.409,.193,.082,.197,0x4e3323)
+    }
+    for(let i=0;i<4;i++){
+     const t=.90+.829*i;
+     opened.box(j-s*.091,t,-1.171,.039,.704,1.067,0x241f1c);
+     opened.box(j-s*.119,t,-1.171,.022,.616,.996,0x523628);
+     for(const a of [-1,1]){
+      opened.box(j-s*.13,t+.33*a,-1.17,.026,.022,1.032,0xa98852);
+      opened.box(j-s*.13,t,-1.17+.508*a,.026,.68,.023,0xa98852)
+     }
+    }
+    opened.box(j-s*.152,1.609,-1.773,.035,.278,.065,brass);
+    opened.rod([j-s*.149,1.598,-1.763],[j-s*.236,1.598,-1.763],.025,brass);
+    opened.column(j-s*.231,1.551,-1.764,.025,.224,brass,.031)
+  }
+  opened.box(0,3.911,-.588,3.152,.119,.225,0x34261e);
+  opened.box(0,3.886,-.457,3.162,.013,.039,brass);
+  opened.repeat([lower[2],lower[3],lower[4]],(s,i)=>s.build>.77+i*.01);
   const bg=k.cut('doors_in_lobby','wood');
   leaves(bg,1.485,3.89,.495,-6.021);bg.frame(0,2.212,-5.95,3.14,3.54,.131,.22,cream);
-  bg.repeat(lower,(s,i)=>s.build>.735+i*.012&&s.foyer.fall<.76);
+  bg.repeat(lower,(s,i)=>s.build>.735+i*.012&&(i===0||i===6||s.foyer.fall<.76));
   const lowGlass=k.cut('fanlight_glazing','frontGlass');
   lowGlass.box(0,4.77,-.41,3.16,1.59,.072,glass);
   lowGlass.repeat([...lower,...wings],(s,i)=>s.build>.707+i*.009&&(i>=7||s.foyer.fall<.61));

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bindScan,reliefGLSL} from '../surfaces/scans';
 import {SITE,type Quality} from '../contracts';
 import {chisel} from '../finish/chisel';
 import {crownTopLocal,RAIL_HALF_CROWN,RAIL_Z_MAX,RAIL_Z_MIN} from '../strike/rail';
@@ -10,6 +11,8 @@ const [X,Y,Z]=SITE.notch;
 // Identical grain coordinates on both the crown and the temporarily flat
 // faces of the cut. Depth is measured from the convex crown, not global Y.
 const common=`
+ ${reliefGLSL}
+ uniform sampler2D oakFibre;
  varying vec3 mwP;
  uniform vec3 mwTip,mwGrip,mwCurl;
  float mwHash(vec2 p){
@@ -54,18 +57,27 @@ const colour=`
  float shadow=mwShade(p,mwTip,mwGrip,.011);
  float palm=mwShade(p,mwGrip,mwGrip+vec3(.048,.012,-.02),.051);
  float curl=mwShade(p,mwCurl,mwCurl+vec3(.008,0.,.002),.012);
- diffuseColor.rgb*=vec3(1.,.94,.84)*ridges*lines;
+ // Same radial cut as the piece that carries all three impressions.
+ vec2 mwU=vec2(p.z+.0036*sin(16.*p.x+4.*p.z),p.x+.57*p.y)/.59+vec2(.283,.697);
+ vec3 stock=texture2D(oakFibre,mwU).rgb;
+ float mwYield=fibreY(stock)+.08*ridges;
+ diffuseColor.rgb=diffuseColor.rgb*(.86+.23*layers)*(.24+stock*vec3(1.37,2.02,2.56))*lines;
  diffuseColor.rgb*=mix(vec3(1.),vec3(1.38,1.62,1.81),open);
 `;
 function timber(tip:T.Vector3,grip:T.Vector3,curl:T.Vector3){
- const m=new T.MeshStandardMaterial({color:0xad6933,roughness:.58,side:T.DoubleSide});
+ const m=new T.MeshStandardMaterial({color:0xa47553,roughness:.58,side:T.DoubleSide});
+ const oak=bindScan(m,'oak');
  m.name='maker_mark.timber';
  m.customProgramCacheKey=()=>m.name;
  m.onBeforeCompile=s=>{
+  s.uniforms.oakFibre=oak;
   s.uniforms.mwTip={value:tip};s.uniforms.mwGrip={value:grip};s.uniforms.mwCurl={value:curl};
   s.vertexShader='varying vec3 mwP;\n'+s.vertexShader.replace('#include <begin_vertex>',
    '#include <begin_vertex>\nmwP=position-vec3('+[X,Y,Z].map(x=>x.toFixed(4)).join(',')+');');
   s.fragmentShader=common+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+colour)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+     normal=reliefNormal(normal,-vViewPosition,mwYield,.00054);
+    `)
    .replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
     roughnessFactor=mix(.56+.22*(fibre-.5)+.14*(layers-.5),.89,open);
@@ -73,7 +85,7 @@ function timber(tip:T.Vector3,grip:T.Vector3,curl:T.Vector3){
     float under=mix(1.05,.40,side)*(1.-.935*pit)*(.76+.34*fibreEnd);
     float lip=(1.-smoothstep(.00032,.00185,hollow))*(.46+.33*layers);
     outgoingLight*=mix(1.,under+lip,open);
-    outgoingLight*=1.-max(.63*shadow,max(.37*palm,.41*curl));
+    outgoingLight*=1.-max(.77*shadow,max(.55*palm,.62*curl));
     #include <opaque_fragment>
    `)
  };

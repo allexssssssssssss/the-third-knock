@@ -3,7 +3,9 @@ import {clamp,ease,lerp,pulse} from '../director/math';
 import {DOOR_CENTER_Z,EYE_Y} from '../boxpassage/collision';
 
 export const THRESHOLD=7.8;
-export const END_VISION=14.25;
+// The last three cuts keep exactly the same camera and the same seat.
+export const BOXCUTS=[13.54,14.49,16.94,17.89,20.42] as const;
+export const END_VISION=21.31;
 export const DOOR_TIME=1.22;
 export const startZ=14.62;
 export const guestX=10.01, runnerX=11.21;
@@ -34,20 +36,30 @@ export function visitPose(seconds:number,stable=false){
  const y=EYE_Y+.011*moving*Math.sin(2*stride+.35)-.034*turn+.035*inward;
  const z=lerp(startZ,DOOR_CENTER_Z,along)+.014*inward;
  const glance=pulse(2.78,3.54,3.68,4.36,t);
- const lookUp=ease(10.57,12.89,t);
+ // From the door the eye lands on the velvet, crosses the occupied
+ // stalls to the opposite boxes, then follows a sound up to the hoist.
+ // Do not orbit or teleport across the rail on a change of year.
  const forward=ease(8.22,9.95,t);
- const raise=ease(11.01,13.47,t);
- const angle=Math.PI/2*turn+.208*lookUp+.376*raise-.13*glance;
- const slope=-.127-.10*glance-.235*turn+.25*forward+.182*lookUp+.702*raise;
+ const stage=ease(10.70,13.11,t);
+ const across=ease(14.32,18.67,t);
+ const lift=ease(18.28,20.88,t);
+ const dip=pulse(14.23,15.92,16.04,17.71,t);
+ const angle=Math.PI/2*turn-.702*stage+.998*across+.288*lift-.13*glance;
+ const slope=-.127-.10*glance-.235*turn+.25*forward-.052*stage
+  -.19*dip+.237*across+.699*lift;
  // A dimming practical precedes each cut. No white frames or strobe.
- const cuts=[1.87,2.57,3.01,4.29,5.53,6.36,13.39];
+ const cuts=[1.87,2.57,3.01,4.29,5.53,6.36,...BOXCUTS];
  const veil=cuts.reduce((v,c)=>Math.max(v,1-ease(0,.174,Math.abs(t-c))),0);
- const moment:PassageMoment=t>=13.39?'alarm':t>=1.87&&t<2.57||t>=3.01&&t<4.29?'warning':t>=5.53&&t<6.36?'ashes':'night';
+ const [onStage,offStage,onBoxes,offBoxes,above]=BOXCUTS;
+ const flash=t>=onStage&&t<offStage||t>=onBoxes&&t<offBoxes;
+ const moment:PassageMoment=t>=above||flash?'alarm':t>=1.87&&t<2.57||t>=3.01&&t<4.29?'warning':t>=5.53&&t<6.36?'ashes':'night';
  const shot:Shot={pos:[x,y,z],look:[x-Math.sin(angle),y+slope,z-Math.cos(angle)],
-  fov:63+5*glance-9*turn+15*inward-12*raise,roll:stable?0:.003*moving*Math.sin(stride)-.017*glance,
+  fov:63+5*glance-9*turn+15*inward-4*stage+6*across-14*lift,roll:stable?0:.003*moving*Math.sin(stride)-.017*glance,
   mask:stable?0:.46*veil};
  const guestTime=Math.min(t,8.58),runnerTime=clamp(t-runnerStart,0,4.05);
- return {t,door,shot,guestTime,runnerTime,moment,veil,along,inward,glance,travelM,
+ const houseTime=t>=above?0:t>=onBoxes&&t<offBoxes?120.95+(t-onBoxes)*1.29:
+  t>=onStage&&t<offStage?114.8+(t-onStage)*1.46:39.27+.087*Math.min(t,10)+.77*Math.max(0,t-10);
+ return {t,door,shot,houseTime,guestTime,runnerTime,moment,veil,along,inward,glance,travelM,
   guestVisible:moment==='night'&&t<8.58,runnerVisible:moment==='warning',
   actorLook:pulse(1.88,2.49,3.09,3.84,t)}
 }

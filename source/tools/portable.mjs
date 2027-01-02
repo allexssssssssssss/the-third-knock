@@ -35,13 +35,13 @@ export async function portable(dest,premiere=false,vision=false,explore='',landm
   if(f.endsWith('.woff2')){
    assert.ok(styles.includes(f),'Missing font reference');
    styles=styles.replaceAll('url(./'+f+')','url(data:font/woff2;base64,'+await load(f)+')');
-  }else if(f.endsWith('.mp3')){
+  }else if(f.endsWith('.mp3')||f.endsWith('.webp')){
    const match='new URL("'+f+'",import.meta.url).href';
-   assert.ok(content.includes(match),'Missing sound asset reference');
+   assert.ok(content.includes(match),'Missing media reference '+f);
    // Vite wraps literal new URL assets in a second absolute URL. Replace
    // the complete expression before checking for stray module URLs.
    const outer='new URL(""+'+match+',import.meta.url).href';
-   const embedded='"data:audio/mpeg;base64,'+await load(f)+'"';
+   const embedded='"data:'+(f.endsWith('.webp')?'image/webp':'audio/mpeg')+';base64,'+await load(f)+'"';
    content=content.replaceAll(outer,embedded).replaceAll(match,embedded);
   }else throw Error('Unsupported asset '+basename(f))
  }

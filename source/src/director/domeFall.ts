@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bindScan} from '../surfaces/scans';
 import {SITE,type Quality,type View} from '../contracts';
 import {GRAVITY_MPS2 as g} from '../kinetics';
 import type {ReleaseTimes} from './fracture';
@@ -31,6 +32,9 @@ export class DomeFall{
  constructor(theatre:T.Group,q:Quality,eddy:T.IUniform){
   this.patches=['intact','left_breach','rear_breach','right_breach'].map(n=>
    theatre.getObjectByName('dome_fresco_'+n) as T.Mesh);
+  // The ceiling and both failure meshes share the same registered paint.
+  const fresco=this.patches[0].material as T.MeshStandardMaterial;
+  fresco.map=bindScan(fresco,'fresco').value;
   this.hub=theatre.getObjectByName('rosette_hub')!;
   this.skin=new DomeSkin(q,this.patches[0].material as T.Material);
   this.rafters=theatre.getObjectByName('roof_broken_rafters') as T.Mesh;

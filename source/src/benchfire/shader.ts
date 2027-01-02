@@ -71,15 +71,16 @@ const vertexShader = /* glsl */ `
 
     // At h = 0, footprint matches exact clamped aSole so base vertices sit inside rail/plank/cushion.
     // Above the root, cross-section widens smoothly to slender flame widths proportional to height.
-    float flare = smoothstep(0.0, 0.26, h);
-    float maxPlumeByH = max(aSole.x, hFactor * 0.44);
-    float plumeWX = min(maxPlumeByH, wFactor * mix(0.62, 1.02, fract(seed * 3.73)));
+    float flare = smoothstep(0.0, 0.344, h);
+    float maxPlumeByH = max(aSole.x, hFactor * (.53 + .22 * fract(seed * 3.19)));
+    float plumeWX = min(maxPlumeByH, wFactor * mix(.78, 1.23, fract(seed * 3.73)));
     float plumeWZ = min(max(aSole.y, hFactor * 0.30), wFactor * mix(0.40, 0.68, fract(seed * 11.13)));
     float effWX = mix(aSole.x, max(aSole.x, plumeWX), flare);
     float effWZ = mix(aSole.y, max(aSole.y, plumeWZ), flare);
 
-    // Rise begins orthogonal to the tilted bench surface, then bends smoothly to buoyant world +Y.
-    float riseMix = smoothstep(0.0, 0.22, h);
+    // The contact plane follows the local bevel. Even on its steepest
+    // side, hot gas rises mainly upwards rather than leaving sideways.
+    float riseMix = .74 + .26 * smoothstep(0.0, 0.22, h);
     vec3 riseDir = normalize(mix(nSurf, vec3(0.0, 1.0, 0.0), riseMix));
 
     // Scale curl, lean, and +Z rear-hall draft proportionally to flame height so short tongues
@@ -88,7 +89,8 @@ const vertexShader = /* glsl */ `
     float swayScale = hFactor * bend;
     float ph = seed * 37.7 + aLobe * 5.1;
     float t = uTime * (2.6 + 1.4 * seed);
-    float skewX = (seed - 0.5) * 0.26 * swayScale;
+    float puff = sin(1.25*uTime - aRoot.z*0.74 + aRoot.x*.48);
+    float skewX = ((seed - 0.5)*.44 + .26*puff) * swayScale;
     float flutterX = (sin(t + ph) * 0.14 + sin(t * 1.93 - ph * 0.7) * 0.06) * swayScale * (0.65 + 0.65 * burnR) + skewX;
     float flutterZ = (cos(t * 1.31 + ph * 1.1) * 0.09 + 0.16 * (0.55 + 0.45 * burnR)) * swayScale;
     vec3 draft = vec3(0.08 * swayScale * (seed - 0.5), 0.0, 0.26 * swayScale * (0.55 + 0.45 * burnR));
@@ -193,15 +195,16 @@ const fragmentShader = /* glsl */ `
 
     // Soft organic root emergence, vigorous dancing upper erosion, smooth cooling dissolution
     float activeMask = smoothstep(${R_FADE_LO}, ${R_FADE_HI}, burnR);
-    float curl = (n - 0.47) * 0.70 + (nFine - 0.5) * 0.20;
+    float curl = (n - 0.47) * .95 + (nFine - .5) * .43;
     float tipFade = 1.0 - smoothstep(0.22 + 0.21 * burnR, 0.89 + 0.11 * vein,
       vH + curl * vH + vLobe * 0.26 * vein);
     float baseReveal = smoothstep(0.0, 0.18, vH + (nFine - 0.45) * 0.10);
     float erode = smoothstep(0.37 - 0.18 * burnR, 0.80, n * 0.68 + nFine * 0.42 + (1.0 - vH) * 0.39);
     float crossCut = vCut.x / max(0.0001,vCut.y);
-    float flutter = (0.25 + 0.45 * vH) * (nFine - 0.5);
+    float flutter = (0.36 + 0.63 * vH) * (nFine - 0.5) + .31*(n-.5);
     float lip = 1.0 - smoothstep(0.33,1.02, abs(crossCut + flutter) + 0.16 * vH);
-    float edgeSoft = lip * (.32 + .68 * smoothstep(0.08, 0.74, rim));
+    float veinMask=smoothstep(.115,.45,.4*n+.6*nFine+.28*(1.-vH));
+    float edgeSoft = lip * (.29 + .71 * smoothstep(.06, .62, rim)) * veinMask;
     float alpha = clamp(tipFade * erode * edgeSoft * (0.19 + 0.81 * baseReveal) * activeMask, 0.0, 0.92);
 
     if (alpha < ${ALPHA_CUTOFF}) discard;
@@ -218,11 +221,11 @@ const fragmentShader = /* glsl */ `
     vec3 cChar    = vec3(0.24, 0.024, 0.003);
     vec3 cCrimson = vec3(0.55, 0.042, 0.004);
     vec3 cOrange  = vec3(1.61, 0.318, 0.027);
-    vec3 cGold    = vec3(2.67, 1.13,  0.18);
+    vec3 cGold    = vec3(3.12, 1.35,  0.27);
 
     vec3 col = mix(cCrimson, cOrange, smoothstep(0.16, 0.52, heat));
     col = mix(col, cGold, smoothstep(0.56, 0.94, heat));
-    col = mix(col, cChar, charCore * 0.78);
+    col = mix(col, cChar, charCore * .53);
     col *= mix(0.58, 1.0, smoothstep(0.07, 0.39, burnR));
 
     gl_FragColor = vec4(col, alpha);

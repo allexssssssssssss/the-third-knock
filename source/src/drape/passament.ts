@@ -1,4 +1,6 @@
-import {Group} from 'three';
+import {Group,Mesh,MeshStandardMaterial} from 'three';
+import {castGeometry} from '../surfaces/casts';
+import {bindScan} from '../surfaces/scans';
 import {Bench,brass,bronze,gilt,hemp,tau,out,up,type P} from './workshop';
 
 export function ornaments(high:boolean){
@@ -72,6 +74,14 @@ export function ornaments(high:boolean){
   root.add(carving);
 
   const weights=[-1,1].map(sign=>{
+    if(high){
+      const g=castGeometry('lace').rotateY(-Math.PI/2).scale(.88,.974,.88).translate(.016,-.457,0);
+      const m=new MeshStandardMaterial({metalness:.41,roughness:.54});
+      m.map=bindScan(m,'lace').value;
+      const weight=new Mesh(g,m);
+      weight.name='grand_tassel_'+(sign<0?'left':'right');
+      weight.position.set(sign*4.995,3.46,-.815);root.add(weight);return weight;
+    }
     const ball=new Bench(high);
     const profile=[0,-.081,-.162,-.299,-.358,-.455,-.78];
     ball.sweep(profile.map(y=>[0,y,0]),[.038,.112,.144,.094,.126,.108,.185],brass,high?14:9,[1,0,0],true);

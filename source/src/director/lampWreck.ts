@@ -115,6 +115,10 @@ export class LampWreck{
   this.original=this.frame.geometry;
   this.folded=this.original.clone();
   this.start=this.original.getAttribute('position') as T.BufferAttribute;
+  // Keep the flat engraving registered to its hoop after impact. This
+  // attribute points to the existing immutable buffer on both versions.
+  this.original.setAttribute('lampRest',this.start);
+  this.folded.setAttribute('lampRest',this.start);
   const a=this.start;
   this.end=new Float32Array(a.count*3);
   // The lamp generator emits non-indexed triangles. Never split across
@@ -293,11 +297,24 @@ export class LampWreck{
   faceNormals(p,normal.array as Float32Array);
   dst.needsUpdate=true;normal.needsUpdate=true
  }
+ /** All fittings use the same deformation and detach with the same
+  * two sectors as the band. Input and output are local to lamp_body. */
+ get strikePhase(){return this.last}
+ fixture(a:T.Vector3,out:T.Vector3,sectorPoint=a){
+  if(this.last<=0)return out.copy(a);
+  const {x,y,z}=sectorPoint,k=y<1.53&&Math.hypot(x,z)>1.77?crack(x,z):-1;
+  if(k>=0){
+   const side=this.sectors[k];return out.copy(a).sub(side.pivot).applyMatrix4(side.matrix)
+  }
+  crumple(out.copy(a));
+  return out.lerp(a,1-this.pose.crush).applyMatrix4(this.pose.tilt)
+ }
  private swing=new T.Quaternion();
  dispose(){
   this.cancelWarm?.();this.cancelWarm=undefined;
   this.beds.length=0;
   this.frame.geometry=this.original;
+  this.original.deleteAttribute('lampRest');this.folded.deleteAttribute('lampRest');
   this.folded.dispose()
  }
 }

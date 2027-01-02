@@ -1,12 +1,20 @@
 # The Third Knock
 
-[![Chandelier under the burning ceiling of the Salle Le Peletier, captured in the game](cover.jpg)](https://allexssssssssssss.github.io/the-third-knock/)
+[![A chandelier falling into the stalls of the Salle Le Peletier, captured in the game](cover.jpg)](https://allexssssssssssss.github.io/the-third-knock/)
 
-**[Play in your browser](https://allexssssssssssss.github.io/the-third-knock/)**  ·  [Source](source/)  ·  [Prompts](source/docs/PROCESS.md)  ·  [Research](source/docs/RESEARCH.md)  ·  [Credits](source/docs/CREDITS.md)
+**[Play in your browser](https://allexssssssssssss.github.io/the-third-knock/)**  ·  [Source](source/)  ·  [Prompts](source/docs/PROCESS.md)  ·  [Visual studies](source/docs/VISUAL-SOURCES.md)  ·  [Research](source/docs/RESEARCH.md)  ·  [Credits](source/docs/CREDITS.md)
 
 A seventeen-year-old carpenter cuts a notch in the rail of a theatre built to be temporary. Fifty-two years later, the Paris Opéra burns. His great-grandson finds the mark by touch.
 
 **Could a different plan have saved the theatre?** Return to 1821 with 65 coins. Test the fire curtain, decide what can wait, and watch two versions of the same night from the same seat. Stop the clock. Walk through the damage. Trace an outcome back to the first difference you can see.
+
+## Inside the new edition
+
+Open the box door and look across the stalls. For two short moments the same seats, balconies and curtains appear in the fire of 1873. When the chandelier falls, the curved backs of the seats catch the light and give way under the brass. The foyer changes from afternoon sun to burning drapery and the cold light of a missing roof.
+
+The [seating plan](source/docs/DEBRET.md) distinguishes what the drawings establish from what we imagined. The [visual production notes](source/docs/VISUAL-SOURCES.md) include all 54 new image prompts and links to 21 adapted meshes. Thanks to Voyager for the production credits.
+
+[The Third Knock on Astra Games](https://astra-games.ycombinator.com/g/the-third-knock-2p9)
 
 ## At the door
 

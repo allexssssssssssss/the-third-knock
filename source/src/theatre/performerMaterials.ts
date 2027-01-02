@@ -81,10 +81,21 @@ const surface={
   skin=mix(skin,skin*vec3(.22,.29,.32),.87*grime);
   skin+=dust*vec3(.49,.57,.42);
   diffuseColor.rgb*=mix(skin,vec3(.89+.17*tone.a+.10*fleck.r),glove);
+  // These coordinates were frozen before the fingers curled. Dirt
+  // and the pattern in the kid glove follow the knuckles during a grip.
+  vec2 fibres=vec2(x+.29*z,y+.67*z)*13.806+vec2(.124,.381);
+  vec3 epidermis=texture2D(familyWeave,fibres).rgb;
+  vec3 kid=texture2D(gloveGrain,fibres*.8).rgb;
+  float flesh=dot(epidermis,vec3(.36,.51,.13));
+  float lamb=dot(kid,vec3(.52,.32,.16));
+  vec3 blush=vec3(1.,.93,.89)*(.66+.85*flesh)+vec3(.057,.019,0.)*epidermis.r;
+  diffuseColor.rgb*=mix(blush,vec3(.69+1.09*lamb),glove);
+  float weather=family.x*(1.-glove);
+  diffuseColor.rgb*=1.-.40*weather*max(.0,1.-1.63*flesh);
   float oil=.088*bone+.079*tone.r+.05*palm*wrist;
   roughnessFactor=clamp(roughnessFactor-oil+.15*grime+.09*(fleck.b-.5)*grain+.11*crease,.46,.93);
   actorHeight=mix(.000029*grain*fleck.b+.000041*tone.g-.000185*crease,
-   .000095*tone.a,glove);
+   .000095*tone.a,glove)+mix(.00024*flesh,.00034*lamb,glove);
  `,
  nail:`
   vec2 p=actorUV;
@@ -153,7 +164,13 @@ const surface={
   diffuseColor.rgb*=mix(vec3(1.),vec3(.12,.14,.16),soot*(.06+.84*bend));
   diffuseColor.rgb+=ash*vec3(.017,.015,.014)+thread*.018;
   roughnessFactor=clamp(roughnessFactor+.14*(strand.a-.5)-.073*thread,.60,.99);
-  actorHeight=.000105*strand.a+.000080*twill.a+.000184*ribs+
+  vec3 localTwill=texture2D(familyWeave,vec2(p.x*3.,p.y*8.33)+drift*.61).rgb;
+  float threads=dot(localTwill,vec3(.23,.63,.14));
+  float rub=smoothstep(.47,.96,broad.r+.43*ribs-.284*strand.a);
+  float cuffDust=family.x*(.08+.87*rub)*(.34+.59*abs(cos(angle)));
+  diffuseColor.rgb*=clamp(.51+.79*threads,.48,1.41)*vec3(.94,.958,.978);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.041,.052,.067)*(.58+.98*threads),.63*cuffDust);
+  actorHeight=.00045*threads+.000105*strand.a+.000080*twill.a+.000184*ribs+
    .00049*thread-.00044*dark+.000175*ply*seamMask;
  `,
  wood:`
@@ -178,6 +195,7 @@ const surface={
   roughnessFactor+=.12*pits.g+.35*soot;metalnessFactor*=1.-.61*soot;
  `,
  wrap:`
+  diffuseColor.rgb*=.52+1.36*texture2D(gloveGrain,actorUV*vec2(1.7,2.31)).rrr;
   float spiral=vActor.y*108.-actorUV.x;
   float cut=abs(fract(spiral+.5)-.5);
   float seam=1.-smoothstep(.02,.075+.35*fwidth(spiral),cut);
@@ -202,6 +220,8 @@ const surfaceRelief=`
  }
 `;
 
+import {bindScan} from '../surfaces/scans';
+
 export function createPerformerMaterials(q:Quality){
  const cloth=swatch(q),phoneGlass=glass();
  const family=new Vector4(),uniqueMaterials:MeshStandardMaterial[]=[];
@@ -209,9 +229,13 @@ export function createPerformerMaterials(q:Quality){
   const m=new MeshStandardMaterial({name:'perf_'+name,color,roughness,metalness,
    vertexColors:finish==='skin'||finish==='nail'});
   if(finish){
+   const fibre=finish==='skin'?bindScan(m,'pores'):finish==='cloth'?bindScan(m,'linen'):null;
+   const glove=finish==='skin'||finish==='wrap'?bindScan(m,'hide'):null;
    m.customProgramCacheKey=()=> 'ttk/performer/5/'+finish;
    m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{family:{value:family},cloth:{value:cloth}});
+    if(fibre)shader.uniforms.familyWeave=fibre;
+    if(glove)shader.uniforms.gloveGrain=glove;
     const fabric=finish==='cloth',resting=finish==='skin';
     const vary='varying vec3 vActor; varying vec2 actorUV;\n'+(fabric?'varying vec4 vTailor;\n':'');
     const attr=resting?'attribute vec3 actorRest;\n':fabric?'attribute vec4 tailor;\n':'';
@@ -221,7 +245,7 @@ export function createPerformerMaterials(q:Quality){
     // The construction plane reveals the wooden courses. The carpenter
     // is in front of this section even when the camera rises past it.
     if(resting||fabric||finish==='nail')shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','');
-    shader.fragmentShader=vary+'uniform vec4 family; uniform sampler2D cloth;\n'+shader.fragmentShader
+    shader.fragmentShader=vary+'uniform vec4 family; uniform sampler2D cloth, familyWeave, gloveGrain;\n'+shader.fragmentShader
      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nfloat actorHeight=0.;\n{'+surface[finish]+'}\n');
     if(fabric||resting)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
      '#include <normal_fragment_maps>\n'+surfaceRelief);

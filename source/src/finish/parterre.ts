@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {SITE,type Quality,type View} from '../contracts';
 import {Stock} from '../stalls/joinery';
+import {pitBack,flatEnd} from './pitBack';
 import {chairBack,chairSeat} from './numberedChairs';
 import {benchTextiles} from '../stalls/weave';
 import {noise} from '../stalls/plan';
@@ -39,35 +40,33 @@ export function benchSpan(divided:boolean,high:boolean){
  const c=divided?0x956139:0x895638;
  rail(.327,-.13,.103,.052,0x60321c);rail(.38,.002,.065,.356,c);
  if(high)rail(.361,-.181,.018,.014,0xe7ad6a);
- if(!divided){
-  rail(.678,.183,.105,.039,c);rail(.744,.184,.033,.055,0xb57743)
- }
+ if(!divided)pitBack(timber,high);
  // One joint shared between neighbours, with the other end completed
  // only at the end of a physical run (including one-seat wings).
  support(timber,divided,high,-.5);
  if(high){
   rail(.144,.098,.036,.029,0x5d331b);
-  if(!divided)rail(.619,.17,.014,.031,0x532912)
+  if(!divided)rail(.543,.157,.009,.026,0xaa6536)
  }
  if(divided){
   chairBack(timber,pad,high);chairSeat(pad,high);
   return [timber.finish(),pad.finish()]
  }
- const leather=0xb5967a;
- // Padded roll with a darker underside. No gap or vertical piping
- // between seats on the benches.
- const half=.503;
- const profile:Point[]=[[-half,.384,-.172],[-half,.427,-.178],[-half,.451,-.142],
-  [-half,.456,.119],[-half,.436,.157],[-half,.394,.158]];
- const shifted=(a:Point[])=>a.map(([x,y,z]):Point=>[-x,y,z]);
- const uv=([x,y,z]:Point):[number,number]=>[x*.645,(z+.29)*2.1+y];
- const cover=(p:Point[],colour:number,y:number,z:number,project:typeof uv)=>{
-  const other=shifted(p),side=([,y,z]:Point):[number,number]=>[z*1.48,(y-.35)*2.1];
-  pad.skin([p,other],[colour,colour],project);
-  pad.close([...p].reverse(),[-half,y,z],colour,side);
-  pad.close(other,[half,y,z],colour,side)
- };
- cover(profile,leather,.422,0,uv);
+ // Individual upholstery on a common bearer. The centre strip retains
+ // the measured slope used by the flame roots and the seated cast.
+ const cushion=(x:number,drop:number):Point[]=>[
+  [x,.383,-.159+drop],[x,.404,-.18+drop],[x,.433-drop*.55,-.177+drop],
+  [x,.451-drop,-.142+drop],[x,.456-drop,.119-drop],[x,.436-drop*.55,.153-drop],[x,.39,.154-drop]
+ ];
+ const uv=([x,y,z]:Point):[number,number]=>[.5+x*.618,(z+.29)*2.12+y];
+ const end=([,y,z]:Point):[number,number]=>[.5+z*1.52,(y-.35)*2.07];
+ const points=[cushion(-flatEnd,0),cushion(flatEnd,0)];
+ if(high){points.unshift(cushion(-.46,.008));points.push(cushion(.46,.008))}
+ points.unshift(cushion(-.485,.031));points.push(cushion(.485,.031));
+ pad.skin(points,high?[0x703a31,0xeead8f,0xffd6b2,0xffd6b2,0xeead8f,0x703a31]:
+  [0x8b4830,0xffd2b1,0xffd2b1,0x8b4830],uv);
+ pad.close([...points[0]].reverse(),[-.485,.404,0],0x915043,end);
+ pad.close(points[points.length-1],[.485,.404,0],0x915043,end);
  return [timber.finish(),pad.finish()]
 }
 const vector=new T.Vector3(),euler=new T.Euler(0,0,0,'YXZ'),quat=new T.Quaternion(),size=new T.Vector3();
@@ -112,6 +111,7 @@ export class Parterre{
  private velvet:T.MeshStandardMaterial;
  private deck:T.MeshStandardMaterial;
  private doors=new T.Uniform(0);
+ private upholster=new T.Uniform(new T.Vector4());
  private priorLamp=-1;private priorHall=-1;
  private old:T.Object3D[];
  constructor(theatre:T.Group,q:Quality){
@@ -122,7 +122,7 @@ export class Parterre{
   this.wood.name='debret_bench_rail';
   this.velvet=new T.MeshStandardMaterial({map:maps.velvet,roughness:.86,vertexColors:true,side:T.DoubleSide});
   this.velvet.name='debret_bench_cloth';
-  scorch(this.wood,false,this.doors);scorch(this.velvet,true,this.doors);
+  scorch(this.wood,false,this.doors,this.upholster);scorch(this.velvet,true,this.doors,this.upholster);
   this.deck=new T.MeshStandardMaterial({roughness:.85});
   const dark=new T.MeshBasicMaterial({map:maps.shade,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const feet=new T.PlaneGeometry(1.75,.7).rotateX(-Math.PI/2);
@@ -149,7 +149,7 @@ export class Parterre{
    ends.name=label+'_terminal';
    for(const o of [wood,velvet,shade,ends]){o.frustumCulled=false;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage)}
    for(let i=0;i<array.length;i++){
-    const variation=.93+.07*noise(array[i].row.id*41+3);
+    const variation=.884+.075*noise(array[i].row.id*41+3)+.083*noise(array[i].id*367+1);
     velvet.setColorAt(i,new T.Color().setScalar(variation));wood.setColorAt(i,new T.Color().setScalar(variation))
    }
    const surface=bindBenchSurface(array,frame,pad);
@@ -166,6 +166,8 @@ export class Parterre{
   if(!this.root.visible)return;
   const lamp=v.fall.lamp,hall=v.era==='ruin'?1:v.fall.hall;
   const soot=clamp(v.soot.hall);
+  const night=v.era==='night',live=night?clamp(v.soot.stage*.74+v.soot.hall*.44):0;
+  this.upholster.value.set(live,1-clamp(v.fall.lamp),v.era==='ruin'?1:0,soot);
   this.doors.value=v.device&&field?lamps*1.72:0;
   this.deck.color.setScalar(1-soot*.86);this.wood.color.setScalar(1-soot*(field ? .48 : .87));
   this.velvet.color.setRGB(.62,.61,.67).multiplyScalar(1-soot*(field ? .56 : .968));

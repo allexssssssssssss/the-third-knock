@@ -1,3 +1,4 @@
+import {galleryDust} from '../surfaces/airLight';
 import * as T from 'three';
 import {skyRay} from './aperture';
 import {SITE,type Run,type View,type Frame} from '../contracts';
@@ -75,13 +76,13 @@ export class Transport{
   const pair=(bank:Bank,n:string)=>({
    ['gas'+n]:{value:bank.map},['smoke'+n]:{value:bank.data},['temperature'+n]:{value:bank.hot},['distance'+n]:{value:null}
   });
-  this.uniforms={boxSight:{value:new T.Vector4(0,0,0,0)},probeSignal:{value:new T.Vector2()},openingMap:{value:null},skyBreach:{value:new T.Vector2()},...pair(this.one,'A'),...pair(this.two,'B'),inverseEye:{value:this.viewToWorld},
+  this.uniforms={workLight:{value:0},workProjection:{value:new T.Matrix4()},workShadow:{value:null as T.Texture|null},boxSight:{value:new T.Vector4(0,0,0,0)},probeSignal:{value:new T.Vector2()},openingMap:{value:null},skyBreach:{value:new T.Vector2()},...pair(this.one,'A'),...pair(this.two,'B'),inverseEye:{value:this.viewToWorld},
    eyePoint:{value:this.observer},eddy:{value:tex},gasSteps:{value:10},roomBounds:{value:new T.Vector4()},roomOpenings:{value:new T.Vector2()},fallAgeA:{value:-1},fallAgeB:{value:-1},
-   spillA:{value:new T.Vector4()},spillB:{value:new T.Vector4()}}
+   foyerPhase:{value:new T.Vector2()},spillA:{value:new T.Vector4()},spillB:{value:new T.Vector4()}}
  }
  set(camera:T.PerspectiveCamera,a:Flow|undefined,b:Flow|undefined,main:T.WebGLRenderTarget,other:T.WebGLRenderTarget,high:boolean){
-  this.uniforms.roomBounds.value.x=0;
-  this.uniforms.skyBreach.value.set(0,0);
+  this.uniforms.roomBounds.value.x=0;this.uniforms.foyerPhase.value.set(0,0);
+  this.uniforms.skyBreach.value.set(0,0);this.uniforms.workLight.value=0;this.uniforms.workShadow.value=null;
   this.one.set(a);this.two.set(b);
   this.uniforms.probeSignal.value.set(this.one.box,this.two.box);
   this.uniforms.distanceA.value=main.depthTexture;
@@ -116,6 +117,7 @@ export const fogShader=`
  uniform vec4 spillA,spillB,roomBounds;
  uniform vec2 roomOpenings;
  uniform float fallAgeA,fallAgeB;
+ ${galleryDust}
  // In adjacent rooms the measured quantity is a passive signal. Distribute
  // it as a layer and hot spill plumes rising from the actual door lintels.
  // The final ray stops at the first opaque surface in this branch.
@@ -178,17 +180,57 @@ export const fogShader=`
   }
   return incoming*tr+scatter;
  }
+ uniform float workLight;
+ uniform mat4 workProjection;
+ uniform sampler2D workShadow;
+ // One sun. March the actual light-space visibility, so the hoist and
+ // the boards break its shaft and the same pockets of shade hit the deck.
+ vec3 dustySun(vec3 source,vec3 ray){
+  float len=min(length(ray),32.);
+  ray=normalize(ray);
+  vec3 eye=(workProjection*vec4(eyePoint,1.)).xyz;
+  vec3 stepLight=(workProjection*vec4(ray,0.)).xyz;
+  float scatter=0.,dense=0.;
+  float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671105,.00583715))));
+  int n=gasSteps>7?26:12;
+  float ds=len/float(n);
+  vec3 sunDir=normalize(vec3(13.14,22.39,-14.02));
+  for(int i=0;i<26;i++){
+   if(i>=n)break;
+   float d=(float(i)+offset)*ds;
+   vec3 p=eyePoint+ray*d;
+   vec3 at=eye+stepLight*d;
+   vec2 uv=at.xy;
+   if(uv.x<.001||uv.y<.001||uv.x>.999||uv.y>.999||p.z<-.17||p.y< -1.02)continue;
+   vec4 raw=texture2D(workShadow,uv);
+   float depth=dot(raw,vec4(.99609375,.0038909912,.000015199,.0000000596));
+   float lit=smoothstep(-.001,.001,depth-at.z);
+   vec2 win=p.xy+sunDir.xy*(p.z+.19)/(-sunDir.z);
+   vec2 aperture=1.-smoothstep(vec2(2.2,1.72),vec2(3.67,3.03),abs(win-vec2(4.12,12.51)));
+   float shape=aperture.x*aperture.y;
+   scatter+=lit*(.055+.945*shape);
+   dense+=shape;
+  }
+  float phase=.36+.64*pow(max(0.,dot(sunDir,ray)),2.);
+  float cloud=texture(eddy,eyePoint*.061+ray*len*.038).r;
+  return source*mix(.36,1.,smoothstep(.85,3.3,len))*exp(-len*.013)+vec3(.98,.861,.696)*phase*(scatter+.101*dense)*ds*(.067+.062*cloud)
+    +vec3(.018,.019,.021)*(1.-exp(-len*.079));
+ }
  vec3 alongRay(vec3 incoming){
   bool alt=splitX>=0. && uvq.x>=splitX;
   vec4 gas=alt?smokeB:smokeA;
   float probe=alt?probeSignal.y:probeSignal.x;
   float skylight=alt?skyBreach.y:skyBreach.x;
-  if(gas.x<.001&&roomBounds.x<.01&&skylight<.001)return incoming;
+  if(gas.x<.001&&roomBounds.x<.01&&skylight<.001&&workLight<.5)return incoming;
   vec4 temp=alt?temperatureB:temperatureA;
   float z=alt?texture2D(distanceB,uvq).r:texture2D(distanceA,uvq).r;
   vec4 last=inverseEye*vec4(2.*uvq-1.,z*2.-1.,1.);
   vec3 ray=last.xyz/last.w-eyePoint;
-  if(roomBounds.x>0.)return inGallery(incoming,ray,alt?spillB:spillA,alt?fallAgeB:fallAgeA);
+  if(workLight>.5)return dustySun(incoming,ray);
+  if(roomBounds.x>0.){
+   vec3 c=inGallery(incoming,ray,alt?spillB:spillA,alt?fallAgeB:fallAgeA);
+   return throughGallery(c,ray,alt?foyerPhase.y:foyerPhase.x);
+  }
   float d=length(ray);
   vec3 direction=ray/max(.0001,d);
   if(skylight>.001){
@@ -199,7 +241,7 @@ export const fogShader=`
     incoming=mix(incoming,vec3(.79,1.,1.24)*(.39+clouds),skylight);
    }else if(p.y<16.4&&p.z>.5){
     float light=transom(p)*skylight;
-    incoming=incoming*(1.+1.14*light)+vec3(.032,.037,.041)*light;
+    incoming=incoming*(1.-.24*skylight+1.62*light)+vec3(.029,.031,.034)*light;
    }
   }
   float stepLength=min(d,40.)/float(gasSteps);
@@ -269,7 +311,11 @@ export const fogShader=`
     // smoke mass or heat in a contained branch.
     float rayLight=transom(p)*skylight*(.53+.58*billow)*(.71+.58*small);
     float attenuation=exp(-max(0.,16.4-p.y)*.057);
-    scattered+=trans*vec3(.011,.015,.02)*attenuation*rayLight*stepLength;
+    vec2 aperturePos=p.xz+vec2(-.445,.22)*(16.4-p.y);
+    vec2 fromEast=(aperturePos-vec2(-5.31,12.14))/vec2(1.19,1.81);
+    vec2 fromBack=(aperturePos-vec2(-1.13,16.61))/vec2(1.37,1.53);
+    float bands=exp(-dot(fromEast,fromEast))+.73*exp(-dot(fromBack,fromBack));
+    scattered+=trans*vec3(.0063,.0081,.0107)*attenuation*rayLight*stepLength*(.62+13.85*bands*skylight);
    }
    if(tau<.0001)continue;
    float a=1.-exp(-tau);

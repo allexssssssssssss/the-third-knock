@@ -9,7 +9,7 @@ import {tongueShader} from './tongues';
 /** Attach once to the private resources of a foyer. No extra mesh,
  * transparent pass, light, GPU texture or per-frame geometry upload. */
 export function createFoyerCombustion(root:T.Group,volumes:T.Group){
- const burn={value:new T.Vector4()},leaf={value:new T.Vector2()};
+ const burn={value:new T.Vector4()},tieLoss={value:0},leaf={value:new T.Vector2()};
  const left=[{value:new T.Vector4()},{value:new T.Vector4()}];
  const right=[{value:new T.Vector4()},{value:new T.Vector4()}];
  const materials=new Set<T.MeshStandardMaterial>();
@@ -23,7 +23,7 @@ export function createFoyerCombustion(root:T.Group,volumes:T.Group){
   m.customProgramCacheKey=()=>key+'_foyer_char';
   m.onBeforeCompile=function(shader,r){
    old.call(this,shader,r);
-   shader.uniforms.foyerBurn=burn;
+   shader.uniforms.foyerBurn=burn;shader.uniforms.tieLoss=tieLoss;
    stainShader(shader,kind)
   }
  }
@@ -48,6 +48,7 @@ export function createFoyerCombustion(root:T.Group,volumes:T.Group){
   const fire=power>VISIBLE_TONGUE?Math.sqrt(power):0;
   // Upper folds may be toasted in a hot but unignited room. A plate
   // suppresses current flame, never the earlier loss of material.
+  tieLoss.value=collapse;
   burn.value.set(seconds,s?smooth(.44,7.12,s.dose):0,Math.sqrt(glow),fire);
   const rot=door*Math.PI*.5,c=Math.cos(rot),sn=Math.sin(rot);
   leaf.value.set(1.14-.13*c-.061*sn,-2.975-.13*sn+.061*c);

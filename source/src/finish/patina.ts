@@ -1,3 +1,4 @@
+import {boards,railGrain} from '../surfaces/timber';
 import {Mesh,MeshStandardMaterial,Object3D,Vector3} from 'three';
 import {SITE,type View} from '../contracts';
 import {BLOWS} from '../director/score';
@@ -6,6 +7,7 @@ import type {Cast} from '../director/actors';
 /** Object-space fibres follow the rail into every age. Its tiny projected contact
  * shade comes from the same fingertip and wrist that actually reach the mark. */
 const common=`
+${railGrain}
 varying vec3 vMarkedTimber;
 uniform vec3 contactTip;
 uniform vec3 contactWrist;
@@ -28,6 +30,23 @@ float shadowOfHand(vec3 p){
  float r=length(p.xz-cp.xz+alt*vec2(.32,-.2));
  return 1.-(.77-.45*t)*(1.-smoothstep(0.,.012+alt*.94+.026*t,r))*(1.-smoothstep(.012,.155,alt));
 }
+`;
+const charName=`
+ vec3 railPoint=vMarkedTimber-vec3(7.22,4.05,5.3);
+ vec3 cathedrals=vec3(1.);
+ float layerH=0.,burnHere=0.;
+ float railSpan=1.-smoothstep(.078,.105,abs(railPoint.x));
+ float crownMask=railSpan*(1.-smoothstep(.081,.123,abs(railPoint.y)))*(1.-smoothstep(1.62,1.735,abs(railPoint.z)));
+ // Outside the actual radius this material also covers the retaining
+ // parapet. Keep the bulk timber, structural masonry and seating intact.
+ timberRead(railPoint,rawLevel,charLevel,cathedrals,layerH,burnHere);
+ vec3 dryTint=vec3(.59,.58,.50)+vec3(1.04,1.21,1.5)*cathedrals;
+ vec3 oilTint=vec3(.37,.26,.24)+vec3(3.6,3.51,3.74)*cathedrals;
+ vec3 atRail=diffuseColor.rgb*mix(oilTint,dryTint,rawLevel);
+ float hotShell=smoothstep(.005,.38,charLevel);
+ vec3 bareFibre=mix(vec3(.075,.039,.018),cathedrals,.76);
+ atRail=mix(atRail,mix(bareFibre*.59,.62*cathedrals,burnHere),hotShell);
+ diffuseColor.rgb=mix(diffuseColor.rgb,atRail,crownMask);
 `;
 const finish=`
  vec3 local=vMarkedTimber-vec3(7.22,4.05,5.3);
@@ -76,6 +95,21 @@ const finish=`
     outgoingLight*=1.-ink*(.94-.26*pore);
     outgoingLight+=ink*vec3(.007,.004,.002);
    }
+   // A few intact stripes of varnish remain between the scales. Cold
+   // grazing skylight touches ash and raised edges, not the open checks.
+   vec3 vN=normalize(normal);
+   float brush=pow(1.-abs(clamp(dot(vN,normalize(vViewPosition)),-1.,1.)),3.);
+   float scratch=smoothstep(.042,.205,layerH)*burnHere;
+   vec3 ashRay=vec3(.29,.32,.36)*(.037+.92*scratch)*(.12+.69*brush);
+   vec3 fireScale=cathedrals*vec3(1.,1.13,1.27);
+   float dryRim=smoothstep(.034,.081,abs(local.x)+.41*abs(local.y));
+   float castEdge=1.-smoothstep(.013,.06,length(vec2(local.x,local.z)));
+   vec3 powder=vec3(.026,.031,.043)*smoothstep(.055,.22,layerH);
+   outgoingLight=mix(outgoingLight,fireScale*1.29+powder,charLevel*burnHere*.83*(1.-.85*inCut));
+   vec3 lacquer=mix(vec3(.052,.025,.009),vec3(.008,.006,.005),burnHere);
+   outgoingLight=mix(outgoingLight,outgoingLight*vec3(.65,.69,.72)+ashRay+lacquer*(.45+layerH),
+      charLevel*crownMask*(1.-.72*inCut));
+   outgoingLight*=1.+charLevel*(.41*dryRim-.46*castEdge)*(1.-.71*inCut);
    outgoingLight*=shadowOfHand(vMarkedTimber);
  }
 `;
@@ -88,15 +122,25 @@ export class Patina{
  private wristObject:Object3D;
  constructor(root:Object3D,private actors:Cast){
   this.wristObject=actors.hands[0].root.getObjectByName('performer_wrist')!;
+  const seen=new Set<MeshStandardMaterial>();
   for(const name of ['hero_box_remnant','hero_box_timber','hero_notch','hero_dismantled_rail']){
    const node=root.getObjectByName(name) as Mesh;
    const material=node.material as MeshStandardMaterial;
-   material.customProgramCacheKey=()=> 'ttk/family-word/4';
+   if(seen.has(material))continue;
+   seen.add(material);
+   const scan=boards(material);
+   material.customProgramCacheKey=()=> 'ttk/family-word/5';
    material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{contactTip:this.end,contactWrist:this.wrist,charLevel:this.damaged,rawLevel:this.fresh,
+    Object.assign(shader.uniforms,{...scan,contactTip:this.end,contactWrist:this.wrist,charLevel:this.damaged,rawLevel:this.fresh,
      shoePrint:this.print,inCut:{value:name==='hero_notch'?1:0}});
     shader.vertexShader='varying vec3 vMarkedTimber;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMarkedTimber=position;');
-    shader.fragmentShader=common+shader.fragmentShader.replace('#include <opaque_fragment>',finish+'\n#include <opaque_fragment>');
+    shader.fragmentShader=common+shader.fragmentShader
+     .replace('#include <color_fragment>','#include <color_fragment>\n'+charName)
+     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+       normal=reliefNormal(normal,-vViewPosition,layerH,crownMask*mix(.00063,.0028,burnHere));
+       roughnessFactor=mix(roughnessFactor,clamp(.245+.29*rawLevel+.32*charLevel+.19*burnHere-layerH*.14,.14,.94),crownMask);
+     `)
+     .replace('#include <opaque_fragment>',finish+'\n#include <opaque_fragment>');
    }
   }
  }

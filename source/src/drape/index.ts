@@ -18,7 +18,7 @@ export function createDrape(quality:Quality,path:'direct'|'cached'='direct',thea
     o.userData.evidence='invented';
     if(o instanceof Mesh){
       geometries.add(o.geometry);materials.add(o.material);
-      if(o.material.map)textures.add(o.material.map);
+      if(o.material.map&&!o.name.startsWith('grand_tassel_'))textures.add(o.material.map);
     }
   });
 

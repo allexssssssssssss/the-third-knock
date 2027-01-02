@@ -37,12 +37,12 @@ export const streetFog=`
   float hi=min(len,min(end.x,min(end.y,end.z)));
   if(hi<=lo)return incoming;
   float t=clock.x;
-  int samples=gasSteps+gasSteps/2;
+  int samples=gasSteps>8?26:11;
   float ds=(hi-lo)/float(samples);
   vec3 p=eyePoint+dir*(lo+ds*(.25+.51*speck(gl_FragCoord.xy)));
   vec3 scatter=vec3(0.);float tr=1.;
-  vec3 ash=mix(vec3(.061,.072,.092),vec3(.27,.255,.24),clock.y);
-  for(int i=0;i<18;i++){
+  vec3 ash=mix(vec3(.019,.020,.026),vec3(.27,.255,.24),clock.y);
+  for(int i=0;i<26;i++){
    if(i>=samples)break;
    vec3 v=p;p+=dir*ds;
    vec3 wind=vec3(1.45,-3.5,-.42)*t;
@@ -58,8 +58,8 @@ export const streetFog=`
     if(h<-.8)continue;
     vec2 rates=plumeRate[j];
     float strength=rates.x,heat=rates.y;
-    float radius=port.w*(.8+.78*strength)+h*.277;
-    vec2 offset=v.xz-port.xz+vec2(.427,-.115)*h+radius*vec2(.83*curl,.74*(b-.5));
+    float radius=port.w*(.88+1.04*strength)+h*(.288+.113*strength);
+    vec2 offset=v.xz-port.xz+vec2(.427,-.115)*h+radius*vec2(1.32*curl,.99*(b-.5));
     // At 20 squared radii even a full source contributes < 1.1e-14.
     float rr=radius*radius,dd=dot(offset,offset);
     if(dd>20.*rr)continue;
@@ -67,14 +67,18 @@ export const streetFog=`
     float fade=smoothstep(-.78,1.22,h)*(1.-smoothstep(12.+10.*strength,30.+23.*strength,h));
     float signal=strength*fade*exp(-1.61*radius2)/max(.95,.9+.029*h);
     density+=signal;
-    lit+=heat*signal*exp(-max(0.,h)*.098);
+    lit+=heat*signal*exp(-max(0.,h)*.188);
    }
    if(density<.0001)continue;
-   float mass=density*max(.12,1.+1.19*curl+.49*(c-.5));
-   float opacity=1.-exp(-ds*.158*mass);
-   float rim=.57+.74*b+.34*c;
-   vec3 pigment=ash*rim/(.9+mass*1.27);
-   pigment+=vec3(.89,.202,.034)*lit*(.52+.48*c)/(density+.16);
+   float knot=texture(eddy,tc*11.37+curl*.12).r;
+   float mass=density*max(.055,1.07+1.77*curl+.86*(c-.5)+.61*(knot-.5));
+   float opacity=1.-exp(-ds*.44*mass);
+   // Smoke is lit from below. Its low dense part receives the fire,
+   // the fringes catch blue light from the open sky.
+   float edgeLight=smoothstep(.16,.76,knot*.34+b*.44+a*.22);
+   vec3 pigment=ash*(.5+edgeLight*.94+.31*c)/(.71+mass*2.08);
+   float firelight=lit/(density+.124);
+   pigment+=mix(vec3(1.11,.246,.048),vec3(1.44,.615,.098),firelight)*firelight*(.37+.64*c+.28*knot);
    scatter+=tr*opacity*pigment;
    tr*=1.-opacity;
    if(tr<.024)break;
@@ -99,8 +103,8 @@ const skyFragment=`
   vec3 d=normalize(lookDir);
   float day=weather.x,evening=weather.y,dawn=weather.z,t=weather.w;
   float k=pow(max(0.,d.y),.52);
-  vec3 middle=mix(vec3(.044,.06,.109),vec3(.47,.79,1.28),day);
-  vec3 horizon=mix(vec3(.125,.113,.148),vec3(1.37,1.33,1.14),day);
+  vec3 middle=mix(vec3(.018,.027,.052),vec3(.47,.79,1.28),day);
+  vec3 horizon=mix(vec3(.063,.058,.091),vec3(1.37,1.33,1.14),day);
   horizon=mix(horizon,vec3(1.81,.68,.23),evening*.77);
   horizon=mix(horizon,vec3(1.15,1.03,.87),dawn);
   middle=mix(middle,vec3(.147,.154,.24),evening);
@@ -108,11 +112,15 @@ const skyFragment=`
   vec3 u=vec3((d.xz/max(.16,d.y+.084))*.147+.0009*t,.45);
   float a=texture(eddy,u).r;
   float b=texture(eddy,u*2.1+a*.15).r;
-  float n=.56*a+.30*b+.14*texture(eddy,u*5.8-b*.07).r;
+  float wisps=texture(eddy,u*5.8-b*.19).r;
+  float n=.50*a+.29*b+.13*wisps+.08*texture(eddy,u*15.7+wisps*.16).r;
   float clouds=smoothstep(.29,.76,n);
   float sun=pow(max(0.,dot(d,normalize(vec3(.65,.29,-.729)))),16.);
   vec3 rgb=mix(horizon,middle,k);
-  rgb=mix(rgb,horizon*(.35+n),clouds*.58);
+  rgb=mix(rgb,horizon*(.43+n*.22+wisps*.42),clouds*.64);
+  float underside=smoothstep(.42,.71,n)*smoothstep(-.01,.156,d.y);
+  rgb*=1.-underside*vec3(.47,.40,.31);
+  rgb+=vec3(.21,.096,.117)*evening*(.5+b)*smoothstep(.37,.68,n)*(1.-smoothstep(.27,.54,d.y));
   rgb+=sun*(vec3(.89,.61,.31)*(day+evening)*.66+vec3(.035,.053,.069));
   gl_FragColor=vec4(rgb,1.);
  }`;

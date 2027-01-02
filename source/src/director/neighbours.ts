@@ -72,7 +72,7 @@ export class Neighbours{
     }
     for(let l=0;l<levels;l++){
      const y=l*3.08+5.51,u=.564,v=.954;
-     const glass=variation(a*72+l*171+37*j)>.77?glow:b;
+     const glass=variation(a*72+l*171+37*j)>.63?glow:b;
      glass.quad([x-u,y-v,.043],[x+u,y-v,.043],[x+u,y+v,.043],[x-u,y+v,.043],0x30454d);
      b.box(x,y-v-.024,.171,1.53,.14,.339,cream);
      b.box(x,y,.085,.057,1.904,.094,tint);
@@ -108,8 +108,8 @@ export class Neighbours{
    h.count=w.count=n;h.visible=w.visible=n>0;
    h.instanceMatrix.needsUpdate=w.instanceMatrix.needsUpdate=true
   }
-  const night=(1-s.day)*(1-.5*s.attack);
-  this.haze.color.setRGB(.024+.47*night,.047+.206*night,.076+.034*night);
+  const night=(1-s.day)*(.89+.11*s.attack);
+  this.haze.color.setRGB(.024+1.81*night,.047+.657*night,.076+.122*night);
   this.climate.set(s.age,s.day,s.lamps,0)
  }
  dispose(){

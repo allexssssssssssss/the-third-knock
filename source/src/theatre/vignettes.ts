@@ -6,7 +6,7 @@ import {
 import type {Quality,View} from '../contracts/index';
 import {clamp01,nz} from './geometry';
 import type {MaterialBank} from './materials';
-import {Sculpt,type Point,sin} from './vignetteSculpt';
+import {Sculpt,type Joint,type Point,sin} from './vignetteSculpt';
 import {portrait} from './vignettePortrait';
 import {coat,gown,hand,ivory,sleeve} from './vignetteCostume';
 import {fan,lorgnette} from './vignetteProps';
@@ -85,6 +85,8 @@ function plantedHand(s:Sculpt,side:number,c:number,at:Point,yaw:number,pitch:num
  return ()=>{arm.reach(wrist);j.turn(...at,yaw,pitch,roll)}
 }
 
+// Keep actor data out of the serialised scene tree.
+export const portraitFrames=new WeakMap<Mesh,Joint>();
 export function buildVignettes(materials: MaterialBank, quality: Quality): VignettesBuild {
   const high = quality === 'high';
   const group = new Group();
@@ -124,9 +126,9 @@ export function buildVignettes(materials: MaterialBank, quality: Quality): Vigne
  const actor=(name:string)=>{
   const g=new Group();g.name=name;group.add(g);return g
  };
- const dress=(g:Group,s:Sculpt,name:string)=>{
+ const dress=(g:Group,s:Sculpt,name:string,profile?:Joint)=>{
   const mesh=new Mesh(track(s.finish()),materials.vignetteMat);
-  mesh.name=name;g.add(mesh)
+  mesh.name=name;g.add(mesh);if(profile)portraitFrames.set(mesh,profile)
  };
  // The soloist addresses the stalls. Her raised wrist describes a phrase,
  // the other hand opens a beat later. Both shoulder seams stay in place.
@@ -139,7 +141,7 @@ export function buildVignettes(materials: MaterialBank, quality: Quality): Vigne
  const answer=sleeve(solo,'soloist',[.169,1.35,.046],[.76,-1,-.6]);
  const leadHand=solo.joint(()=>hand(solo,-1,0xe5c7a5,true));
  const answerHand=solo.joint(()=>hand(solo,1,0xe5c7a5,true));
- dress(stageFigure,solo,'vignette_stage_figure_body');
+ dress(stageFigure,solo,'vignette_stage_figure_body',voice);
  const handPoint=new Vector3();
 
  // The spectator bends from her waist towards the stage. She supports the
@@ -148,7 +150,7 @@ export function buildVignettes(materials: MaterialBank, quality: Quality): Vigne
  const lady=new Sculpt(high);gown(lady,'observer');
  const gaze=lady.joint(()=>portrait(lady,'observer'));
  const onRail=plantedHand(lady,-1,ivory,[-.181,.990,.362],-.11,.104);
- dress(patronA,lady,'vignette_patron_a_body');
+ dress(patronA,lady,'vignette_patron_a_body',gaze);
  const patronAArms=new Group();patronAArms.name='vignette_patron_a_arms';patronA.add(patronAArms);
  const glass=new Sculpt(high);
  const liftArm=sleeve(glass,'observer',[.168,1.268,.042],[1,-.90,.82]);
@@ -187,7 +189,7 @@ export function buildVignettes(materials: MaterialBank, quality: Quality): Vigne
   const shadow=new Matrix4().makeRotationY(-1.96).setPosition(7.76,6.22,4.44);
   third.transform(base,patronB.matrix.clone().invert().multiply(shadow))
  }
- dress(patronB,gentleman,'vignette_patron_b_body');
+ dress(patronB,gentleman,'vignette_patron_b_body',listener);
 
  const foregroundFan=actor('vignette_foreground_fan');
  const leaf=new Sculpt(high);fan(leaf);dress(foregroundFan,leaf,'vignette_fan_mesh');
@@ -223,21 +225,27 @@ export function buildVignettes(materials: MaterialBank, quality: Quality): Vigne
   answerHand.turn(handPoint.x,handPoint.y,handPoint.z,1.02+.34*echo-.88*release,
     .41-.73*echo-.136*rise-.173*release,2.39-.24*echo-.86*release);
 
-  const y=1.509-.021*lift,forward=.089+.055*lift;
-  const yaw=.216+.178*lift,down=.056+.160*lift,roll=-.072+.024*lift;
+  // Rotate about the top of the spine, a little below and behind the eyes.
+  // A raised lorgnette follows that arc without translating the whole skull.
+  const yaw=.222+.219*lift,down=.048+.102*lift,roll=-.059+.024*lift;
   angles.set(down,yaw,roll,'YXZ');
-  eyes.makeRotationFromEuler(angles).setPosition(.008,y,forward);
+  eyes.makeRotationFromEuler(angles);
+  wrist.set(0,.051,.013).applyMatrix4(eyes);
+  eyes.setPosition(.002+wrist.x,1.475-.008*lift+wrist.y,.064+.004*lift+wrist.z);
   gaze.move(eyes);
   // The eyecups stop at the eye plane. The grip and the two barrels share
   // the same transform, even during a reverse seek.
   const lower=1-lift;
-  hinge.makeRotationX(lower*.66).setPosition(.043*lower,.009-.288*lower,.094+.161*lower);
+  hinge.makeRotationX(lower*.66).setPosition(.043*lower,.003-.288*lower,.095+.161*lower);
   eyes.multiply(hinge);glasses.move(eyes);
   wrist.set(.080,-.077,.057).applyMatrix4(eyes);
   liftArm.reach(wrist);
   const listen=smoothstep(41.29,42.53,t)*(1-smoothstep(42.79,43.93,t));
-  listener.turn(.022+.028*listen,1.593-.019*listen,.108+.024*listen,
-    .195+.882*listen+.035*sin(t*1.66),.148-.073*listen,-.025+.113*listen);
+  angles.set(.124-.066*listen,.193+.756*listen+.031*sin(t*1.66),-.02+.055*listen,'YXZ');
+  eyes.makeRotationFromEuler(angles);
+  wrist.set(0,.049,.010).applyMatrix4(eyes);
+  eyes.setPosition(.002+wrist.x,1.502-.005*listen+wrist.y,.072+wrist.z);
+  listener.move(eyes);
  }
  const result={group,stageDrape,stageFigure,patronA,patronAArms,patronB,patronC,foregroundFan,geometries,perform};
  perform(40,1,0);

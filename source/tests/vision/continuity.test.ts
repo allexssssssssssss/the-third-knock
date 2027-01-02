@@ -27,7 +27,7 @@ test('C68 · no camera drift while pulling the opening-night door',()=>{
  const lens=new Lens(),look=new Glance();
  look.start();look.move(700,-190,750,520);
  look.apply(lens,2.22);assert.ok(lens.yaw<-1&&lens.pitch>.54);
- for(const t of [THRESHOLD,8,8.57,9.15,13.6,END_VISION]){
+ for(const t of [THRESHOLD,8,8.57,9.15,20.6,END_VISION]){
   look.apply(lens,t);assert.ok(lens.yaw===0&&lens.pitch===0)
  }
  look.apply(lens,11.54);assert.ok(lens.yaw<-1);

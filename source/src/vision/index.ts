@@ -1,3 +1,4 @@
+import {finishReady} from '../surfaces/scans';
 import type {Company} from '../app/company';
 import {icon} from '../ui/print';
 import {clamp} from '../director/math';
@@ -276,6 +277,9 @@ export function approach(c:Company,capture:boolean){
   eatClick=false
  },{signal});
  paint();
+ // The walk rests indefinitely at the ticket. Repaint after the last
+ // linked room finish decodes, even if the user has not moved yet.
+ void finishReady().then(()=>{if(!ended){dirty=true;paint()}});
  if(capture) Object.assign(window,{approach:{get t(){return t},get playing(){return playing},set,advance,finish},theatre:c});
  else{previous=performance.now();frame=requestAnimationFrame(loop)}
  return result

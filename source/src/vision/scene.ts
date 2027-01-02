@@ -56,7 +56,7 @@ export function dressPassage(stage:Stage,record:Run){
  const visitors=Array.from({length:4},()=>new Vector4(0,0,0,0));
  function frame(p:VisitPose){
   const {t,moment}=p;
-  const damaged=moment==='ashes',warning=moment==='warning',alarm=moment==='alarm';
+  const damaged=moment==='ashes',warning=moment==='warning';
   guest.root.visible=p.guestVisible;runner.root.visible=p.runnerVisible;
   if(p.guestVisible)guest.apply(p.guestTime,.34*pulse(1.32,2.96,3.4,4.92,t));
   if(p.runnerVisible)runner.apply(p.runnerTime,p.actorLook);
@@ -98,7 +98,7 @@ export function dressPassage(stage:Stage,record:Run){
    paper.quaternion.copy(camera.quaternion).multiply(tilt);
    ticket.apply(damaged?1:warning?.72:0,.26+.58*pulse(1.91,2.47,5.74,6.83,t))
   }
-  const take:Take={visitors,boxDoor:p.door,story:!damaged&&!warning,vision:moment,view:historyView(alarm?0:damaged?146.5:warning?121.4+1.17*t:39.27+.087*t)};
+  const take:Take={visitors,boxDoor:p.door,story:!damaged&&!warning,vision:moment,view:historyView(damaged?146.5:warning?121.4+1.17*t:p.houseTime)};
   if(warning||damaged){
    const tick=damaged?1800:Math.round(945+t*94);
    take.run=record;take.frame=record.at(tick);take.room=record.input;take.plate=damaged

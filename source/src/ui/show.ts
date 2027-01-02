@@ -9,6 +9,7 @@ import {historyView,openingYear,BLOWS,screenTime,joineryAt,knifeCue,daybreakAt,l
 import {boxShot,boxTake} from '../director/encore';
 import {daylight,viewFor} from '../app/experiment';
 import {wingsCut,wingView} from '../director/workingStage';
+import {yardShot} from '../surfaces/yard';
 import {streetCut,outsideLens} from '../director/streetTime';
 import {type Run,EMPTY_VIEW,LAST_TICK,SITE,focusOf,isGallery,isStreet,locationOf} from '../contracts';
 import {galleryCut,portalShot} from '../director/galleryStage';
@@ -157,7 +158,8 @@ export function stageTake(stage:Stage,g:Game,card=false,study?:ForecastInput){
    }
    const street=streetCut(t,g.prefs.stable);
    if(street&&!g.options.quick){
-    stage.renderStreet(street.index,{view:historyView(t),story:true},undefined,.5,street.track,street.mask);return
+    const yard=street.index===1?yardShot(street.track,street.mask):undefined;
+    stage.renderStreet(street.index,{view:historyView(t),story:true},undefined,.5,street.track,street.mask,yard);return
    }
    const insert=galleryCut(t,g.prefs.stable);
    if(insert&&!g.options.quick){

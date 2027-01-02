@@ -41,7 +41,7 @@ for(const entry of all){
  if(entry.isDirectory()){assert.equal(entry.name,'assets');continue}
  const name=entry.name,ext=extname(name),file=resolve(entry.parentPath,name);
  const size=(await stat(file)).size;assert.ok(size>0);bytes+=size;
- assert.ok(name==='index.html'||name==='NOTICE.txt'||/^[a-z0-9_-]+\.(?:js|css|woff2|mp3)$/i.test(name),'Unexpected release file');
+ assert.ok(name==='index.html'||name==='NOTICE.txt'||/^[a-z0-9_-]+\.(?:js|css|woff2|mp3|webp)$/i.test(name),'Unexpected release file');
  counts[ext]=(counts[ext]||0)+1;
  const raw=await readFile(file),text=raw.toString('latin1');
  // Check common private markers in literal strings, metadata and release assets without logging matches.
@@ -54,6 +54,11 @@ for(const entry of all){
    const reference=await readFile(resolve('assets',path,key+'.mp3'));
    assert.ok(raw.equals(reference),'Wrong spoken track '+key+' for this edition')
   }
+ }
+ if(ext==='.webp'){
+  assert.equal(raw.subarray(0,4).toString(),'RIFF');assert.equal(raw.subarray(8,12).toString(),'WEBP');
+  assert.equal(raw.readUInt32LE(4)+8,size);
+  assert.ok(!raw.includes(Buffer.from('EXIF'))&&!raw.includes(Buffer.from('XMP ')),'Private image metadata')
  }
  if(ext==='.woff2'){
   assert.equal(text.slice(0,4),'wOF2');

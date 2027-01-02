@@ -17,8 +17,12 @@ export const across:readonly (Fragment&{at:number})[]=[
  {at:5.36,key:'wind',offset:1.38,length:1.24,gain:.51,fade:.29},
  {at:6.30,key:'leaf',offset:.84,length:1.2,gain:.31,fade:.24},
  {at:8.35,key:'seats',offset:.87,length:4.93,gain:.38,fade:.62},
- {at:12.32,key:'crystal',offset:.03,length:3.34,gain:.48,fade:.73},
- {at:13.27,key:'rush',offset:.77,length:8.59,gain:.43,fade:1.78}
+ {at:13.32,key:'rush',offset:2.21,length:1.34,gain:.48,fade:.24},
+ {at:14.38,key:'seats',offset:1.06,length:2.68,gain:.51,fade:.33},
+ {at:16.76,key:'rush',offset:4.54,length:1.34,gain:.53,fade:.25},
+ {at:17.82,key:'seats',offset:.36,length:2.44,gain:.34,fade:.36},
+ {at:18.41,key:'crystal',offset:.03,length:3.34,gain:.48,fade:.73},
+ {at:20.24,key:'rush',offset:.77,length:8.59,gain:.43,fade:1.78}
 ];
 // The hinge is triggered by hand. A seek, a reversal or a jump past
 // the end of a sound must never replay a succession of missed cues.

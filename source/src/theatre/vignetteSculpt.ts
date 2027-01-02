@@ -130,7 +130,8 @@ export class Joint {
  private m=new Matrix4();
  private e=new Euler();
  private world=new Matrix4();
- constructor(private first:number,private end:number,private frame?:Matrix4){}
+ readonly pose=new Matrix4();
+ constructor(readonly first:number,readonly end:number,private frame?:Matrix4){}
  bind(p:Float32BufferAttribute,n:Float32BufferAttribute){
   this.p=p;this.n=n;
   this.xyz=Float32Array.from(p.array.subarray(this.first*3,this.end*3));
@@ -140,7 +141,8 @@ export class Joint {
   this.move(this.m.makeRotationFromEuler(this.e.set(pitch,yaw,roll,'YXZ')).setPosition(x,y,z))
  }
  move(m:Matrix4){
-  const a=(this.frame?this.world.multiplyMatrices(this.frame,m):m).elements;
+  // Preserve the fitted pose before the eyecup, sleeve or wrist moves again.
+  const a=this.pose.copy(this.frame?this.world.multiplyMatrices(this.frame,m):m).elements;
   const b=this.xyz,n=this.normals,p=this.p.array,d=this.n.array;
   for(let i=0,k=this.first*3;i<b.length;i+=3,k+=3){
    let x=b[i],y=b[i+1],z=b[i+2];

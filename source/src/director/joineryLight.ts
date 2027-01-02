@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bindScan,reliefGLSL} from '../surfaces/scans';
 import type {Quality} from '../contracts';
 import {seeded} from './math';
 
@@ -21,7 +22,7 @@ float windowLight(vec3 p,float blur) {
  * as the surface being drawn, so the timbers cut through the shafts without
  * depth copies, transparent planes or a shadow-map pass. */
 export function setMaterial(q:Quality){
- return new T.ShaderMaterial({
+ const m=new T.ShaderMaterial({
   defines:{SAMPLES:q==='high'?12:8},
   vertexShader:`
   attribute vec3 pigment;
@@ -33,6 +34,8 @@ export function setMaterial(q:Quality){
   }`,
   fragmentShader:`
   varying vec3 P,N,albedo,board;
+  uniform sampler2D woodCut,paleStone;
+  ${reliefGLSL}
   ${aperture}
   float hash2(vec2 p){
    vec3 r=fract(p.xyx*vec3(.1031,.0973,.1013));
@@ -78,23 +81,39 @@ export function setMaterial(q:Quality){
    float sunlight=windowLight(P,.13);
    if(P.y<.055){
     sunlight*=floorShade(P.xz);
+    float stool=footprint(P.xz-vec2(2.087,.311),vec2(.296,.42),.18);
+    sunlight*=1.-.79*stool;
     vec2 pier=P.xz-vec2(P.x<0.?-3.35:2.65,-2.67);
     float shadow=footprint(vec2(pier.x-.515*pier.y,pier.y-1.81),vec2(.123,1.81),.144);
     sunlight*=1.-.88*shadow;
    }
+   vec3 shaftWood=texture2D(woodCut,uv*vec2(.47,1.03)).rgb;
+   vec3 grains=texture2D(paleStone,uv*vec2(.763,.719)).rgb;
+   float grainLevel=mix(fibreY(shaftWood),fibreY(grains),step(.5,kind));
+   vec3 textureN=reliefNormal(n,P,grainLevel,kind<.5?.004:.016);
+   n=normalize(mix(n,textureN,1.-step(1.5,kind)));
    float lambert=max(0.,dot(n,normalize(vec3(-.515,.44,-1.))));
    float ao=(.57+.43*smoothstep(.0,.68,P.y))*(.47+.53*smoothstep(-9.8,-1.,P.z));
    float sky=.22+.37*max(n.y,0.)+.071*n.z;
    vec3 wash=vec3(.57,.72,.95)*sky*ao;
    vec3 bounce=vec3(.18,.104,.059)*(.78-.26*n.y)*ao;
-   vec3 light=wash+bounce+sunlight*vec3(1.03,.68,.37)*(.255+lambert);
+   vec3 light=.53*wash+.71*bounce+sunlight*vec3(1.37,1.03,.68)*(.21+lambert);
    vec3 c=albedo*light;
+   if(kind<.5){
+    c*=vec3(.275,.304,.381)+min(vec3(1.11),shaftWood*vec3(1.37,1.94,2.54));
+   }else if(kind<1.5){
+    c*=.49+min(vec3(.76),grains*1.56);
+   }
    if(kind<.5){
     float line=uv.y+.008*(rough-.5)+.005*sin(2.19*uv.x);
     float flux=grain(vec2(1.38*uv.x,line*43.));
     float lath=grain(vec2(4.5*uv.x,line*182.));
     c*=.63+.44*flux+.21*rough+.12*fleck+stroke*(lath-.5)*.5;
     c*=.77+.23*smoothstep(.003,.095,P.y);
+    if(P.y<.001){
+     c*=1.-.69*footprint(P.xz-vec2(1.94,-.121),vec2(.248,.23),.118);
+    }
+    if(P.y>.733&&P.y<.776)c*=1.-.84*footprint(P.xz-vec2(1.95,-.121),vec2(.213,.113),.068);
     if(P.y<.001){
      float under=footprint(P.xz+vec2(0.,.22),vec2(1.5,.61),.62);
      float lumber=footprint(abs(P.xz)-vec2(2.95,.87),vec2(.32,1.18),.42);
@@ -104,10 +123,14 @@ export function setMaterial(q:Quality){
    }else if(kind<1.5){
     c*=.64+.39*rough+.22*fleck+.13*grain(uv*18.);
    }else if(kind>2.5){
-    c=mix(vec3(1.85,1.23,.65),vec3(.69,1.05,1.68),smoothstep(1.7,7.3,P.y));
+    vec2 panes=P.xy+vec2(4.84,-4.);
+    float scatter=grain(panes*2.);
+    float edge=1.-smoothstep(.0,.027,min(abs(fract(panes.x*2.43+.5)-.5),abs(fract(panes.y*1.724+.5)-.5)));
+    c=mix(vec3(2.28,1.91,1.57),vec3(1.28,1.74,2.44),smoothstep(1.7,7.3,P.y));
+    c*=.72+.46*scatter-.48*edge;
    }
    vec3 air=vec3(.105,.154,.204);
-   c=mix(c,air,min(.26,.00088*d*d));
+   c=mix(c,air,min(.21,.00048*d*d));
    float volume=0.;
    vec3 stepP=ray/float(SAMPLES);
    vec3 p=cameraPosition+.5*stepP;
@@ -118,27 +141,29 @@ export function setMaterial(q:Quality){
      p+=stepP;
     }
    }
-   c+=vec3(.042,.028,.016)*volume*length(stepP);
+   c+=vec3(.042,.035,.025)*volume*length(stepP);
    gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`
- })
+ });
+ m.uniforms.woodCut=bindScan(m,'oak');m.uniforms.paleStone=bindScan(m,'plaster');
+ return m
 }
 
 export function workshopLight(quality:Quality){
  const root=new T.Group();
  root.name='light_from_the_open_bay';
- const key=new T.DirectionalLight(0xffda9e,1.91);
+ const key=new T.DirectionalLight(0xffe2b5,3.63);
  key.position.set(-.515,.44,-1);
- const fill=new T.DirectionalLight(0xffeddb,1.18);
+ const fill=new T.DirectionalLight(0xffede2,.94);
  fill.position.set(4.4,3.9,3.3);
  // Light off the plane and the pale strip of freshly cut timber reaches
  // under the master's brow. A cooler edge separates his reaching hand
  // from the dark rail without whitening the light from the rear window.
- const bounce=new T.DirectionalLight(0xffe8d3,.65);
+ const bounce=new T.DirectionalLight(0xffe8d3,.72);
  bounce.position.set(-1.27,.48,1.64);
- const edge=new T.DirectionalLight(0xafcfff,.81);
+ const edge=new T.DirectionalLight(0xcce2fc,1.27);
  edge.position.set(1.52,.65,-2.66);
  root.add(key,fill,bounce,edge,new T.HemisphereLight(0xc9dfff,0xc08a60,.69));
  const noise=seeded(182111),n=quality==='high'?1240:670;

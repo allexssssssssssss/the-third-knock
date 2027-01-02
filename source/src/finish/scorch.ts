@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {bindScan} from '../surfaces/scans';
+import {seatLight} from './seatLight';
+import {contactY} from './pitBack';
 import {portals,seats,type Cell} from './survey';
 import {burnSite,exposed} from '../benchfire/kindling';
 
@@ -28,6 +31,7 @@ function receivers(c:Cell){
 /** The two materials share the live four-channel reading. Grain stays with
  * each board, even as the plank rotates and the padding is compressed. */
 export function bindBenchSurface(cells:Cell[],...parts:T.BufferGeometry[]){
+ const contact=new T.InstancedBufferAttribute(Float32Array.from(cells,contactY),1);
  const live=new T.InstancedBufferAttribute(new Float32Array(4*cells.length),4).setUsage(T.DynamicDrawUsage);
  // Low-frequency bounce from the existing warm lamps by the five
  // thresholds. A rest-space factor suffices while the floor is intact.
@@ -48,6 +52,7 @@ export function bindBenchSurface(cells:Cell[],...parts:T.BufferGeometry[]){
   grain.setXYZW(i,c.x,c.w,c.row.id*1.71,Math.min(wash,1))
  });
  for(const geometry of parts){
+  geometry.setAttribute('benchContact',contact);
   geometry.setAttribute('benchLive',live);
   geometry.setAttribute('benchGrain',grain);
   geometry.setAttribute('benchSite',site);
@@ -96,11 +101,13 @@ const grain=`
              mix(grainValue(k+vec2(0.,1.)),grainValue(k+1.),f.x),f.y);
  }
 `;
-export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Uniform<number>){
- material.customProgramCacheKey=()=>velvet?'charred-upholstery-2':'charred-rails-2';
+export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Uniform<number>,light=new T.Uniform(new T.Vector4())){
+ const charTex=bindScan(material,'burntVelour');
+ material.customProgramCacheKey=()=>velvet?'charred-upholstery-4':'charred-rails-4';
  material.onBeforeCompile=shader=>{
-  shader.uniforms.doorWash=doors;
+  shader.uniforms.doorWash=doors;shader.uniforms.velourAsh=charTex;
   shader.vertexShader=surface+`
+   attribute float benchContact;
    attribute vec4 benchLive;
    attribute vec4 benchGrain;
    attribute vec4 benchSite;
@@ -110,7 +117,7 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
    // Match exposed() in kindling. Interpolate local coordinates,
    // never vertex colours across a whole board to stand in for a spot.
    float spread=benchSite.z>0.?smoothstep(benchSite.z,benchSite.z+min(.17,.8*benchSite.z),benchLive.r):1.;
-   float soleY=benchSite.y>.14?.7605:.451+.005*(benchSite.y+.142)/.261;
+   float soleY=benchContact;
    vSeatSite=vec4(position.x*benchGrain.y-benchSite.x,position.y-soleY,position.z-benchSite.y,benchLive.r*spread);
    vSeatLight.y=benchSite.w;
    // Lose the precomputed neighbour term as the bank buckles.
@@ -119,11 +126,19 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
    vSeatLight.x=benchGrain.w*(.22+.78*max(0.,normal.y))*(.2+.8*smoothstep(.22,.74,position.y));
    vBenchGrain=vec3(benchGrain.x+position.x*benchGrain.y+benchGrain.z,position.yz);
    #include <project_vertex>`);
-  shader.fragmentShader=surface+'uniform float doorWash;\n'+grain+shader.fragmentShader
+  shader.fragmentShader=surface+'uniform float doorWash;uniform sampler2D velourAsh;\n'+grain+shader.fragmentShader
    .replace('#include <color_fragment>',`
     #include <color_fragment>
     float coal=0.;
     vec2 fineStep=fwidth(vBenchGrain.xy)+fwidth(vBenchGrain.zz);
+    // A fixed weave direction on each panel. Use the same apron map for
+    // the two faces of an upholstered back. The seat is flat in XZ.
+    vec2 panel=vec2(vBenchGrain.x,vBenchGrain.y+.16*vBenchGrain.z);
+    vec2 worn=${velvet?'vBenchGrain.xz + vec2(.08,.4*vBenchGrain.y)':'panel'};
+    vec3 scorchVelour=texture2D(velourAsh,worn*1.48+vec2(.62,.43)*vSeatLight.y).rgb;
+    float clothArea=${velvet?'1.':'piped'};
+    float dyeLeft=smoothstep(.006,.065,scorchVelour.r-scorchVelour.g);
+    float cinder=smoothstep(.018,.225,scorchVelour.g);
     vec3 benchLight=vec3(0.);
     float reflectedHeat=0.;
     if(dot(vBenchLive,vec4(1.))>.00001){
@@ -134,7 +149,8 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
      float grainDetail=irregular(cell*${velvet?'vec2(45.,58.)':'vec2(12.,119.)'}+1.56*patchiness);
      float footprint=max(fineStep.x,fineStep.y);
      grainDetail=mix(grainDetail,.5,smoothstep(.009,.065,footprint));
-     float trail=.74*patchiness+.26*grainDetail;
+     float trail=mix(.74*patchiness+.26*grainDetail,
+       .41*patchiness+.48*dyeLeft+.11*grainDetail,clothArea);
      float height=clamp(.24+.94*g.y-.55*g.z,0.,1.);
      float edge=vBenchLive.b-(.22+.62*trail-.18*height);
      coal=smoothstep(-.113,.077,edge)*smoothstep(0.,.11,vBenchLive.b);
@@ -147,6 +163,13 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
      vec3 residue=${velvet?'vec3(.032,.019,.017)':'vec3(.043,.031,.023)'}*(.41+.56*trail+.15*seed);
      residue+=vec3(.097,.09,.078)*ash*(.62+.58*grainDetail);
      residue*=mix(.37,1.,split);
+     // Keep a hint of the old velvet in sheltered hollows. Grey ash
+     // collects in the woven parts instead of taking the timber grain.
+     float dustMix=clamp(.91*vBenchLive.b+.18*crust,0.,1.);
+     vec3 singed=vec3(.018,.012,.011)*(.84+.43*patchiness)+
+       scorchVelour*vec3(.38,.47,.49)+vec3(.076,.061,.04)*cinder;
+     singed+=vec3(.115,.004,.008)*dyeLeft*(1.-dustMix);
+     residue=mix(residue,singed,clothArea);
      diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.70,.58),vBenchLive.a);
      diffuseColor.rgb=mix(diffuseColor.rgb,residue,coal);
 
@@ -161,7 +184,9 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
      float seam=1.-smoothstep(.0,.106,abs(edge));
      float heat=site*vSeatSite.w*(.073+.29*ember+.47*fissure*seam);
      float cooling=coal*fissure*smoothstep(.47,.85,patchiness)*vBenchLive.g*(.026+.1*site);
-     benchLight=vec3(1.,.157,.022)*heat+vec3(1.,.068,.006)*cooling;
+     float thread=clothArea*vSeatSite.w*.53*(1.-smoothstep(.0,1.91,d2))*
+       (.26+.74*patchiness)*smoothstep(.061,.49,cinder);
+     benchLight=vec3(1.,.157,.022)*heat+vec3(1.,.068,.006)*(cooling+thread);
     }`)
    .replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
@@ -175,4 +200,5 @@ export function scorch(material:T.MeshStandardMaterial,velvet:boolean,doors:T.Un
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.60,.31)*vSeatLight.x*doorWash;
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.278,.071)*min(bounce,2.);`)
  }
+ seatLight(material,velvet,light)
 }

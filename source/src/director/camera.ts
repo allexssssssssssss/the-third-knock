@@ -153,8 +153,11 @@ export function storyCamera(t:number,stable=false,aspect=Infinity):Shot{
   s=blend(first,lower,stable?0:ease(134.57,136.53,t))
  }else if(t<148.6){
   const breach=shot([.14,1.51,3.27],[-1.66,13.61,13.4],81,.038);
-  s=blend(breach,orchestra,ease(136.53,140,t));
-  if(t>145)s=blend(s,shot([.07,1.14,3.27],[6.42,4.14,5.4],52),ease(145,149,t))
+  // Same floor as the prologue. Lower the horizon enough to hold the
+  // bent fitting, gallery line and open roof together before turning.
+  const aftermath=shot([-.46,.695,3.33],[-.46,3.86,11.57],79,.008);
+  s=blend(breach,aftermath,ease(136.53,140,t));
+  if(t>145)s=blend(s,shot([.07,1.14,3.27],[6.42,4.14,5.4],52),ease(145.85,148.69,t))
  }else{
   s=blend(shot([7.86,4.8,6.22],[7.18,4.16,5.2],65),rail,.79*ease(148.6,149.97,t)+.21*ease(149.07,153.4,t));
   if(t>155.1)s=blend(s,shot([7.42,4.449,5.39],SITE.notch,39),ease(155.1,157.7,t));

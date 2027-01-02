@@ -10,13 +10,21 @@ import {createGlassSky,glassSkyGLSL} from './glassSky';
 // for the plane tests, transform surface normals by the inverse scale.
 const vertexHead=`
  varying vec3 dropPoint;
+ varying vec3 bevelPoint;
+ flat varying vec3 dropOffset;
  flat varying mat3 dropAxes;
  flat varying vec3 dropInverseScales;
 `;
 const vertexBody=`
  dropPoint=position;
+ // All pendants are non-indexed triangles. The dust-free narrow arris
+ // catches light between the broad flat facets, even at grazing angles.
+ int tipID=gl_VertexID%3;
+ bevelPoint=vec3(tipID==0?1.:0.,tipID==1?1.:0.,tipID==2?1.:0.);
+ dropOffset=vec3(0.);
  mat3 pieceBasis=mat3(modelMatrix);
  #ifdef USE_INSTANCING
+  dropOffset=pieceBasis*(instanceMatrix[3].xyz-vec3(0.,1.4,0.));
   pieceBasis=pieceBasis*mat3(instanceMatrix);
  #endif
  vec3 dim=vec3(length(pieceBasis[0]),length(pieceBasis[1]),length(pieceBasis[2]));
@@ -47,6 +55,11 @@ const glassBody=(count:number,reflections:number)=>`
   return normalize(face*dropInverseScales);
  }
  vec3 theatreLight(vec3 dir){
+  // Finite-distance reprojection. Adjacent cuts sample their own
+  // direction to the house instead of looking up the same texel.
+  vec3 start=dropOffset*(.092/max(1.,length(dropOffset)*.20));
+  float b=dot(dir,start);
+  dir=normalize(start+dir*(sqrt(max(.02,b*b+1.-dot(start,start)))-b));
   vec3 tint=vec3(0.);
   if(dropLight.x>0.)tint+=dropLight.x*sampleGlassSky(dir,0.);
   if(dropLight.y>0.)tint+=dropLight.y*sampleGlassSky(dir,1.);
@@ -103,7 +116,32 @@ const glassBody=(count:number,reflections:number)=>`
   // At the reflection budget, use only a subdued estimate of trapped light.
   vec3 body=beyond*mix(.19,.89,resolved)*exp(-min(path,2.)*vec3(1.34,.94,.74));
   vec3 cut=mix(body,reflection,fresnel);
-  vec3 light=cut*tint*(1.15+1.97*dropLight.y)+direct+broad*vec3(.093,.108,.13);
+  // Dim the flooded facets first. Only the facets pointing directly at
+  // an exposed burner should reach paper white.
+  vec3 light=cut*tint*(.945+1.04*dropLight.y)+direct*.74+broad*vec3(.063,.083,.089);
+  float peak=max(light.r,max(light.g,light.b));
+  light*=mix(.81,.53,dropLight.y)/(1.+.055*peak);
+  // A little internal scatter keeps the facets facing the dark pit
+  // translucent. A narrow rim takes the reflected hot source.
+  vec3 haze=vec3(.047,.026,.017)*dropLight.y+vec3(.036,.033,.03)*dropLight.x;
+  light+=haze*(.47+.54*resolved)+vec3(.126,.115,.089)*pow(grazing,2.4);
+  light+=min(reflection,vec3(1.5))*(.052+.078*grazing);
+  #ifdef CUT_DISPERSION
+   vec3 w=max(vec3(.0001),fwidth(bevelPoint));
+   vec3 px=bevelPoint/w;
+   float edge=1.-smoothstep(.0,.515,min(px.x,min(px.y,px.z)));
+   float full=1.-smoothstep(.36,1.39,min(w.x,min(w.y,w.z)));
+   float steep=pow(1.-grazing,.42);
+   vec3 internal=min(vec3(3.6),reflection+.72*beyond+1.6*direct);
+   vec3 spectral=min(vec3(1.81),sqrt(max(vec3(0.),internal)));
+   float litBevel=smoothstep(.14,1.63,dot(internal,vec3(.31,.60,.09)));
+   vec3 halfV=normalize(vec3(-.445,.63,-.669)-incoming);
+   float spark=pow(max(0.,dot(eyeNormal,halfV)),32.);
+   vec3 whiteCut=vec3(.088,.073,.063)+.62*spectral;
+   // Only the part turned towards a bright source can light the bevel.
+   float beam=pow(litBevel,2.)*(.12+.31*spark)+.31*spark;
+   light+=whiteCut*(edge*full*(.39+.61*steep)*beam*(.25+.75*max(dropLight.y,dropLight.x)));
+  #endif
   return mix(broad+direct,light,dropLight.w);
  }
 `;

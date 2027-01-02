@@ -1,3 +1,5 @@
+import {galleryMask} from '../surfaces/airLight';
+import {bindScan,reliefGLSL} from '../surfaces/scans';
 import * as T from 'three';
 import type {Kit} from './kit';
 import {silver,wear} from './wear';
@@ -48,10 +50,17 @@ export function finish(k:Kit,mode:string){
     metalness:metal?.47:floor?.08:0,side:cloth||mode==='paint'||mode==='paper'||mode==='chips'||mode==='sky'?T.DoubleSide:T.FrontSide});
   m.name='annex_'+mode;
   if(floor)m.map=parquet(k);
+  const foyer=k.place==='foyer';
+  const pattern=mode==='plaster'?'ashlar':mode==='wood'?'damask':cloth||mode==='upholstery'?'velvet':
+   mode==='chips'?'plaster':metal?'gilt':floor&&foyer?'parquet':null;
+  const main=pattern?bindScan(m,pattern):null;
+  const scorch=foyer&&pattern?bindScan(m,cloth||mode==='upholstery'?'scald':floor?'sootWood':mode==='wood'?'smokePaint':'ruinWall'):null;
   if(mirror){m.transparent=true;m.opacity=.16;m.depthWrite=false}
   m.customProgramCacheKey=()=>['annex_art',mode,k.place].join('_');
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,k.uniforms);
+    if(main)s.uniforms.clothTexture=main;
+    if(scorch)s.uniforms.scaledAsh=scorch;
     s.vertexShader='varying vec3 panel;\n'+s.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\npanel=position;');
     if(k.place==='dance'){
@@ -72,6 +81,9 @@ export function finish(k:Kit,mode:string){
     s.fragmentShader=`
       varying vec3 panel;
       uniform vec4 pulse,air;
+      uniform float sunset;
+      ${main?'uniform sampler2D clothTexture;'+reliefGLSL:''}
+      ${scorch?'uniform sampler2D scaledAsh;'+galleryMask:''}
       float hashA(vec2 p){
         vec3 p3=fract(vec3(p.xyx)*.1031);
         p3+=dot(p3,p3.yzx+33.33);
@@ -115,15 +127,76 @@ export function finish(k:Kit,mode:string){
         ao*=1.-.71*exp(-dot(centre,centre));
         centre=a.xz-vec2(2.49,-1.25);
         ao*=1.-.39*exp(-5.*dot(centre,centre));`:''}
+      float surfaceRelief=0.;
+      float wetOak=0.;
+      ${main?`
+        vec2 texSpace=scanPlane(panel);
+        vec3 sampleMat=texture2D(clothTexture,${floor?'a.xz/3.18':cloth?'texSpace*.93':metal?'texSpace*2.17':'texSpace*.65'}).rgb;
+        surfaceRelief=fibreY(sampleMat);
+        ${floor?`
+          diffuseColor.rgb=sampleMat*vec3(.94,.93,.91);
+          float wetBowl=.65*n+.65*grainA(a.xz*vec2(.91,.69))+.21*grainA(a.xz*vec2(12.,2.3));
+          wetOak=smoothstep(.53,.86,wetBowl)*(.093+.89*air.x);
+          diffuseColor.rgb*=1.-.41*wetOak;
+        `:cloth||mode==='upholstery'?`
+          diffuseColor.rgb*=vec3(.31,.24,.175)+vec3(2.19,1.62,1.19)*sampleMat.r;
+        `:metal?`
+          diffuseColor.rgb*=.22+1.01*sampleMat;
+        `:mode==='wood'?`
+          float field=1.-smoothstep(.104,.22,diffuseColor.r);
+          diffuseColor.rgb*=mix(vec3(.85),.29+5.1*sampleMat,field);
+        `:`
+          diffuseColor.rgb*=.36+1.05*sampleMat;
+        `}
+      `:''}
       ${wear(k.place,mode)}
       diffuseColor.rgb*=ao*(.905+.18*n+.032*hashA(floor(xy*340.)));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.038,.022,.017)*(.38+n),smoothstep(.06,1.,ash)*.95);
       diffuseColor.rgb*=1.-.49*coal;
+      ${scorch?`
+       float afterSoot=smoothstep(.08,.94,ash+.15*n);
+       afterSoot=max(afterSoot,air.x*${mode==='upholstery'?'.995':cloth?'.946':'.40'});
+       ${mode==='upholstery'?'if(air.x>.75&&n+.24*stains<.55) discard;':''}
+       vec3 charMat=texture2D(scaledAsh,texSpace*${floor?'1.53':'.84'}).rgb;
+       vec3 smoked=mix(vec3(.012,.013,.017),charMat*vec3(.38,.386,.397),.89);
+       float tarFlow=grainA(vec2(13.04*a.x+1.9*a.z,.618*a.y));
+       smoked*=clamp(.34+.67*tarFlow+.44*stains,.42,1.34);
+       diffuseColor.rgb=mix(diffuseColor.rgb,smoked,afterSoot*.89);
+       surfaceRelief=mix(surfaceRelief,fibreY(charMat),afterSoot);
+       vec3 vWall=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz;
+       float sunPane=throughSash(vWall,.013+max(0.,2.91-vWall.z)*.0036);
+       float litPane=max(0.,sunset)*sunPane;
+       float sunCold=max(0.,-sunset)*(throughSkylight(vWall)+.49*sunPane);
+       vec3 keyDirection=normalize(vec3(.43,.565,1.));
+       vec3 worldN=inverseTransformDirection(normalize(vNormal),viewMatrix);
+       float faceRay=max(0.,dot(worldN,keyDirection));
+       float exposedWindow=max(0.,1.-abs(vWall.z-2.9)*.46);
+       vec3 fromSash=litPane*vec3(6.09,3.11,1.28)*(.15+faceRay)
+        +vec3(2.33,2.67,3.34)*sunCold*(.12+max(0.,worldN.y));
+       float fromWing=max(0.,sunset)*exposedWindow*(.08+.79*max(.0,worldN.z));
+       vec3 entrance=vec3(max(.0,1.-abs(vWall.x+10.4)*.295),1.,max(.0,1.-abs(vWall.z+2.9)*.338));
+       float spillUnder=entrance.x*entrance.z*air.y;
+       totalEmissiveRadiance+=diffuseColor.rgb*(fromSash+vec3(.84,.46,.19)*fromWing+spillUnder*vec3(2.75,.55,.085));
+       ${floor?`vec2 dropAt=(a.xz-vec2(-8.56,-1.27))*vec2(1.39,2.16);
+        diffuseColor.rgb*=1.-air.x*.84*exp(-4.1*dot(dropAt,dropAt));`:''}
+       ${cloth?`totalEmissiveRadiance+=vec3(.098,.013,.002)*exposedWindow*max(0.,sunset)*
+          pow(.5+.5*cos(16.*vWall.x+vWall.y),2.)*(1.-afterSoot);`:''}
+       ${metal?`vec3 polished=normalize(normalize(cameraPosition-vWall)+keyDirection);
+         totalEmissiveRadiance+=vec3(2.1,1.39,.53)*pow(max(.0,dot(worldN,polished)),21.)*(.38+litPane)*(1.-afterSoot);`:''}
+      `:''}
+      ${foyer?`
+        float blackened=clamp(air.x*(.46+.38*stains+.16*coal),.0,1.);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.66,.1)))*vec3(.48,.52,.59),blackened);
+        diffuseColor.rgb*=1.-.39*max(.0,sunset);
+       `:''}
       totalEmissiveRadiance+=vec3(1.,.117,.013)*air.y*pow(n,4.)*(.17+1.75*coal);
       ${mode==='sky'?'totalEmissiveRadiance=vec3(.09,.225,.45)*(.19+air.z*2.95)+vec3(1.,.19,.023)*air.y;':''}
       ${mode==='lamp'?'totalEmissiveRadiance=vec3(1.,.52,.16)*air.w;':''}
       ${mirror?'diffuseColor.a=.10+.16*n+.28*ash+.23*smoothstep(.88,1.,abs(a.x)/3.9);totalEmissiveRadiance=vec3(.16,.26,.31)*(1.-ash);':''}
       ${mirror?silver:''}
+      `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+       ${main?'normal=reliefNormal(normal,-vViewPosition,surfaceRelief,'+(floor?'.006':cloth?'.002':'.004')+');':''}
+       ${floor?'roughnessFactor=mix(.33,.116,wetOak);':''}
       `);
   };
   return m;

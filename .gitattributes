@@ -4,3 +4,5 @@ assets/** linguist-generated
 source/assets/**/*.mp3 binary
 source/**/masterCast.ts linguist-generated
 source/**/apprenticeCast.ts linguist-generated
+source/src/surfaces/*.generated.ts -diff linguist-generated
+assets/*.webp binary

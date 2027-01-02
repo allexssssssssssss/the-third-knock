@@ -131,7 +131,7 @@ export class Kit {
     return o;
   }
   materials=new Map<string,T.MeshStandardMaterial>();
-  uniforms={pulse:{value:new T.Vector4()},air:{value:new T.Vector4()}};
+  uniforms={sunset:{value:0},pulse:{value:new T.Vector4()},air:{value:new T.Vector4()}};
   mat(mode:string){
     let m=this.materials.get(mode);
     if(!m){m=finish(this,mode);this.materials.set(mode,m)}return m;

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {pumpCrew} from '../surfaces/pumpCrew';
 import {createBrigade} from '../brigade';
 import type {Quality} from '../contracts';
 import type {StreetReading} from './streetTime';
@@ -21,6 +22,7 @@ export function brigadeShot(track=0,mask=0):Shot{
  * StreetReading. Nothing is read from the player's private cistern. */
 export class BrigadeStreet {
  readonly root=new T.Group();
+ private unwind?:()=>void;
  private crew?:ReturnType<typeof createBrigade>;
  private gear?:ReturnType<typeof outfit>;
  private readonly cue={value:new T.Vector4()};
@@ -34,6 +36,7 @@ export class BrigadeStreet {
   const crew=this.crew=createBrigade(this.q);
   const gear=this.gear=outfit(this.q,this.cue);
   crew.root.position.set(...pumpSite);
+  if(this.q==='high')this.unwind=pumpCrew(crew.root);
   const materials=new Set<T.Material>();
   crew.root.traverse(o=>{
    if(!(o instanceof T.Mesh))return;
@@ -78,7 +81,7 @@ export class BrigadeStreet {
  dispose(){
   if(this.disposed)return;
   this.disposed=true;
-  this.crew?.dispose();this.gear?.dispose();
+  this.unwind?.();this.crew?.dispose();this.gear?.dispose();
   this.crew=undefined;this.gear=undefined;this.casters.length=0;
   this.root.visible=false;this.root.removeFromParent();this.root.clear();
  }

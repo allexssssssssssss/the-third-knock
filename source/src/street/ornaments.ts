@@ -1,3 +1,4 @@
+import {marquise} from './marquise';
 import {type Shop,type Cut,type P,at,bays,axes,step,cream,ashlar,ochre,shade,slate,dark,iron,oak,brass,pi,sin,cos,tau,variation} from './kit';
 
 // A column of folds widens onto the plinth. The raised knee and the
@@ -66,31 +67,7 @@ export function ornaments(k:Shop){
   }
   cloth.box(0,4.672,6.22,step,.081,.086,oak);
   cloth.repeat(frames,(s,i)=>s.build>=.931&&s.age>=.26&&s.age<.712&&s.foyer.fall<.41+.1*Math.abs(i-3));
-  const ironwork=k.cut('late_shelter','iron','Covered line of the entrance, corner photograph. Structure inferred','estimate');
-  ironwork.box(0,5.468,3.45,5.2,.132,6.814,slate,.126);
-  ironwork.box(0,4.986,6.84,5.2,.324,.17,iron);
-  ironwork.box(0,5.173,6.874,5.2,.063,.217,ochre);
-  for(const x of [-2.558,0,2.558]){
-    ironwork.rod([x,5.827,.09],[x,4.941,6.757],.054,iron);
-    ironwork.rod([x,4.63,.022],[x,5.472,2.35],.039,dark);
-  }
-  ironwork.repeat(frames,(s,i)=>s.build>=.931&&s.age>=.712&&s.foyer.fall<.41+.10*Math.abs(i-3));
-  const warp=k.cut('torn_shelter','broken');
-  for(let i=0;i<=3;i++){
-    for(const side of (i?[1,-1]:[1]))for(let j=0;j<5;j++){
-      const x=side*i*5.2-2.6+j*1.04,z=.65+4.72*variation(x*7),y=5.83-z*(.17+.84*variation(x));
-      warp.rod([x,5.87,.04],[x+.19,y,z],.047,iron);
-      warp.quad([x,5.87,.042],[x+.19,y,z],[x+.821,y+.34,z-.31],[x+1.04,5.87,.042],dark);
-    }
-    warp.mark(.41+.10*i);
-  }
-  const groups=warp.intervals;warp.intervals=[];
-  const damage=warp.put(s=>s.build>=.931&&s.age>=.26&&s.foyer.fall>=.41);
-  k.steps.push(s=>{
-    let end=0;
-    for(const g of groups)if(s.foyer.fall>=g.build)end=g.end;
-    damage.geometry.setDrawRange(0,end);
-  });
+  marquise(k);
   const pipes=k.cut('rainwater_and_lanterns','iron');
   const bulbs=k.cut('lantern_glass','lamp');
   for(const x of [-25.39,25.39,-18.04,18.04]){
@@ -100,10 +77,15 @@ export function ornaments(k:Shop){
   }
   for(const x of axes){
     pipes.box(x,3.011,.299,.069,.076,.71,iron);
-    pipes.column(x,3.006,.621,.079,.114,brass,.161);
+    pipes.column(x,3.006,.621,.061,.109,iron,k.high?.088:.161);
     bulbs.box(x,3.323,.621,.247,.407,.247,cream);
-    pipes.column(x,3.518,.621,.251,.188,iron,.066,4);
+    if(!k.high)pipes.column(x,3.518,.621,.251,.188,iron,.066,4);
+    else{
+      pipes.column(x,2.749,.173,.044,.483,brass);
+      pipes.column(x,3.218,.173,.089,.126,iron,.017);
+      pipes.rod([x,2.773,.158],[x,3.011,.579],.029,iron,.021);
+    }
   }
-  pipes.put(s=>s.build>.813);bulbs.put(s=>s.build>.813);
+  pipes.put(s=>s.build>.813);bulbs.put(s=>!k.high&&s.build>.813);
 }
 

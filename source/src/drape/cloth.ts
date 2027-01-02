@@ -1,4 +1,5 @@
 import {BufferGeometry,BufferAttribute,DynamicDrawUsage,Mesh,MeshStandardMaterial,MeshPhysicalMaterial,DoubleSide} from 'three';
+import {wovenVelvet} from '../surfaces/velvet';
 import {finishSilk} from './surface';
 import {brocade} from './brocade';
 
@@ -73,6 +74,8 @@ export function makeCloth(high:boolean,cached=false){
     return {offset,col};
   });
   const silk=new Silk(count,ids);
+  const warp=new BufferAttribute(new Float32Array(count*2),2).setUsage(DynamicDrawUsage);
+  silk.geometry.setAttribute('warp',warp);
   // Keep each valance on its own warp. Inferring the layer from world Y
   // would attach a sagging festoon to the heading directly behind it.
   const band=new Uint8Array(count).fill(5);
@@ -81,7 +84,7 @@ export function makeCloth(high:boolean,cached=false){
   silk.geometry.setAttribute('loomBand',new BufferAttribute(band,1));
   const textile=new MeshPhysicalMaterial({map:brocade(high),side:DoubleSide,vertexColors:true,
     roughness:.83,specularIntensity:.18,sheen:.23,sheenColor:0x962237,sheenRoughness:.8});
-  textile.name='grand_cut_velvet';
+  textile.name='grand_cut_velvet';wovenVelvet(textile);
   const cloth=new Mesh(silk.geometry,textile);cloth.name='grand_pleated_drop_and_fixed_returns';
   const trim=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,roughness:.43,metalness:.29});
   trim.name='grand_bullion';
@@ -215,6 +218,7 @@ export function makeCloth(high:boolean,cached=false){
         const light=max(.004,tone*dark);
         silk.xyz.setXYZ(k,px,y-z/24*max(0,1-y),z);
         silk.uv.setXY(k,tu,min(.91,tv));
+        warp.setXY(k,kind==='wing'?2.72*u:10.72*u,v*(kind==='drop'||kind==='wing'?10.5:kind==='crown'?3.4:1.18));
         silk.colour.setXYZ(k,light,light*(1-.55*soot),light*(1-.56*soot));
       }
     }
@@ -256,7 +260,7 @@ export function makeCloth(high:boolean,cached=false){
         const b=k+i,y=p.getY(a);
         p.setXYZ(b,p.getX(a),y,p.getZ(a)+.01);
         silk.uv.setXY(b,y*1.55,i/bw*.74);
-        c.copyAt(b,c,a);
+        c.copyAt(b,c,a);warp.copyAt(b,warp,a);
       }
     }
   }
@@ -265,7 +269,7 @@ export function makeCloth(high:boolean,cached=false){
   }
   function set(open:number,time:number,burn:number,soot:number,loss=0){
     for(const s of strips)sew(s,open,time,burn,soot,loss);
-    orphreys();silk.end(cached);
+    orphreys();warp.needsUpdate=true;silk.end(cached);
     embroider(open,time,burn,soot);edge.end(cached);
     fringe.visible=burn<.465;
   }

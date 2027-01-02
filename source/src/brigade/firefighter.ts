@@ -500,7 +500,7 @@ export function buildFirefighter(
 
   // Head & gleaming brass helmet
   const head = buildHeadAndHelmet(spec, mats, high, track);
-  head.position.set(0.01, 0.50, 0);
+  head.position.set(0.022, 0.478, 0);
   spine.add(head);
 
   // --- 3. Articulated Legs (Thighs + Shins) ---
