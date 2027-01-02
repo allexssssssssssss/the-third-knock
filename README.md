@@ -2,7 +2,7 @@
 
 [![A chandelier falling into the stalls of the Salle Le Peletier, captured in the game](cover.jpg)](https://allexssssssssssss.github.io/the-third-knock/)
 
-**[Play in your browser](https://allexssssssssssss.github.io/the-third-knock/)**  ·  [Source](source/)  ·  [Prompts](source/docs/PROCESS.md)  ·  [Visual studies](source/docs/VISUAL-SOURCES.md)  ·  [Research](source/docs/RESEARCH.md)  ·  [Credits](source/docs/CREDITS.md)
+**[Play in your browser](https://allexssssssssssss.github.io/the-third-knock/)**  ·  **[Watch the trailer on X](https://x.com/USAlex189560/status/2139213103778689171)**  ·  [Source](source/)  ·  [Prompts](source/docs/PROCESS.md)  ·  [Visual studies](source/docs/VISUAL-SOURCES.md)  ·  [Research](source/docs/RESEARCH.md)  ·  [Credits](source/docs/CREDITS.md)
 
 A seventeen-year-old carpenter cuts a notch in the rail of a theatre built to be temporary. Fifty-two years later, the Paris Opéra burns. His great-grandson finds the mark by touch.
 
